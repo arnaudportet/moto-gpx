@@ -165,7 +165,10 @@ const PRESETS=[
 ];
 
 // --- map
-const map=new maplibregl.Map({container:'map',style:STYLE,center:[6.3,45.9],zoom:7,attributionControl:{compact:true}});
+let map,mapOK=true;
+const nop=new Proxy(function(){},{get:(t,k)=>k==='getSource'?()=>null:nop,apply:()=>nop});
+try{map=new maplibregl.Map({container:'map',style:STYLE,center:[6.3,45.9],zoom:7,attributionControl:{compact:true}})}
+catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='status err';d.style.margin='70px 12px';d.textContent="Carte indisponible : ce navigateur ne gère pas WebGL ("+err.message+"). La recherche, le calcul et l'export restent utilisables.";$('map').append(d)}
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 map.addControl(new maplibregl.GeolocateControl({trackUserLocation:false}),'top-right');
 map.on('load',()=>{
@@ -195,7 +198,7 @@ function renderWps(){
  const n=S.wps.length;
  $('wps').innerHTML=n?S.wps.map((w,i)=>`<li><span class="num">${i+1}</span><input data-i="${i}" id="wp-n-${i}" aria-label="Nom de l'étape ${i+1}" value="${esc(w.name)}"><span class="acts"><button data-a="up" data-i="${i}" aria-label="Monter" ${i?'':'disabled'}>↑</button><button data-a="down" data-i="${i}" aria-label="Descendre" ${i<n-1?'':'disabled'}>↓</button><button data-a="del" data-i="${i}" aria-label="Supprimer">✕</button></span></li>`).join(''):'<li class="empty" style="display:block">Aucune étape. Touchez la carte ou cherchez un lieu.</li>';
  markers.forEach(m=>m.remove());
- markers=S.wps.map((w,i)=>{
+ markers=!mapOK?[]:S.wps.map((w,i)=>{
   const el=document.createElement('div');el.className='mk'+(i===0?' s':i===n-1&&n>1?' e':'');el.textContent=i+1;
   const m=new maplibregl.Marker({element:el,draggable:true}).setLngLat([w.lon,w.lat]).addTo(map);
   m.on('dragend',()=>{const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);changed()});
@@ -224,7 +227,7 @@ function fitAll(){
  const pts=sel>=0&&variants[sel]?variants[sel].pts:S.wps.map(w=>[w.lon,w.lat]);
  if(!pts.length)return;
  if(pts.length===1)return map.flyTo({center:pts[0],zoom:11});
- const b=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
+ if(!mapOK)return;const b=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
  const mob=innerWidth<=760;
  map.fitBounds(b,{padding:mob?{top:60,bottom:30,left:30,right:50}:60,duration:600});
 }
