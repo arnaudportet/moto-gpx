@@ -152,6 +152,8 @@ const KEY='motogpx.v1';
 // --- state
 let S={wps:[],crit:'curvy',opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:'Balade moto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s}}catch(e){}
+// ?wps=lat,lon,nom|lat,lon,nom : ouvre un parcours partagé par lien
+{const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||('Étape '+(i+1))}));if(w.length)S.wps=w}}
 let variants=[],sel=-1,addMode=true,markers=[],picked=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
