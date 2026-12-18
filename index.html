@@ -808,7 +808,8 @@ async function geoRun(){
 }
 // met à jour seulement les noms dans la liste, sans toucher aux repères ni aux variantes
 function renderWpsList(){S.wps.forEach((w,i)=>{const e=$('wp-n-'+i);if(e&&document.activeElement!==e)e.value=w.name})}
-const pl=w=>(w.city||w.name.split(',').pop()||'').trim().replace(/\s+/g,'');
+// lieu pour le nom auto : le nom donné à l'étape s'il désigne un lieu (« Bergbieten »), sinon la commune trouvée
+const pl=w=>{const n=(w.name||'').trim(),own=n&&!w.auto&&!/[,\d]|^(Étape|Ma position)/.test(n)&&n.length<=30;return(own?n:w.city||n.split(',').pop()||'').trim().replace(/\s+/g,'')};
 async function autoName(){
  const v=variants[sel];if(S.nameManual||!v||S.wps.length<2)return;
  const a=S.wps[0],b=S.wps[S.wps.length-1];
