@@ -140,6 +140,13 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .msg.t{align-self:flex-start;background:none;color:var(--mute);font-size:12.5px;padding:2px 6px}
 .msg.e{align-self:flex-start;background:light-dark(#fde4e2,#46201e);color:light-dark(#8B2421,#ffb4ad)}
 #ai-q{font:16px/1.4 system-ui,-apple-system,sans-serif;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin-bottom:8px}
+#ai-run{position:sticky;bottom:0;display:flex;flex-direction:column;gap:6px;background:var(--tint);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600;color:var(--ink)}
+#ai-run[hidden]{display:none}
+#ai-run i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent) 0 0/40% 100% no-repeat,var(--line);animation:aibar 1.3s linear infinite}
+@keyframes aibar{from{background-position:-40% 0,0 0}to{background-position:140% 0,0 0}}
+body.ai-busy #peek{background:linear-gradient(90deg,var(--navy),#2D6CB0,var(--navy)) 0 0/200% 100%;animation:aipeek 2.4s linear infinite}
+@keyframes aipeek{from{background-position:0 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){#ai-run i,body.ai-busy #peek{animation:none}}
 #ai-ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #ai-ex:empty{display:none}
 #ai-ex button{min-height:34px;padding:5px 10px;font-size:12.5px;font-weight:500;border-radius:16px}
@@ -199,6 +206,7 @@ nav button{font-size:13px;padding:10px 2px}
   </div>
   <div id="ai-chat" hidden>
    <div id="ai-log" aria-live="polite"></div>
+   <div id="ai-run" hidden><i></i><span>Réflexion…</span></div>
    <div id="ai-ex"></div>
    <form id="ai-form"><textarea id="ai-q" rows="3" placeholder="Ex. : boucle de 180 km au départ de Bergbieten, 2 cols des Vosges, pause café vers midi, pas d'autoroute" aria-label="Votre demande"></textarea>
     <div class="row"><button class="pri" id="ai-send">Demander</button><button type="button" id="ai-new">Nouvelle demande</button></div></form>
@@ -569,22 +577,25 @@ async function routeTrip(p,extra={}){
  return{trip:{legs:parts.flatMap(t=>t.legs),summary:{length:sm.reduce((a,x)=>a+x.length,0),time:sm.reduce((a,x)=>a+x.time,0),has_toll:sm.some(x=>x.has_toll),has_highway:sm.some(x=>x.has_highway)}}};
 }
 $('go').onclick=()=>{tab('t-rt');route()};$('go2').onclick=route;
-async function route(){
+// quick : une seule variante, celle du critère choisi, sans analyse fine ni contournement (quelques secondes, pour les essais de l'assistant)
+const QUICK={curvy:'country',fast:'fast',small:'small'};
+async function route(quick){
  if(S.wps.length<2||busy)return;
+ const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
  busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
  const errs=[];
  // 1. variantes de base
- for(let k=0;k<PRESETS.length;k++){
-  const p=PRESETS[k];status(`Variante ${k+1} sur ${PRESETS.length} : ${p.name}…`);
+ for(let k=0;k<PRE.length;k++){
+  const p=PRE[k];status(`Variante ${k+1} sur ${PRE.length} : ${p.name}…`);
   try{const d=await routeTrip(p,S.wps.length===2&&k<3?{alternates:1}:{});
    [d.trip,...(d.alternates||[]).map(a=>a.trip)].forEach((t,j)=>addVariant(t,p.name+(j?' (alternative)':''),p));
   }catch(e){errs.push(p.name+' : '+e.message)}
   scoreAll();renderVars();drawVars();
  }
  // 2. analyse fine : densité urbaine, feux, carrefours
- for(let i=0;i<variants.length;i++){if(variants[i].an)continue;status(`Analyse des villes, feux et carrefours : variante ${i+1} sur ${variants.length}…`);await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
+ for(let i=0;i<variants.length&&quick!==true;i++){if(variants[i].an)continue;status(`Analyse des villes, feux et carrefours : variante ${i+1} sur ${variants.length}…`);await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
  // 3. contournement des villes
- if(S.avoid&&variants.length){
+ if(S.avoid&&variants.length&&quick!==true){
   const base=[...variants].filter(v=>!v.imported).sort((a,b)=>b.score-a.score).slice(0,2);
   for(const v of base){
    let cur=v,excl=[],names=[];
@@ -628,14 +639,27 @@ function deSpur(v){
  for(let guard=0;guard<40;guard++){
   const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));
   const at=d=>{let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<d)lo=m+1;else hi=m}return lo};
+  // points de demi-tour possibles : chaque étape intermédiaire, puis chaque virage de plus de 150°
+  const cand=[...v.legsEnd.slice(0,-1)];
+  for(let i=1;i<P.length-1;i++)if(dAng(bearing(P[i-1],P[i]),bearing(P[i],P[i+1]))>=150)cand.push(i);
   let found=null;
-  for(let i=1;i<P.length-1&&!found;i++){
-   if(dAng(bearing(P[i-1],P[i]),bearing(P[i],P[i+1]))<150)continue;
-   let L=0;while(cum[i]-L-20>=0&&cum[i]+L+20<=cum[P.length-1]&&hav(P[at(cum[i]-L-20)],P[at(cum[i]+L+20)])<25)L+=20;
-   if(L>=120)found={a:at(cum[i]-L),b:at(cum[i]+L),L};
+  for(const i of cand){
+   if(i<=0||i>=P.length-1)continue;
+   // on remonte le retour mètre par mètre et on cherche s'il recouvre l'aller (tolérance 30 m) ;
+   // au bout, une petite boucle de demi-tour (rond-point, parking, tour de pâté de maisons) de 400 m au plus est admise
+   let L=0,a0=i,miss=0,started=false;
+   for(let d=20;cum[i]+d<=cum[P.length-1];d+=20){
+    const q=P[at(cum[i]+d)],lo=at(Math.max(0,cum[i]-d-200));let best=1e9,bi=i;
+    for(let k=lo;k<=i;k++){const h=hav(P[k],q);if(h<best){best=h;bi=k}}
+    if(best<30&&bi<i){started=true;miss=0;if(cum[i]-cum[bi]>cum[i]-cum[a0]){a0=bi;L=d}}
+    else if(started?++miss>3:d>400)break;
+   }
+   const out=cum[i]-cum[a0];
+   if(L>=150&&out>=150&&out<=6000){found={a:a0,b:at(cum[i]+L),L:(out+L)/2};break}
   }
   if(!found)break;
   const{a,b,L}=found,rm=b-a;
+  if(rm<=0)break;
   P=P.slice(0,a+1).concat(P.slice(b+1));
   const fix=i=>i<=a?i:i>=b?i-rm:a;
   v.mans=v.mans.filter(m=>m.i<=a||m.i>=b).map(m=>({...m,i:fix(m.i)}));
@@ -1035,8 +1059,8 @@ const AI_TOOLS=[
   input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'}},required:['name','lat','lon'],additionalProperties:false}}},required:['waypoints'],additionalProperties:false}},
  {name:'set_options',description:"Règle le calcul : critère de classement (curvy = sinueux, fast = rapide, small = petites routes), contournement des villes (0 non, 1 grandes villes, 2 villes, 3 villes et villages) et exclusions.",
   input_schema:{type:'object',properties:{criterion:{type:'string',enum:['curvy','fast','small']},avoid_towns:{type:'integer',enum:[0,1,2,3]},avoid_tolls:{type:'boolean'},avoid_highways:{type:'boolean'},avoid_ferries:{type:'boolean'},avoid_unpaved:{type:'boolean'}},additionalProperties:false}},
- {name:'compute_routes',description:"Calcule et analyse les variantes moto pour les étapes et réglages actuels (Valhalla). Prend 20 secondes à 2 minutes. Renvoie chaque variante : distance, durée, virages par km, part d'autoroute, km en ville, feux, carrefours, traversées pénibles, note sur 100. Ne relancez pas plus de 3 fois par demande.",
-  input_schema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'compute_routes',description:"Calcule les variantes moto pour les étapes et réglages actuels (Valhalla). mode quick : une seule variante en quelques secondes, sans analyse des villes, pour vérifier distance et tracé pendant que vous ajustez les étapes. mode full : 5 variantes analysées (km en ville, feux, carrefours, traversées pénibles, contournements, note sur 100), 30 secondes à 2 minutes : à lancer une seule fois, quand les étapes sont bonnes. Renvoie aussi les allers-retours supprimés (étape posée au bout d'une impasse).",
+  input_schema:{type:'object',properties:{mode:{type:'string',enum:['quick','full']}},required:['mode'],additionalProperties:false}},
  {name:'select_variant',description:"Choisit la variante à afficher et à exporter en GPX, par son index.",
   input_schema:{type:'object',properties:{index:{type:'integer'}},required:['index'],additionalProperties:false}},
  {name:'get_plan',description:"Renvoie l'état actuel : étapes, réglages, variantes calculées et variante choisie.",
@@ -1048,14 +1072,17 @@ Comment travailler :
 - Chaque lieu doit venir des outils geocode ou find_places. N'invente jamais de coordonnées.
 - Pour une boucle d'une longueur donnée, compte qu'une route fait environ 1,3 fois la distance à vol d'oiseau, puis choisis des étapes qui donnent à peu près cette longueur. Ajuste ensuite d'après la distance calculée (écart toléré : environ 15 %).
 - Choisis des étapes qui forcent un beau passage (col, point de vue, route de crête) plutôt que des villes.
-- Règle les options selon la demande, puis lance compute_routes. Compare les variantes avec les chiffres renvoyés, choisis la meilleure pour la demande avec select_variant, et ne relance le calcul que si la demande n'est pas respectée (3 calculs au plus).
+- Sois rapide : lance plusieurs recherches dans le même tour quand c'est possible, et ne cherche pas plus que nécessaire.
+- Évite les allers-retours : une étape doit être sur la route que l'on traverse, pas au bout d'une impasse (un café ou un point de vue en retrait oblige à revenir sur ses pas). Pour un col, prends le point du col lui-même. Si compute_routes signale dead_end_spurs_removed, remplace l'étape concernée.
+- Ne fais pas passer deux fois par la même route : une boucle doit tourner, pas revenir en arrière.
+- Règle les options selon la demande. Ajuste les étapes avec compute_routes en mode quick (2 ou 3 essais au plus), puis fais un seul calcul en mode full. Compare les variantes avec les chiffres renvoyés et choisis la meilleure avec select_variant.
 - À la fin, réponds en français, en 120 mots au plus : le parcours (distance, durée, étapes clés), pourquoi cette variante, et ce que l'utilisateur peut demander pour l'ajuster. Pas de tableau ni de titres.
 - Si la demande est floue, fais une hypothèse raisonnable, dis-la, et avance.`;
 function aiCtx(){
  const c=mapOK?map.getCenter():null;
  return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Étapes actuelles : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
 }
-const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,score:v.score,selected:i===sel});
+const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,dead_end_spurs_removed:v.spurs||0,score:v.score,selected:i===sel});
 async function aiTool(name,a){
  switch(name){
   case 'geocode':{
@@ -1088,9 +1115,9 @@ async function aiTool(name,a){
   case 'compute_routes':{
    if(S.wps.length<2)throw new Error("pas assez d'étapes");
    if(busy)throw new Error('un calcul est déjà en cours');
-   await route();
+   await route(a.mode==='quick');
    if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
-   return{status:$('rt-status').textContent,variants:variants.map(vSum)};
+   return{mode:a.mode,status:$('rt-status').textContent,variants:variants.map(vSum)};
   }
   case 'select_variant':{
    if(!variants[a.index])throw new Error('index inconnu');
@@ -1100,7 +1127,13 @@ async function aiTool(name,a){
  }
  throw new Error('outil inconnu');
 }
-const AI_LBL={geocode:a=>'Recherche de « '+a.query+' »',find_places:a=>'Recherche OSM : '+({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind)+' dans un rayon de '+a.radius_km+' km',set_waypoints:a=>'Pose de '+(a.waypoints||[]).length+' étapes',set_options:()=>'Réglage des options',compute_routes:()=>'Calcul et analyse des variantes (jusqu\'à 2 minutes)…',select_variant:a=>'Choix de la variante « '+(variants[a.index]?variants[a.index].name:a.index)+' »',get_plan:()=>'Lecture du parcours actuel'};
+const AI_LBL={geocode:a=>'Recherche de « '+a.query+' »',find_places:a=>'Recherche OSM : '+({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind)+' dans un rayon de '+a.radius_km+' km',set_waypoints:a=>'Pose de '+(a.waypoints||[]).length+' étapes',set_options:()=>'Réglage des options',compute_routes:a=>a.mode==='quick'?'Calcul rapide du tracé':'Calcul complet et analyse des variantes (jusqu\'à 2 minutes)',select_variant:a=>'Choix de la variante « '+(variants[a.index]?variants[a.index].name:a.index)+' »',get_plan:()=>'Lecture du parcours actuel'};
+// indicateur d'activité : barre animée, étape en cours et chrono, aussi dans le bandeau quand le panneau est replié ; l'écran reste allumé pendant le travail
+let aiT0=0,aiTick=null,aiLock=null,aiCur='';
+function aiStep(t){aiCur=t;aiShow()}
+function aiShow(){const s=Math.round((Date.now()-aiT0)/1000),el=$('ai-run');if(!el)return;el.hidden=false;el.querySelector('span').textContent=`${aiCur}… ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!busy){$('pk-s').textContent='Assistant : '+aiCur+'…'}}
+async function aiStart(){aiT0=Date.now();aiCur='Réflexion';aiShow();aiTick=setInterval(aiShow,1000);document.body.classList.add('ai-busy');try{aiLock=await navigator.wakeLock?.request('screen')}catch(e){}}
+function aiStop(){clearInterval(aiTick);$('ai-run').hidden=true;document.body.classList.remove('ai-busy');peek();try{aiLock&&aiLock.release()}catch(e){}aiLock=null}
 function aiLine(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('ai-log').append(d);d.scrollIntoView({block:'nearest'});return d}
 function aiRender(){const k=localStorage.getItem(AIKEY);$('ai-key').hidden=!!k;$('ai-chat').hidden=!k;
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(t)}</button>`).join('');}
@@ -1112,23 +1145,26 @@ $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlK
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
  aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';aiLine('u',q);
- const wait=aiLine('t','Réflexion…');
+ aiStart();
  try{
   if(!aiClient){const {default:Anthropic}=await import(AI_SDK);aiClient=new Anthropic({apiKey:localStorage.getItem(AIKEY),dangerouslyAllowBrowser:true})}
   aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
   for(let turn=0;turn<20;turn++){
+   aiStep(turn?'Réflexion sur les résultats':'Réflexion');
    const r=await aiClient.beta.messages.create({model:AI_MODEL,max_tokens:16000,system:AI_SYSTEM,tools:AI_TOOLS,messages:aiMsgs,output_config:{effort:'medium'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',cache_control:{type:'ephemeral'}});
    aiMsgs.push({role:'assistant',content:r.content});
    r.content.filter(b=>b.type==='text'&&b.text.trim()).forEach(b=>aiLine('a',b.text.trim()));
    if(r.stop_reason==='refusal'){aiLine('e',"L'assistant a refusé cette demande. Reformulez-la.");break}
    if(r.stop_reason==='max_tokens'){aiLine('e','Réponse coupée (trop longue).');break}
    const uses=r.content.filter(b=>b.type==='tool_use');if(!uses.length)break;
-   const results=[];
-   for(const u of uses){
-    const ln=aiLine('t','• '+(AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name));
-    try{const out=await aiTool(u.name,u.input||{});results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)})}
-    catch(err){ln.textContent+=' : échec ('+err.message+')';results.push({type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true})}
-   }
+   // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
+   const one=async u=>{const lbl=AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name,ln=aiLine('t','• '+lbl),t0=Date.now();aiStep(lbl);
+    try{const out=await aiTool(u.name,u.input||{});ln.textContent+=' ('+Math.round((Date.now()-t0)/1000)+' s)';return{type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)}}
+    catch(err){ln.textContent+=' : échec ('+err.message+')';return{type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true}}};
+   const RO=['geocode','find_places','get_plan'];
+   const results=uses.every(u=>RO.includes(u.name))?await Promise.all(uses.map(one)):[];
+   if(!results.length)for(const u of uses)results.push(await one(u));
+   aiStep('Réflexion');
    aiMsgs.push({role:'user',content:results});
   }
  }catch(err){
@@ -1136,7 +1172,7 @@ $('ai-form').onsubmit=async e=>{
   // le dernier échange n'a pas abouti : on le retire pour pouvoir reposer la question
   while(aiMsgs.length&&!(aiMsgs[aiMsgs.length-1].role==='assistant'&&!aiMsgs[aiMsgs.length-1].content.some(b=>b.type==='tool_use')))aiMsgs.pop();
  }
- wait.remove();aiBusy=false;$('ai-send').disabled=false;
+ aiStop();aiBusy=false;$('ai-send').disabled=false;
 };
 aiRender();
 
