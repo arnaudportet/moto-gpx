@@ -88,7 +88,10 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .var[aria-selected=true]{border-color:var(--blue);background:var(--tint)}
 .var .top{display:flex;align-items:baseline;gap:8px}
 .var .top b{font-size:16px;flex:1}
-.var .score{font-size:26px;font-weight:800;color:var(--blue)}
+.var .score{font-size:26px;font-weight:800;color:var(--blue);text-align:center;line-height:1}
+.var .score small{display:block;font-size:10px;font-weight:600;color:var(--mute)}
+.var .m span.ci{background:var(--lime);color:#1d2a36;border-radius:8px;padding:2px 6px}
+.var .m span.ci b{font-size:19px;color:#1d2a36}
 .badge{font-size:12px;font-weight:700;background:var(--lime);color:var(--navy);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .badge.av{background:var(--sky);color:#14273a}
 .var .m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px;color:var(--mute)}
@@ -638,8 +641,8 @@ function addVariant(t,name,preset){
   });
  });
  const dist=t.summary.length,dur=t.summary.time;
- if(variants.some(v=>Math.abs(v.dist-dist)/dist<.004&&Math.abs(v.dur-dur)/dur<.01))return null;
- const v={name,preset,pts,dist,dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL[variants.length%VCOL.length]};
+ if(variants.some(v=>{const d0=v.rawDist??v.dist,t0=v.rawDur??v.dur;return Math.abs(d0-dist)/dist<.004&&Math.abs(t0-dur)/dur<.01}))return null;
+ const v={name,preset,pts,dist,dur,rawDist:dist,rawDur:dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL[variants.length%VCOL.length]};
  deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);
  variants.push(v);return v;
 }
@@ -856,8 +859,8 @@ function renderVars(){
  if(!variants.length){box.innerHTML='<p class="empty">Ajoutez au moins deux étapes puis lancez le calcul.</p>';peek();return}
  const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].score-variants[a].score);
  box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
-  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">'+v.avoided.length+' traversée'+(v.avoided.length>1?'s':'')+' évitée'+(v.avoided.length>1?'s':'')+'</span>':''}${v.slow?'<span class="badge slow">très lente</span>':''}</b><span class="score">${v.score}</span></div>
-  <div class="m"><span><b>${v.dist.toFixed(0)} km</b>distance</span><span><b>${fmtT(v.dur)}</b>durée</span><span title="Part du temps passé en courbe, de 0 (autoroute) à 200 (route de col très sinueuse)"><b>${v.cali??'–'}</b>indice virages</span><span><b>${Math.round(v.hwy*100)} %</b>autoroute${v.toll?', péage':''}</span></div>
+  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">'+v.avoided.length+' traversée'+(v.avoided.length>1?'s':'')+' évitée'+(v.avoided.length>1?'s':'')+'</span>':''}${v.slow?'<span class="badge slow">très lente</span>':''}</b><span class="score" title="Note de la variante sur 100, selon le critère choisi">${v.score}<small>note /100</small></span></div>
+  <div class="m"><span><b>${v.dist.toFixed(0)} km</b>distance</span><span><b>${fmtT(v.dur)}</b>durée</span><span class="ci" title="Part du temps passé en courbe, de 0 (autoroute) à 200 (route de col très sinueuse)"><b>${v.cali??'–'}</b>indice virages</span><span><b>${Math.round(v.hwy*100)} %</b>autoroute${v.toll?', péage':''}</span></div>
   <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours en agglomération`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:'')+(v.spurs?` · ${v.spurs} aller-retour supprimé${v.spurs>1?'s':''}`:'')+(v.twiceKm?` · <i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i> parcourus deux fois`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
   <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
  peek();
@@ -1179,7 +1182,7 @@ Comment travailler :
 - Règle absolue pour une boucle : ne jamais rouler deux fois sur la même route. compute_routes renvoie ridden_twice_km et ridden_twice_sections (longueur et étape la plus proche). Tant que ridden_twice_km dépasse 1 km, le parcours n'est pas acceptable : corrige l'étape nommée puis recalcule en mode quick. Cause habituelle : un col ou un lieu au bout d'une route que l'on doit redescendre par le même chemin (par exemple monter à un col et revenir du même côté). Remèdes : franchir le col et continuer de l'autre côté avec une étape au-delà, choisir un autre col sur une route qui traverse, ou changer l'ordre des étapes pour que la boucle tourne dans un seul sens. Les arrêts demandés (kind pause, col, poi) ne sont jamais supprimés par l'app : c'est à toi de bien les placer.
 - Règle les options selon la demande. Ajuste les étapes avec compute_routes en mode quick (4 essais au plus), puis fais un seul calcul en mode full. Compare les variantes avec les chiffres renvoyés et choisis la meilleure avec select_variant.
 - À la fin, réponds en français, en 120 mots au plus : le parcours (distance, durée, étapes clés), pourquoi cette variante, et ce que l'utilisateur peut demander pour l'ajuster. Pas de tableau ni de titres.
-- Si la demande est floue, fais une hypothèse raisonnable, dis-la, et avance.`;
+- S'il manque une information indispensable (point de départ introuvable ou absent du contexte, destination ou longueur de boucle inconnue, deux lieux possibles très éloignés), pose une seule question courte, sans appeler d'outil, et attends la réponse. Pour le reste (style de route, sens de la boucle, lieu exact de la pause), fais une hypothèse raisonnable, dis-la en une phrase, et avance.`;
 function aiCtx(){
  const c=mapOK?map.getCenter():null;
  return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Étapes actuelles : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
