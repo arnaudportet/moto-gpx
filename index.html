@@ -343,7 +343,7 @@ const lbl=(i,n)=>i===0?'D':i===n-1&&n>1?'A':String(i);
 // drapeau vert de départ (mât à droite) et drapeau à damier d'arrivée (mât à gauche) : même taille, en miroir
 function flag(k,h){
  const w=Math.round(h*.85);
- if(k==='s')return`<svg width="${w}" height="${h}" viewBox="0 0 34 40" aria-label="Départ"><rect x="28" y="2" width="3" height="37" rx="1.5" fill="#3C4F62"/><rect x="4" y="3" width="24" height="14" fill="#4E8A3A" stroke="#fff" stroke-width="1.2"/><text x="16" y="14" font-size="10" font-weight="700" fill="#fff" font-family="system-ui" text-anchor="middle">D</text></svg>`;
+ if(k==='s')return`<svg width="${w}" height="${h}" viewBox="0 0 34 40" aria-label="Départ"><rect x="28" y="2" width="3" height="37" rx="1.5" fill="#3C4F62"/><rect x="4" y="3" width="24" height="14" fill="#7CC35A" stroke="#1d2a36" stroke-width="1.2"/><text x="16" y="14" font-size="10" font-weight="800" fill="#14273a" font-family="system-ui" text-anchor="middle">D</text></svg>`;
  let sq='';for(let r=0;r<3;r++)for(let c=0;c<5;c++)if((r+c)%2===0)sq+=`<rect x="${6+c*4.8}" y="${3+r*4.7}" width="4.8" height="4.7" fill="#1d2a36"/>`;
  return`<svg width="${w}" height="${h}" viewBox="0 0 34 40" aria-label="Arrivée"><rect x="3" y="2" width="3" height="37" rx="1.5" fill="#3C4F62"/><rect x="6" y="3" width="24" height="14" fill="#fff" stroke="#1d2a36" stroke-width="1.2"/>${sq}</svg>`;
 }
