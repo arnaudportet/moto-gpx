@@ -331,11 +331,12 @@ catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 map.on('load',()=>{
  map.addSource('vars',{type:'geojson',data:fc([])});
- map.addSource('towns',{type:'geojson',data:fc([])});
+ map.addSource('towns',{type:'geojson',data:fc([])});map.addSource('twice',{type:'geojson',data:fc([])});
  const L={'line-cap':'round','line-join':'round'};
  map.addLayer({id:'alt',type:'line',source:'vars',filter:['!=',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':4,'line-opacity':.7},layout:L});
  map.addLayer({id:'sel-case',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#fff','line-width':11},layout:L});
  map.addLayer({id:'sel',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':7},layout:L});
+ map.addLayer({id:'twice',type:'line',source:'twice',paint:{'line-color':'#F29A2E','line-width':5,'line-dasharray':[1,1]},layout:{'line-join':'round'}});
  map.addLayer({id:'towns',type:'line',source:'towns',paint:{'line-color':'#E33024','line-width':4,'line-dasharray':[1.2,1.2]},layout:{'line-join':'round'}});
  map.on('click','alt',e=>{lastMk=Date.now();pick(e.features[0].properties.i,false)});
  map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
@@ -634,13 +635,15 @@ function addVariant(t,name,preset){
  const dist=t.summary.length,dur=t.summary.time;
  if(variants.some(v=>Math.abs(v.dist-dist)/dist<.004&&Math.abs(v.dur-dur)/dur<.01))return null;
  const v={name,preset,pts,dist,dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL[variants.length%VCOL.length]};
- deSpur(v);v.curv=curviness(v.pts);
+ deSpur(v);twice(v);v.curv=curviness(v.pts);
  variants.push(v);return v;
 }
 // allers-retours dans le vide : la route part dans une impasse (souvent une étape posée à côté de la route) puis revient sur ses pas.
 // On coupe la boucle, l'étape est alors franchie au pied de l'impasse.
 function deSpur(v){
  let P=v.pts,cuts=0,km=0;
+ // un aller-retour qui contient un arrêt demandé (col, café, lieu) n'est jamais coupé : on perdrait l'arrêt. Il est signalé à la place (twice).
+ const keeps=(a,b)=>v.legsEnd.slice(0,-1).some((e,li)=>e>a&&e<b&&KIND[(S.wps[li+1]||{}).kind]);
  for(let guard=0;guard<40;guard++){
   const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));
   const at=d=>{let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<d)lo=m+1;else hi=m}return lo};
@@ -660,7 +663,7 @@ function deSpur(v){
    }
    const run=cum[SM[jj]]-cum[SM[j]],tip=cum[SM[j]]-cum[SM[m]];
    // aller-retour : au moins 150 m parcourus deux fois, au plus 6 km, et une pointe courte (pas une vraie boucle qui revient par la même route)
-   if(run>=150&&run<=6000&&tip<=run+1200)found={a:SM[mm],b:SM[jj],L:(cum[SM[jj]]-cum[SM[mm]])/2};
+   if(run>=150&&run<=6000&&tip<=run+1200&&!keeps(SM[mm],SM[jj]))found={a:SM[mm],b:SM[jj],L:(cum[SM[jj]]-cum[SM[mm]])/2};
   }
   // 2. points de demi-tour : chaque étape intermédiaire, puis chaque virage de plus de 150°
   const cand=found?[]:[...v.legsEnd.slice(0,-1)];
@@ -677,7 +680,7 @@ function deSpur(v){
     else if(started?++miss>3:d>400)break;
    }
    const out=cum[i]-cum[a0];
-   if(L>=150&&out>=150&&out<=6000){found={a:a0,b:at(cum[i]+L),L:(out+L)/2};break}
+   if(L>=150&&out>=150&&out<=6000&&!keeps(a0,at(cum[i]+L))){found={a:a0,b:at(cum[i]+L),L:(out+L)/2};break}
   }
   if(!found)break;
   const{a,b,L}=found,rm=b-a;
@@ -689,6 +692,26 @@ function deSpur(v){
   v.dur-=v.dur*(2*L/1000)/v.dist;v.dist-=2*L/1000;cuts++;km+=2*L/1000;
  }
  v.pts=P;v.spurs=cuts;v.spurKm=km;
+}
+// tronçons parcourus deux fois (aller-retour ou route reprise dans le même sens) : ce qui reste après deSpur, mesuré pour la note, la carte et l'assistant
+function twice(v){
+ const P=v.pts,cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));
+ const SM=[0];for(let i=1;i<P.length;i++)if(cum[i]-cum[SM[SM.length-1]]>=40)SM.push(i);
+ const key=p=>Math.floor(p[0]/7e-4)+','+Math.floor(p[1]/5e-4),G=new Map();
+ SM.forEach((i,k)=>{const q=key(P[i]);if(!G.has(q))G.set(q,[]);G.get(q).push(k)});
+ const brg=k=>bearing(P[SM[Math.max(0,k-1)]],P[SM[Math.min(SM.length-1,k+1)]]);
+ const on=SM.map((i,j)=>{if(j<8)return false;const q=P[i],gx=Math.floor(q[0]/7e-4),gy=Math.floor(q[1]/5e-4),bj=brg(j);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const k of G.get((gx+dx)+','+(gy+dy))||[]){if(k>j-8)continue;if(hav(P[SM[k]],q)<25){const d=dAng(brg(k),bj);if(d<35||d>145)return true}}
+  return false});
+ // seconde passe : on marque aussi l'aller, pour dessiner les deux sens ; on regroupe en tronçons d'au moins 300 m
+ const secs=[];let b=-1,l=-1;
+ for(let j=0;j<=SM.length;j++){
+  if(j<SM.length&&on[j]){if(b<0)b=j;l=j;continue}
+  if(b>=0&&(j===SM.length||j-l>2)){const km=(cum[SM[l]]-cum[SM[b]])/1000;if(km>=.3)secs.push({b:SM[b],e:SM[l],km});b=-1}
+ }
+ const wn=i=>{let best=1e18,n='';S.wps.forEach(w=>{const d=hav(wpp(w),P[i]);if(d<best){best=d;n=w.name}});return n};
+ v.twice=secs.map(x=>({...x,near:wn(x.b+((x.e-x.b)>>1)),km:+x.km.toFixed(1)}));
+ v.twiceKm=v.twice.reduce((a,x)=>a+x.km,0);
 }
 // ---------- mémoire du dernier calcul (rechargé si les étapes n'ont pas changé)
 const LAST='motogpx.last';
@@ -799,6 +822,8 @@ function scoreAll(){
   v.score=Math.round(100*(S.crit==='curvy'?(.6-wu/2)*c+.2*h+(.2-wu/2)*t+wu*u:S.crit==='fast'?(.85-wu)*t+.15*c+wu*u:(.45-wu/2)*h+.3*c+(.25-wu/2)*t+wu*u));
  });
  // une variante beaucoup plus lente que la plus rapide (chemins forestiers, détours) est pénalisée
+ // route reprise deux fois : pénalité proportionnelle (10 km sur 120 km font perdre 25 %)
+ variants.forEach(v=>{if(v.twiceKm)v.score=Math.round(v.score*Math.max(.4,1-3*v.twiceKm/Math.max(v.dist,1)))});
  variants.forEach(v=>{v.slow=v.dur>1.5*minT;if(v.slow)v.score=Math.round(v.score*1.5*minT/v.dur)});
  const best=variants.reduce((b,v,i)=>v.score>variants[b].score?i:b,0);
  variants.forEach((v,i)=>v.best=i===best);
@@ -812,7 +837,7 @@ function renderVars(){
  box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
   <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">'+v.avoided.length+' traversée'+(v.avoided.length>1?'s':'')+' évitée'+(v.avoided.length>1?'s':'')+'</span>':''}${v.slow?'<span class="badge slow">très lente</span>':''}</b><span class="score">${v.score}</span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>distance</span><span><b>${fmtT(v.dur)}</b>durée</span><span><b>${Math.round(v.curv)}°</b>virage/km</span><span><b>${Math.round(v.hwy*100)} %</b>autoroute${v.toll?', péage':''}</span></div>
-  <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours en agglomération`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:'')+(v.spurs?` · ${v.spurs} aller-retour supprimé${v.spurs>1?'s':''}`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
+  <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours en agglomération`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:'')+(v.spurs?` · ${v.spurs} aller-retour supprimé${v.spurs>1?'s':''}`:'')+(v.twiceKm?` · <i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i> parcourus deux fois`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
   <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
  peek();
 }
@@ -822,13 +847,14 @@ function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();r
 function legend(){
  const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
  L.hidden=false;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>Choisie : ${esc(v.name)}</span></div><div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>Autres variantes (couleur de la liste)</span></div><div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>Ville pénible : feux, carrefours</span></div>`+(S.wps.some(w=>KIND[w.kind])?`<div><i style="height:auto;background:none;text-align:center">☕⛰</i><span>Arrêts demandés (les numéros : étapes de guidage)</span></div>`:'');
+ L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>Choisie : ${esc(v.name)}</span></div><div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>Autres variantes (couleur de la liste)</span></div><div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>Ville pénible : feux, carrefours</span></div>`+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>Route parcourue deux fois</span></div>`:'')+(S.wps.some(w=>KIND[w.kind])?`<div><i style="height:auto;background:none;text-align:center">☕⛰</i><span>Arrêts demandés (les numéros : étapes de guidage)</span></div>`:'');
 }
 function drawVars(){legend();
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
  drawTowns();
 }
-function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
+function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];
+ map.getSource('twice')?.setData(fc(v&&v.twice?v.twice.map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]));s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
 function clearVars(){variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
 // ---------- points de forme : carrefours d'abord, puis virages marqués, puis relais anti-trou
@@ -1070,7 +1096,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)sync
 // ---------- assistant IA : Claude pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AIKEY='motogpx.aikey',AI_MODEL='claude-opus-5-5',AI_SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
 let aiMsgs=[],aiBusy=false,aiClient=null;
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const KINDS={mountain_pass:'["mountain_pass"="yes"]',viewpoint:'["tourism"="viewpoint"]',cafe:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',fuel:'["amenity"="fuel"]',hotel:'["tourism"~"^(hotel|guest_house|motel)$"]',castle:'["historic"="castle"]',lake:'["natural"="water"]["water"~"^(lake|reservoir)$"]',biker_spot:'["motorcycle"="designated"]["amenity"~"^(cafe|restaurant|pub)$"]'};
 const AI_TOOLS=[
  {name:'geocode',description:"Trouve les coordonnées d'une adresse, d'une ville ou d'un lieu nommé (OpenStreetMap, via Photon). Renvoie jusqu'à 5 candidats. Utilisez-le pour chaque lieu nommé par l'utilisateur : n'inventez jamais de coordonnées.",
@@ -1097,15 +1123,15 @@ Comment travailler :
 - Sois rapide : lance plusieurs recherches dans le même tour quand c'est possible, et ne cherche pas plus que nécessaire.
 - Donne à chaque étape son rôle (kind) : pause pour un arrêt café ou repas demandé, col pour un col, poi pour un lieu à voir demandé, via pour une étape de guidage. L'arrêt demandé doit être le lieu lui-même (le café), pas seulement la ville.
 - Évite les allers-retours : une étape doit être sur la route que l'on traverse, pas au bout d'une impasse (un café ou un point de vue en retrait oblige à revenir sur ses pas). Pour un col, prends le point du col lui-même. Si compute_routes signale dead_end_spurs_removed, remplace l'étape concernée.
-- Ne fais pas passer deux fois par la même route : une boucle doit tourner, pas revenir en arrière.
-- Règle les options selon la demande. Ajuste les étapes avec compute_routes en mode quick (2 ou 3 essais au plus), puis fais un seul calcul en mode full. Compare les variantes avec les chiffres renvoyés et choisis la meilleure avec select_variant.
+- Règle absolue pour une boucle : ne jamais rouler deux fois sur la même route. compute_routes renvoie ridden_twice_km et ridden_twice_sections (longueur et étape la plus proche). Tant que ridden_twice_km dépasse 1 km, le parcours n'est pas acceptable : corrige l'étape nommée puis recalcule en mode quick. Cause habituelle : un col ou un lieu au bout d'une route que l'on doit redescendre par le même chemin (par exemple monter à un col et revenir du même côté). Remèdes : franchir le col et continuer de l'autre côté avec une étape au-delà, choisir un autre col sur une route qui traverse, ou changer l'ordre des étapes pour que la boucle tourne dans un seul sens. Les arrêts demandés (kind pause, col, poi) ne sont jamais supprimés par l'app : c'est à toi de bien les placer.
+- Règle les options selon la demande. Ajuste les étapes avec compute_routes en mode quick (4 essais au plus), puis fais un seul calcul en mode full. Compare les variantes avec les chiffres renvoyés et choisis la meilleure avec select_variant.
 - À la fin, réponds en français, en 120 mots au plus : le parcours (distance, durée, étapes clés), pourquoi cette variante, et ce que l'utilisateur peut demander pour l'ajuster. Pas de tableau ni de titres.
 - Si la demande est floue, fais une hypothèse raisonnable, dis-la, et avance.`;
 function aiCtx(){
  const c=mapOK?map.getCenter():null;
  return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Étapes actuelles : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
 }
-const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,dead_end_spurs_removed:v.spurs||0,score:v.score,selected:i===sel});
+const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,dead_end_spurs_removed:v.spurs||0,ridden_twice_km:+(v.twiceKm||0).toFixed(1),ridden_twice_sections:(v.twice||[]).map(t=>({km:t.km,near_waypoint:t.near})),score:v.score,selected:i===sel});
 async function aiTool(name,a){
  switch(name){
   case 'geocode':{
@@ -1118,10 +1144,11 @@ async function aiTool(name,a){
    const rad=Math.max(5,Math.min(60,+a.radius_km||20))*1000,sel_=KINDS[a.kind];if(!sel_)throw new Error('type de lieu inconnu');
    const q=`[out:json][timeout:20];(node${sel_}(around:${rad},${a.lat},${a.lon});way${sel_}(around:${rad},${a.lat},${a.lon}););out center 60;`;
    // deux serveurs Overpass interrogés en même temps : le premier qui répond gagne (ils sont parfois lents ou saturés)
-   const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw new Error('code '+r.status);return r});
+   const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(30000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('réponse illisible');return d});
+   // une réponse illisible (page d'erreur HTML) compte comme un échec de ce serveur, les autres continuent
    let r;try{r=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error('OpenStreetMap (Overpass) indisponible pour le moment')}
    const o=[a.lon,a.lat];
-   return (await r.json()).elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5),dist_km:+(hav(o,[lo,la])/1000).toFixed(1)}}).filter(x=>x.name).sort((x,y)=>x.dist_km-y.dist_km).slice(0,25);
+   return r.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5),dist_km:+(hav(o,[lo,la])/1000).toFixed(1)}}).filter(x=>x.name).sort((x,y)=>x.dist_km-y.dist_km).slice(0,25);
   }
   case 'set_waypoints':{
    const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,25);
@@ -1177,14 +1204,15 @@ $('ai-form').onsubmit=async e=>{
    aiStep(turn?'Réflexion sur les résultats':'Réflexion');
    const r=await aiClient.beta.messages.create({model:AI_MODEL,max_tokens:16000,system:AI_SYSTEM,tools:AI_TOOLS,messages:aiMsgs,output_config:{effort:'medium'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',cache_control:{type:'ephemeral'}});
    aiMsgs.push({role:'assistant',content:r.content});
-   r.content.filter(b=>b.type==='text'&&b.text.trim()).forEach(b=>aiLine('a',b.text.trim()));
+   // seule la réponse finale s'affiche ; les actions en cours passent par la barre de progression
+   if(!r.content.some(b=>b.type==='tool_use'))r.content.filter(b=>b.type==='text'&&b.text.trim()).forEach(b=>aiLine('a',b.text.trim()));
    if(r.stop_reason==='refusal'){aiLine('e',"L'assistant a refusé cette demande. Reformulez-la.");break}
    if(r.stop_reason==='max_tokens'){aiLine('e','Réponse coupée (trop longue).');break}
    const uses=r.content.filter(b=>b.type==='tool_use');if(!uses.length)break;
    // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
-   const one=async u=>{const lbl=AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name,ln=aiLine('t','• '+lbl),t0=Date.now();aiStep(lbl);
-    try{const out=await aiTool(u.name,u.input||{});ln.textContent+=' ('+Math.round((Date.now()-t0)/1000)+' s)';return{type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)}}
-    catch(err){ln.textContent+=' : échec ('+err.message+')';return{type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true}}};
+   const one=async u=>{const lbl=AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name;aiStep(lbl);
+    try{const out=await aiTool(u.name,u.input||{});return{type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)}}
+    catch(err){return{type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true}}};
    const RO=['geocode','find_places','get_plan'];
    const results=uses.every(u=>RO.includes(u.name))?await Promise.all(uses.map(one)):[];
    if(!results.length)for(const u of uses)results.push(await one(u));
@@ -1202,7 +1230,7 @@ aiRender();
 
 loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
-window.__moto={S,variants:()=>variants,gpx,shaping,route,pick,deSpur,autoName,openRoute,routes,favs};
+window.__moto={S,variants:()=>variants,gpx,shaping,route,pick,deSpur,twice,autoName,openRoute,routes,favs};
 }
 </script>
 </body>
