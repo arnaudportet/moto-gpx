@@ -101,6 +101,8 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 #fab{position:fixed;z-index:4;right:10px;bottom:20px;display:flex;flex-direction:column;gap:8px}
 #fab button{background:var(--bg);box-shadow:0 2px 10px #0003;font-size:13px;padding:8px 12px;border:0}
 #fab button[aria-pressed=true]{background:var(--blue);color:#fff}
+.mk.req{background:var(--lime);color:#1d2a36;font-size:16px;width:34px;height:34px;border-color:#1d2a36;border-width:2px}
+#wps .num.req{background:var(--lime);color:#1d2a36;font-size:15px}
 .mk{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px system-ui;box-shadow:0 2px 6px #0006;cursor:grab}
 .flagmk{width:34px;height:40px;cursor:grab;filter:drop-shadow(0 2px 3px #0007)}
 .flagmk svg{display:block}
@@ -390,14 +392,17 @@ function flag(k,h){
  let sq='';for(let r=0;r<3;r++)for(let c=0;c<5;c++)if((r+c)%2===0)sq+=`<rect x="${6+c*4.8}" y="${3+r*4.7}" width="4.8" height="4.7" fill="#1d2a36"/>`;
  return`<svg width="${w}" height="${h}" viewBox="0 0 34 40" aria-label="Arrivée"><rect x="3" y="2" width="3" height="37" rx="1.5" fill="#3C4F62"/><rect x="6" y="3" width="24" height="14" fill="#fff" stroke="#1d2a36" stroke-width="1.2"/>${sq}</svg>`;
 }
+// arrêts demandés par l'utilisateur (pause, col, lieu à voir) : icône sur fond vert clair ; les autres étapes restent numérotées
+const KIND={pause:{i:'☕',t:'Pause demandée',sym:'Restaurant'},col:{i:'⛰',t:'Col demandé',sym:'Summit'},poi:{i:'★',t:'Lieu demandé',sym:'Scenic Area'}};
 function renderWps(){
  const n=S.wps.length;
- $('wps').innerHTML=n?S.wps.map((w,i)=>`<li><span class="num${i===0||i===n-1&&n>1?' flag':''}">${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):lbl(i,n)}</span><input data-i="${i}" id="wp-n-${i}" aria-label="Nom de l'étape ${i+1}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?'Retirer des':'Ajouter aux'} favoris">${isFav(w)?'★':'☆'}</button><button data-a="up" data-i="${i}" aria-label="Monter" ${i?'':'disabled'}>↑</button><button data-a="down" data-i="${i}" aria-label="Descendre" ${i<n-1?'':'disabled'}>↓</button><button data-a="del" data-i="${i}" aria-label="Supprimer">✕</button></span></li>`).join(''):'<li class="empty">Aucune étape. Touchez la carte ou cherchez une adresse en haut.</li>';
+ $('wps').innerHTML=n?S.wps.map((w,i)=>`<li><span class="num${i===0||i===n-1&&n>1?' flag':KIND[w.kind]?' req':''}" title="${KIND[w.kind]?KIND[w.kind].t:''}">${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):KIND[w.kind]?KIND[w.kind].i:lbl(i,n)}</span><input data-i="${i}" id="wp-n-${i}" aria-label="Nom de l'étape ${i+1}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?'Retirer des':'Ajouter aux'} favoris">${isFav(w)?'★':'☆'}</button><button data-a="up" data-i="${i}" aria-label="Monter" ${i?'':'disabled'}>↑</button><button data-a="down" data-i="${i}" aria-label="Descendre" ${i<n-1?'':'disabled'}>↓</button><button data-a="del" data-i="${i}" aria-label="Supprimer">✕</button></span></li>`).join(''):'<li class="empty">Aucune étape. Touchez la carte ou cherchez une adresse en haut.</li>';
  markers.forEach(m=>m.remove());
  markers=!mapOK?[]:S.wps.map((w,i)=>{
   const kind=i===0?'s':i===n-1&&n>1?'e':'v';
   const el=document.createElement('div');
-  if(kind==='v'){el.className='mk';el.textContent=lbl(i,n)}else{el.className='flagmk';el.innerHTML=flag(kind,34)}
+  if(kind==='v'&&KIND[w.kind]){el.className='mk req';el.textContent=KIND[w.kind].i;el.title=w.name}
+  else if(kind==='v'){el.className='mk';el.textContent=lbl(i,n);el.title=w.name}else{el.className='flagmk';el.innerHTML=flag(kind,34)}
   // départ et arrivée au même endroit (boucle) : on écarte les deux drapeaux
   // le mât est posé sur le point ; en boucle, les deux mâts s'écartent un peu et les drapeaux partent chacun de leur côté
   const loop=n>2&&hav(wpp(S.wps[0]),wpp(S.wps[n-1]))<60;
@@ -639,10 +644,27 @@ function deSpur(v){
  for(let guard=0;guard<40;guard++){
   const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));
   const at=d=>{let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<d)lo=m+1;else hi=m}return lo};
-  // points de demi-tour possibles : chaque étape intermédiaire, puis chaque virage de plus de 150°
-  const cand=[...v.legsEnd.slice(0,-1)];
-  for(let i=1;i<P.length-1;i++)if(dAng(bearing(P[i-1],P[i]),bearing(P[i],P[i+1]))>=150)cand.push(i);
+  // 1. recherche générale : le tracé repasse en sens inverse sur une route déjà prise (échantillons tous les 40 m)
+  const SM=[0];for(let i=1;i<P.length;i++)if(cum[i]-cum[SM[SM.length-1]]>=40)SM.push(i);
+  // grille d'environ 50 m pour trouver vite les passages proches, même sur un trajet de 1 000 km
+  const G=new Map();SM.forEach((i,k)=>{const key=Math.floor(P[i][0]/7e-4)+','+Math.floor(P[i][1]/5e-4);if(!G.has(key))G.set(key,[]);G.get(key).push(k)});
   let found=null;
+  for(let j=8;j<SM.length&&!found;j++){
+   let m=-1,bd=30;const q=P[SM[j]],gx=Math.floor(q[0]/7e-4),gy=Math.floor(q[1]/5e-4);
+   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const k of G.get((gx+dx)+','+(gy+dy))||[]){if(k>j-8)continue;const h=hav(P[SM[k]],q);if(h<bd){bd=h;m=k}}
+   if(m<0)continue;
+   let mm=m,jj=j,miss=0;
+   for(let t=1;j+t<SM.length;t++){
+    let b2=35,m2=-1;for(let k=Math.max(0,mm-4);k<=Math.min(mm+1,j-1);k++){const h=hav(P[SM[k]],P[SM[j+t]]);if(h<b2){b2=h;m2=k}}
+    if(m2>=0&&m2<=mm){mm=m2;jj=j+t;miss=0}else if(++miss>2)break;
+   }
+   const run=cum[SM[jj]]-cum[SM[j]],tip=cum[SM[j]]-cum[SM[m]];
+   // aller-retour : au moins 150 m parcourus deux fois, au plus 6 km, et une pointe courte (pas une vraie boucle qui revient par la même route)
+   if(run>=150&&run<=6000&&tip<=run+1200)found={a:SM[mm],b:SM[jj],L:(cum[SM[jj]]-cum[SM[mm]])/2};
+  }
+  // 2. points de demi-tour : chaque étape intermédiaire, puis chaque virage de plus de 150°
+  const cand=found?[]:[...v.legsEnd.slice(0,-1)];
+  if(!found)for(let i=1;i<P.length-1;i++)if(dAng(bearing(P[i-1],P[i]),bearing(P[i],P[i+1]))>=150)cand.push(i);
   for(const i of cand){
    if(i<=0||i>=P.length-1)continue;
    // on remonte le retour mètre par mètre et on cherche s'il recouvre l'aller (tolérance 30 m) ;
@@ -800,7 +822,7 @@ function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();r
 function legend(){
  const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
  L.hidden=false;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>Choisie : ${esc(v.name)}</span></div><div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>Autres variantes (couleur de la liste)</span></div><div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>Ville pénible : feux, carrefours</span></div>`;
+ L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>Choisie : ${esc(v.name)}</span></div><div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>Autres variantes (couleur de la liste)</span></div><div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>Ville pénible : feux, carrefours</span></div>`+(S.wps.some(w=>KIND[w.kind])?`<div><i style="height:auto;background:none;text-align:center">☕⛰</i><span>Arrêts demandés (les numéros : étapes de guidage)</span></div>`:'');
 }
 function drawVars(){legend();
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
@@ -859,7 +881,7 @@ function gpx(){
  const v=variants[sel],name=S.name||'Parcours moto',x=esc;
  let o=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Moto GPX" xmlns="http://www.topografix.com/GPX/1/1" xmlns:trp="http://www.garmin.com/xmlschemas/TripExtensions/v1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">\n<metadata><name>${x(name)}</name><time>${new Date().toISOString()}</time></metadata>\n`;
  const ll=p=>`lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"`;
- if($('g-wpt').checked)S.wps.forEach(w=>o+=`<wpt ${ll(wpp(w))}><name>${x(w.name)}</name></wpt>\n`);
+ if($('g-wpt').checked)S.wps.forEach(w=>o+=`<wpt ${ll(wpp(w))}><name>${x(w.name)}</name>${KIND[w.kind]?'<sym>'+KIND[w.kind].sym+'</sym>':''}</wpt>\n`);
  if($('g-rte').checked&&v){
   const viaIdx=vIdx(v),sp=shaping(v);
   const pts=[...viaIdx.map((i,k)=>({i,via:k})),...sp].sort((a,b)=>a.i-b.i||(a.via!=null?-1:1));
@@ -1048,7 +1070,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)sync
 // ---------- assistant IA : Claude pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AIKEY='motogpx.aikey',AI_MODEL='claude-opus-5-5',AI_SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
 let aiMsgs=[],aiBusy=false,aiClient=null;
-const OVERPASS='https://overpass-api.de/api/interpreter';
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const KINDS={mountain_pass:'["mountain_pass"="yes"]',viewpoint:'["tourism"="viewpoint"]',cafe:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',fuel:'["amenity"="fuel"]',hotel:'["tourism"~"^(hotel|guest_house|motel)$"]',castle:'["historic"="castle"]',lake:'["natural"="water"]["water"~"^(lake|reservoir)$"]',biker_spot:'["motorcycle"="designated"]["amenity"~"^(cafe|restaurant|pub)$"]'};
 const AI_TOOLS=[
  {name:'geocode',description:"Trouve les coordonnées d'une adresse, d'une ville ou d'un lieu nommé (OpenStreetMap, via Photon). Renvoie jusqu'à 5 candidats. Utilisez-le pour chaque lieu nommé par l'utilisateur : n'inventez jamais de coordonnées.",
@@ -1056,7 +1078,7 @@ const AI_TOOLS=[
  {name:'find_places',description:"Cherche des lieux réels dans OpenStreetMap (Overpass) autour d'un point : cols, points de vue, cafés, restaurants, stations-service, hôtels, châteaux, lacs, bars à motards. Renvoie nom, coordonnées, altitude et distance au centre. Rayon max 60 km.",
   input_schema:{type:'object',properties:{kind:{type:'string',enum:Object.keys(KINDS)},lat:{type:'number'},lon:{type:'number'},radius_km:{type:'number',description:'Rayon de recherche en km (5 à 60)'}},required:['kind','lat','lon','radius_km'],additionalProperties:false}},
  {name:'set_waypoints',description:"Remplace toutes les étapes du parcours (2 à 25, dans l'ordre de passage). Pour une boucle, répétez le départ à la fin. Les étapes apparaissent sur la carte de l'utilisateur.",
-  input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'}},required:['name','lat','lon'],additionalProperties:false}}},required:['waypoints'],additionalProperties:false}},
+  input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'},kind:{type:'string',enum:['pause','col','poi','via'],description:"pause : arrêt café ou repas demandé ; col : col demandé ou choisi pour la demande ; poi : lieu à voir demandé ; via : étape de passage choisie par vous pour guider la route"}},required:['name','lat','lon','kind'],additionalProperties:false}}},required:['waypoints'],additionalProperties:false}},
  {name:'set_options',description:"Règle le calcul : critère de classement (curvy = sinueux, fast = rapide, small = petites routes), contournement des villes (0 non, 1 grandes villes, 2 villes, 3 villes et villages) et exclusions.",
   input_schema:{type:'object',properties:{criterion:{type:'string',enum:['curvy','fast','small']},avoid_towns:{type:'integer',enum:[0,1,2,3]},avoid_tolls:{type:'boolean'},avoid_highways:{type:'boolean'},avoid_ferries:{type:'boolean'},avoid_unpaved:{type:'boolean'}},additionalProperties:false}},
  {name:'compute_routes',description:"Calcule les variantes moto pour les étapes et réglages actuels (Valhalla). mode quick : une seule variante en quelques secondes, sans analyse des villes, pour vérifier distance et tracé pendant que vous ajustez les étapes. mode full : 5 variantes analysées (km en ville, feux, carrefours, traversées pénibles, contournements, note sur 100), 30 secondes à 2 minutes : à lancer une seule fois, quand les étapes sont bonnes. Renvoie aussi les allers-retours supprimés (étape posée au bout d'une impasse).",
@@ -1073,6 +1095,7 @@ Comment travailler :
 - Pour une boucle d'une longueur donnée, compte qu'une route fait environ 1,3 fois la distance à vol d'oiseau, puis choisis des étapes qui donnent à peu près cette longueur. Ajuste ensuite d'après la distance calculée (écart toléré : environ 15 %).
 - Choisis des étapes qui forcent un beau passage (col, point de vue, route de crête) plutôt que des villes.
 - Sois rapide : lance plusieurs recherches dans le même tour quand c'est possible, et ne cherche pas plus que nécessaire.
+- Donne à chaque étape son rôle (kind) : pause pour un arrêt café ou repas demandé, col pour un col, poi pour un lieu à voir demandé, via pour une étape de guidage. L'arrêt demandé doit être le lieu lui-même (le café), pas seulement la ville.
 - Évite les allers-retours : une étape doit être sur la route que l'on traverse, pas au bout d'une impasse (un café ou un point de vue en retrait oblige à revenir sur ses pas). Pour un col, prends le point du col lui-même. Si compute_routes signale dead_end_spurs_removed, remplace l'étape concernée.
 - Ne fais pas passer deux fois par la même route : une boucle doit tourner, pas revenir en arrière.
 - Règle les options selon la demande. Ajuste les étapes avec compute_routes en mode quick (2 ou 3 essais au plus), puis fais un seul calcul en mode full. Compare les variantes avec les chiffres renvoyés et choisis la meilleure avec select_variant.
@@ -1093,16 +1116,17 @@ async function aiTool(name,a){
   }
   case 'find_places':{
    const rad=Math.max(5,Math.min(60,+a.radius_km||20))*1000,sel_=KINDS[a.kind];if(!sel_)throw new Error('type de lieu inconnu');
-   const q=`[out:json][timeout:25];(node${sel_}(around:${rad},${a.lat},${a.lon});way${sel_}(around:${rad},${a.lat},${a.lon}););out center 60;`;
-   const r=await fetch(OVERPASS,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'}});
-   if(!r.ok)throw new Error('OpenStreetMap (Overpass) indisponible, code '+r.status);
+   const q=`[out:json][timeout:20];(node${sel_}(around:${rad},${a.lat},${a.lon});way${sel_}(around:${rad},${a.lat},${a.lon}););out center 60;`;
+   // deux serveurs Overpass interrogés en même temps : le premier qui répond gagne (ils sont parfois lents ou saturés)
+   const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw new Error('code '+r.status);return r});
+   let r;try{r=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error('OpenStreetMap (Overpass) indisponible pour le moment')}
    const o=[a.lon,a.lat];
    return (await r.json()).elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5),dist_km:+(hav(o,[lo,la])/1000).toFixed(1)}}).filter(x=>x.name).sort((x,y)=>x.dist_km-y.dist_km).slice(0,25);
   }
   case 'set_waypoints':{
    const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,25);
    if(w.length<2)throw new Error('il faut au moins 2 étapes valides');
-   S.wps=w.map(x=>({lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)}));S.nameManual=false;changed();fitAll();
+   S.wps=w.map((x,i)=>{const o={lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)};if(i&&i<w.length-1&&KIND[x.kind])o.kind=x.kind;return o});S.nameManual=false;changed();fitAll();
    S.wps.forEach(x=>place(x));
    return{ok:true,waypoints:S.wps.length,straight_line_km:Math.round(S.wps.slice(1).reduce((d,x,i)=>d+hav(wpp(S.wps[i]),wpp(x)),0)/1000)};
   }

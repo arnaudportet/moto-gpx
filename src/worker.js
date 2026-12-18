@@ -39,7 +39,7 @@ const APP_HEADERS = {
     "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net",
     "style-src 'self' 'unsafe-inline' https://unpkg.com",
     "img-src 'self' data: blob: https://tiles.openfreemap.org",
-    "connect-src 'self' https://tiles.openfreemap.org https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://api.anthropic.com https://cdn.jsdelivr.net",
+    "connect-src 'self' https://tiles.openfreemap.org https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://api.anthropic.com https://cdn.jsdelivr.net",
     "worker-src blob:", "child-src blob:", "font-src 'self' data:",
     "base-uri 'self'", "form-action 'none'", "frame-ancestors 'self'",
   ].join('; '),
