@@ -259,7 +259,7 @@ const mob=()=>innerWidth<=760;
 let S={wps:[],crit:'curvy',avoid:2,dens:2,ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:'Balade moto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s,opts:{...S.opts,...s.opts}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||('Étape '+(i+1))}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
-let variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
+let imported=null,variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
 const VCOL=['#2D6CB0','#C0841A','#4E8A3A','#7E57C2','#1F9AA8','#6A6C5B','#B04A8C','#3C4F62','#8A6D3B','#5C7CFA'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -469,7 +469,19 @@ $('imp').addEventListener('change',async e=>{
  if(!pts.length)return;
  S.wps=pts.slice(0,29).map((p,i)=>({lon:+(+p.getAttribute('lon')).toFixed(6),lat:+(+p.getAttribute('lat')).toFixed(6),name:p.querySelector('name')?.textContent||('Étape '+(i+1))}));
  const nm=x.querySelector('metadata>name,rte>name,trk>name');if(nm){S.name=nm.textContent;S.nameManual=true;$('g-name').value=S.name}
- changed();fitAll();e.target.value='';
+ changed();
+ // le tracé du fichier (Kurviger, Calimoto…) est gardé tel quel comme variante : seuls les points de forme sont refaits pour le Zumo
+ const trk=[...x.querySelectorAll('trkpt')].map(p=>[+p.getAttribute('lon'),+p.getAttribute('lat')]).filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]);
+ if(trk.length>1&&S.wps.length>=2){
+  let d=0;for(let i=1;i<trk.length;i++)d+=hav(trk[i-1],trk[i]);d/=1000;
+  const cr=x.documentElement.getAttribute('creator')||'';
+  const v={name:'Tracé importé'+(cr&&cr.length<30?' ('+cr+')':''),preset:PRESETS[1],pts:trk,dist:d,dur:d/55*3600,hwy:0,toll:false,mans:[],legsEnd:[],col:VCOL[0],imported:true};
+  v.legsEnd=vIdx(v).slice(1);v.curv=curviness(trk);
+  imported=v;variants=[v];sel=0;picked=true;scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
+  status('Tracé importé gardé tel quel. Analyse des villes et carrefours en cours…');
+  analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();saveLast();status(v.anErr?'Tracé importé gardé (analyse indisponible). Recalculer ajoute des variantes Valhalla à comparer.':'Tracé importé gardé et analysé. Recalculer ajoute des variantes Valhalla à comparer.')});
+ }
+ fitAll();e.target.value='';
 });
 
 // ---------- sélecteurs
@@ -524,7 +536,7 @@ async function routeTrip(p,extra={}){
 $('go').onclick=()=>{tab('t-rt');route()};$('go2').onclick=route;
 async function route(){
  if(S.wps.length<2||busy)return;
- busy=true;$('go').disabled=$('go2').disabled=true;variants=[];sel=-1;picked=false;renderVars();drawVars();
+ busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
  const errs=[];
  // 1. variantes de base
  for(let k=0;k<PRESETS.length;k++){
@@ -535,10 +547,10 @@ async function route(){
   scoreAll();renderVars();drawVars();
  }
  // 2. analyse fine : densité urbaine, feux, carrefours
- for(let i=0;i<variants.length;i++){status(`Analyse des villes, feux et carrefours : variante ${i+1} sur ${variants.length}…`);await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
+ for(let i=0;i<variants.length;i++){if(variants[i].an)continue;status(`Analyse des villes, feux et carrefours : variante ${i+1} sur ${variants.length}…`);await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
  // 3. contournement des villes
  if(S.avoid&&variants.length){
-  const base=[...variants].sort((a,b)=>b.score-a.score).slice(0,2);
+  const base=[...variants].filter(v=>!v.imported).sort((a,b)=>b.score-a.score).slice(0,2);
   for(const v of base){
    let cur=v,excl=[],names=[];
    for(let pass=0;pass<3;pass++){
@@ -607,7 +619,7 @@ function saveLast(){
 }
 function loadLast(){
  try{const d=JSON.parse(localStorage.getItem(LAST));if(!d||d.k!==wkey()||d.v.some(v=>v.legsEnd.length!==S.wps.length-1))return;
-  variants=d.v.map(unpackV);sel=d.sel;picked=d.picked;
+  variants=d.v.map(unpackV);imported=variants.find(v=>v.imported)||null;sel=d.sel;picked=d.picked;
  }catch(e){}
 }
 
@@ -640,6 +652,7 @@ async function analyze(v){
   }
  });
  v.an={urbanKm,sig,inter,edges:edges.length,towns:towns(v,edges),nodes};
+ if(v.imported)v.hwy=edges.filter(e=>e.road_class==='motorway').reduce((a,e)=>a+(e.length||0),0)/Math.max(v.dist,1);
 }
 // traversées urbaines : suites d'arêtes denses, regroupées si l'écart est < 300 m
 function towns(v,edges){
@@ -735,7 +748,7 @@ function drawVars(){legend();
  drawTowns();
 }
 function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
-function clearVars(){variants=[];sel=-1;renderVars();drawVars();renderGpxInfo()}
+function clearVars(){variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
 // ---------- points de forme : carrefours d'abord, puis virages marqués, puis relais anti-trou
 function shaping(v){
