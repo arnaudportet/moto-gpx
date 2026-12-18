@@ -228,7 +228,7 @@ const mob=()=>innerWidth<=760;
 // ---------- état
 let S={wps:[],crit:'curvy',avoid:2,dens:2,ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:'Balade moto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s,opts:{...S.opts,...s.opts}}}catch(e){}
-{const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||('Étape '+(i+1))}));if(w.length)S.wps=w}}
+{const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||('Étape '+(i+1))}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
 let variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
 const VCOL=['#2D6CB0','#C0841A','#4E8A3A','#7E57C2','#1F9AA8','#6A6C5B','#B04A8C','#3C4F62','#8A6D3B','#5C7CFA'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
