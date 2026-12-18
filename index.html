@@ -509,8 +509,8 @@ function blockers(seg){
  for(let i=1;i<seg.length;i++){acc+=hav(seg[i-1],seg[i]);if(acc>=350){acc=0;const[x,y]=seg[i],dy=40/111320,dx=40/(111320*Math.cos(rad(y)));out.push([[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy],[x-dx,y-dy]])}}
  return out;
 }
-// le serveur public limite le périmètre total des polygones exclus (~10 km) : 320 m par carré, 28 carrés max
-function budget(p){if(p.length<=28)return p;const k=p.length/28;return Array.from({length:28},(_,i)=>p[Math.floor(i*k)])}
+// le serveur public limite les polygones exclus à 100 sommets au total : 19 carrés de 5 sommets max, répartis sur les traversées
+function budget(p){if(p.length<=19)return p;const k=p.length/19;return Array.from({length:19},(_,i)=>p[Math.floor(i*k)])}
 
 // ---------- géométrie
 function decode(str,prec=6){
