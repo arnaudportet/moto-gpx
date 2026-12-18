@@ -132,6 +132,18 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 #acct .code{font:800 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:var(--tint);border-radius:12px;padding:12px;margin:8px 0}
 #acct details{margin-top:8px;font-size:14px}
 #acct summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
+#ai-log{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#ai-log:empty{display:none}
+.msg{padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg.t{align-self:flex-start;background:none;color:var(--mute);font-size:12.5px;padding:2px 6px}
+.msg.e{align-self:flex-start;background:light-dark(#fde4e2,#46201e);color:light-dark(#8B2421,#ffb4ad)}
+#ai-q{font:16px/1.4 system-ui,-apple-system,sans-serif;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin-bottom:8px}
+#ai-ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#ai-ex:empty{display:none}
+#ai-ex button{min-height:34px;padding:5px 10px;font-size:12.5px;font-weight:500;border-radius:16px}
+nav button{font-size:13px;padding:10px 2px}
 #sres .hd{font-size:12px;color:var(--mute);padding:6px 10px 2px}
 .maplibregl-popup-content{border-radius:12px;padding:10px 12px;font:14px system-ui;color:#1d2a36}
 .maplibregl-popup-content button{min-height:36px;padding:6px 10px;margin-top:6px;background:var(--wine);color:#fff;border:0;font-size:13px}
@@ -172,11 +184,27 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
  <button id="grab" aria-label="Agrandir ou réduire le panneau"></button>
  <div id="peek"><div class="t"><b id="pk-t">Moto GPX</b><small id="pk-s">Touchez la carte ou cherchez une adresse.</small></div><button id="pk-btn" hidden></button></div>
  <nav role="tablist">
+  <button role="tab" data-tab="t-ai" aria-selected="false">Assistant</button>
   <button role="tab" data-tab="t-wp" aria-selected="true">Étapes</button>
   <button role="tab" data-tab="t-rt" aria-selected="false">Itinéraire</button>
   <button role="tab" data-tab="t-gpx" aria-selected="false">GPX</button>
   <button role="tab" data-tab="t-fav" aria-selected="false">Favoris</button>
  </nav>
+ <section class="pane" id="t-ai" hidden>
+  <div id="ai-key" hidden>
+   <h2>Brancher l'assistant</h2>
+   <p class="note">L'assistant utilise Claude (Anthropic). Créez une clé API sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>, puis collez-la ici. Elle reste dans ce navigateur et sert seulement à appeler Claude. Coût indicatif : quelques centimes à une trentaine de centimes par parcours.</p>
+   <input id="ai-keyin" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Clé API Claude">
+   <button class="pri" id="ai-keysave" style="width:100%;margin-top:8px">Enregistrer la clé</button>
+  </div>
+  <div id="ai-chat" hidden>
+   <div id="ai-log" aria-live="polite"></div>
+   <div id="ai-ex"></div>
+   <form id="ai-form"><textarea id="ai-q" rows="3" placeholder="Ex. : boucle de 180 km au départ de Bergbieten, 2 cols des Vosges, pause café vers midi, pas d'autoroute" aria-label="Votre demande"></textarea>
+    <div class="row"><button class="pri" id="ai-send">Demander</button><button type="button" id="ai-new">Nouvelle demande</button></div></form>
+   <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <a href="#" id="ai-forget">Changer de clé</a></p>
+  </div>
+ </section>
  <section class="pane" id="t-wp">
   <ol id="wps"></ol>
   <label class="chk"><input type="checkbox" id="o-ins" checked>Insérer une nouvelle étape là où elle rallonge le moins (le départ ne bouge pas)</label>
@@ -992,6 +1020,125 @@ async function acctInit(){
  try{const d=await call('me');apiOK=true;acct=d.user;if(acct)await syncAll();else renderAcct()}catch(e){apiOK=false;renderAcct()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)syncAll()});
+
+// ---------- assistant IA : Claude pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
+const AIKEY='motogpx.aikey',AI_MODEL='claude-opus-5-5',AI_SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
+let aiMsgs=[],aiBusy=false,aiClient=null;
+const OVERPASS='https://overpass-api.de/api/interpreter';
+const KINDS={mountain_pass:'["mountain_pass"="yes"]',viewpoint:'["tourism"="viewpoint"]',cafe:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',fuel:'["amenity"="fuel"]',hotel:'["tourism"~"^(hotel|guest_house|motel)$"]',castle:'["historic"="castle"]',lake:'["natural"="water"]["water"~"^(lake|reservoir)$"]',biker_spot:'["motorcycle"="designated"]["amenity"~"^(cafe|restaurant|pub)$"]'};
+const AI_TOOLS=[
+ {name:'geocode',description:"Trouve les coordonnées d'une adresse, d'une ville ou d'un lieu nommé (OpenStreetMap, via Photon). Renvoie jusqu'à 5 candidats. Utilisez-le pour chaque lieu nommé par l'utilisateur : n'inventez jamais de coordonnées.",
+  input_schema:{type:'object',properties:{query:{type:'string',description:'Texte à chercher, ex. « Col du Donon » ou « 12 rue Royale, Annecy »'}},required:['query'],additionalProperties:false}},
+ {name:'find_places',description:"Cherche des lieux réels dans OpenStreetMap (Overpass) autour d'un point : cols, points de vue, cafés, restaurants, stations-service, hôtels, châteaux, lacs, bars à motards. Renvoie nom, coordonnées, altitude et distance au centre. Rayon max 60 km.",
+  input_schema:{type:'object',properties:{kind:{type:'string',enum:Object.keys(KINDS)},lat:{type:'number'},lon:{type:'number'},radius_km:{type:'number',description:'Rayon de recherche en km (5 à 60)'}},required:['kind','lat','lon','radius_km'],additionalProperties:false}},
+ {name:'set_waypoints',description:"Remplace toutes les étapes du parcours (2 à 25, dans l'ordre de passage). Pour une boucle, répétez le départ à la fin. Les étapes apparaissent sur la carte de l'utilisateur.",
+  input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'}},required:['name','lat','lon'],additionalProperties:false}}},required:['waypoints'],additionalProperties:false}},
+ {name:'set_options',description:"Règle le calcul : critère de classement (curvy = sinueux, fast = rapide, small = petites routes), contournement des villes (0 non, 1 grandes villes, 2 villes, 3 villes et villages) et exclusions.",
+  input_schema:{type:'object',properties:{criterion:{type:'string',enum:['curvy','fast','small']},avoid_towns:{type:'integer',enum:[0,1,2,3]},avoid_tolls:{type:'boolean'},avoid_highways:{type:'boolean'},avoid_ferries:{type:'boolean'},avoid_unpaved:{type:'boolean'}},additionalProperties:false}},
+ {name:'compute_routes',description:"Calcule et analyse les variantes moto pour les étapes et réglages actuels (Valhalla). Prend 20 secondes à 2 minutes. Renvoie chaque variante : distance, durée, virages par km, part d'autoroute, km en ville, feux, carrefours, traversées pénibles, note sur 100. Ne relancez pas plus de 3 fois par demande.",
+  input_schema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'select_variant',description:"Choisit la variante à afficher et à exporter en GPX, par son index.",
+  input_schema:{type:'object',properties:{index:{type:'integer'}},required:['index'],additionalProperties:false}},
+ {name:'get_plan',description:"Renvoie l'état actuel : étapes, réglages, variantes calculées et variante choisie.",
+  input_schema:{type:'object',properties:{},additionalProperties:false}},
+];
+const AI_SYSTEM=`Tu es le copilote de Moto GPX, une app qui prépare des balades à moto et exporte un GPX pour un GPS Garmin Zumo XT2. Tu travailles pour un motard qui veut de belles routes : virages, petites routes, paysages, et le moins possible de traversées de villes, de feux et d'autoroute, sauf s'il le demande.
+
+Comment travailler :
+- Chaque lieu doit venir des outils geocode ou find_places. N'invente jamais de coordonnées.
+- Pour une boucle d'une longueur donnée, compte qu'une route fait environ 1,3 fois la distance à vol d'oiseau, puis choisis des étapes qui donnent à peu près cette longueur. Ajuste ensuite d'après la distance calculée (écart toléré : environ 15 %).
+- Choisis des étapes qui forcent un beau passage (col, point de vue, route de crête) plutôt que des villes.
+- Règle les options selon la demande, puis lance compute_routes. Compare les variantes avec les chiffres renvoyés, choisis la meilleure pour la demande avec select_variant, et ne relance le calcul que si la demande n'est pas respectée (3 calculs au plus).
+- À la fin, réponds en français, en 120 mots au plus : le parcours (distance, durée, étapes clés), pourquoi cette variante, et ce que l'utilisateur peut demander pour l'ajuster. Pas de tableau ni de titres.
+- Si la demande est floue, fais une hypothèse raisonnable, dis-la, et avance.`;
+function aiCtx(){
+ const c=mapOK?map.getCenter():null;
+ return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Étapes actuelles : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
+}
+const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,score:v.score,selected:i===sel});
+async function aiTool(name,a){
+ switch(name){
+  case 'geocode':{
+   const c=mapOK?map.getCenter():{lat:46,lng:6};
+   const r=await fetch(`https://photon.komoot.io/api/?limit=5&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(a.query));
+   if(!r.ok)throw new Error('recherche indisponible');
+   return (await r.json()).features.map(f=>{const p=f.properties;return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' '),city:p.city||p.town||p.village||'',region:[p.county,p.state,p.country].filter(Boolean).join(', '),type:p.osm_value,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5)}});
+  }
+  case 'find_places':{
+   const rad=Math.max(5,Math.min(60,+a.radius_km||20))*1000,sel_=KINDS[a.kind];if(!sel_)throw new Error('type de lieu inconnu');
+   const q=`[out:json][timeout:25];(node${sel_}(around:${rad},${a.lat},${a.lon});way${sel_}(around:${rad},${a.lat},${a.lon}););out center 60;`;
+   const r=await fetch(OVERPASS,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'}});
+   if(!r.ok)throw new Error('OpenStreetMap (Overpass) indisponible, code '+r.status);
+   const o=[a.lon,a.lat];
+   return (await r.json()).elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5),dist_km:+(hav(o,[lo,la])/1000).toFixed(1)}}).filter(x=>x.name).sort((x,y)=>x.dist_km-y.dist_km).slice(0,25);
+  }
+  case 'set_waypoints':{
+   const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,25);
+   if(w.length<2)throw new Error('il faut au moins 2 étapes valides');
+   S.wps=w.map(x=>({lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)}));S.nameManual=false;changed();fitAll();
+   S.wps.forEach(x=>place(x));
+   return{ok:true,waypoints:S.wps.length,straight_line_km:Math.round(S.wps.slice(1).reduce((d,x,i)=>d+hav(wpp(S.wps[i]),wpp(x)),0)/1000)};
+  }
+  case 'set_options':{
+   if(a.criterion)S.crit=a.criterion;if(a.avoid_towns!=null)S.avoid=a.avoid_towns;
+   [['avoid_tolls','toll'],['avoid_highways','hwy'],['avoid_ferries','ferry'],['avoid_unpaved','unpaved']].forEach(([k,o])=>{if(a[k]!=null)S.opts[o]=!!a[k]});
+   save();repaint.forEach(f=>f());avoidNote();[['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>$(id).checked=S.opts[k]);
+   return{ok:true,criterion:S.crit,avoid_towns:S.avoid,...S.opts};
+  }
+  case 'compute_routes':{
+   if(S.wps.length<2)throw new Error("pas assez d'étapes");
+   if(busy)throw new Error('un calcul est déjà en cours');
+   await route();
+   if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
+   return{status:$('rt-status').textContent,variants:variants.map(vSum)};
+  }
+  case 'select_variant':{
+   if(!variants[a.index])throw new Error('index inconnu');
+   pick(a.index,true);return{ok:true,selected:vSum(variants[sel],sel)};
+  }
+  case 'get_plan':return{waypoints:S.wps.map(w=>({name:w.name,lat:w.lat,lon:w.lon})),criterion:S.crit,avoid_towns:S.avoid,options:S.opts,variants:variants.map(vSum),gpx_name:S.name};
+ }
+ throw new Error('outil inconnu');
+}
+const AI_LBL={geocode:a=>'Recherche de « '+a.query+' »',find_places:a=>'Recherche OSM : '+({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind)+' dans un rayon de '+a.radius_km+' km',set_waypoints:a=>'Pose de '+(a.waypoints||[]).length+' étapes',set_options:()=>'Réglage des options',compute_routes:()=>'Calcul et analyse des variantes (jusqu\'à 2 minutes)…',select_variant:a=>'Choix de la variante « '+(variants[a.index]?variants[a.index].name:a.index)+' »',get_plan:()=>'Lecture du parcours actuel'};
+function aiLine(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('ai-log').append(d);d.scrollIntoView({block:'nearest'});return d}
+function aiRender(){const k=localStorage.getItem(AIKEY);$('ai-key').hidden=!!k;$('ai-chat').hidden=!k;
+ $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(t)}</button>`).join('');}
+$('ai-ex').onclick=e=>{const b=e.target.closest('button');if(b){$('ai-q').value=b.textContent;$('ai-q').focus()}};
+$('ai-keysave').onclick=()=>{const k=$('ai-keyin').value.trim();if(!/^sk-ant-/.test(k))return toast('Clé invalide : elle commence par sk-ant-.');localStorage.setItem(AIKEY,k);$('ai-keyin').value='';aiClient=null;aiRender()};
+$('ai-forget').onclick=e=>{e.preventDefault();localStorage.removeItem(AIKEY);aiClient=null;aiRender()};
+$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];$('ai-log').innerHTML='';aiRender()};
+$('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
+$('ai-form').onsubmit=async e=>{
+ e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
+ aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';aiLine('u',q);
+ const wait=aiLine('t','Réflexion…');
+ try{
+  if(!aiClient){const {default:Anthropic}=await import(AI_SDK);aiClient=new Anthropic({apiKey:localStorage.getItem(AIKEY),dangerouslyAllowBrowser:true})}
+  aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
+  for(let turn=0;turn<20;turn++){
+   const r=await aiClient.beta.messages.create({model:AI_MODEL,max_tokens:16000,system:AI_SYSTEM,tools:AI_TOOLS,messages:aiMsgs,output_config:{effort:'medium'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',cache_control:{type:'ephemeral'}});
+   aiMsgs.push({role:'assistant',content:r.content});
+   r.content.filter(b=>b.type==='text'&&b.text.trim()).forEach(b=>aiLine('a',b.text.trim()));
+   if(r.stop_reason==='refusal'){aiLine('e',"L'assistant a refusé cette demande. Reformulez-la.");break}
+   if(r.stop_reason==='max_tokens'){aiLine('e','Réponse coupée (trop longue).');break}
+   const uses=r.content.filter(b=>b.type==='tool_use');if(!uses.length)break;
+   const results=[];
+   for(const u of uses){
+    const ln=aiLine('t','• '+(AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name));
+    try{const out=await aiTool(u.name,u.input||{});results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)})}
+    catch(err){ln.textContent+=' : échec ('+err.message+')';results.push({type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true})}
+   }
+   aiMsgs.push({role:'user',content:results});
+  }
+ }catch(err){
+  const st=err&&err.status;aiLine('e',st===401?'Clé API refusée : vérifiez-la (lien « Changer de clé »).':st===429?'Trop de demandes pour le moment : réessayez dans une minute.':st===400&&/credit/i.test(err.message||'')?'Crédit API épuisé : rechargez-le sur console.anthropic.com.':'Assistant indisponible : '+((err&&err.message)||err));
+  // le dernier échange n'a pas abouti : on le retire pour pouvoir reposer la question
+  while(aiMsgs.length&&!(aiMsgs[aiMsgs.length-1].role==='assistant'&&!aiMsgs[aiMsgs.length-1].content.some(b=>b.type==='tool_use')))aiMsgs.pop();
+ }
+ wait.remove();aiBusy=false;$('ai-send').disabled=false;
+};
+aiRender();
 
 loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
