@@ -1,0 +1,29 @@
+# Déploie l'app sur portet.me/ap_bikegpx (Worker Cloudflare « ap-bikegpx ») à chaque modification de main.
+# Ne fait rien tant que les secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID ne sont pas réglés sur le dépôt.
+name: Déploiement portet.me/ap_bikegpx
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Secrets présents ?
+        id: chk
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Secrets Cloudflare absents : déploiement ignoré."; fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.ok == '1'
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.ok == '1'
+        with: { node-version: 22, cache: npm }
+      - if: steps.chk.outputs.ok == '1'
+        run: npm ci
+      - name: Base D1 (création des tables au besoin) puis Worker
+        if: steps.chk.outputs.ok == '1'
+        run: npm run deploy

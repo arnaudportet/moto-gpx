@@ -18,3 +18,15 @@ Valhalla ne propose pas de critère « routes sinueuses ». L'app demande donc 5
 - **durée**.
 
 Le score (0 à 100) pondère ces trois mesures selon le critère choisi (Sinueux, Rapide, Petites routes).
+
+## Version portet.me/ap_bikegpx (comptes et synchronisation)
+
+La même app est servie par un Worker Cloudflare séparé du site portet.me (`src/worker.js`, configuration `wrangler.jsonc`) :
+
+- route `portet.me/ap_bikegpx*`, avec ses propres en-têtes de sécurité (carte, Valhalla, Photon et Nominatim autorisés) ;
+- comptes sans mot de passe et sans email envoyé : l'email sert d'identifiant, une passkey (Face ID, Touch ID, Windows Hello, Android) prouve que c'est bien la personne ; un appareil connecté affiche un code à 6 chiffres pour en ajouter un autre ;
+- adresses favorites et parcours gardés dans une base D1 (`migrations/`), synchronisés entre appareils.
+
+Déploiement automatique par `.github/workflows/deploy.yml` dès que les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` existent sur le dépôt. Test en local : `npm install`, `npx wrangler d1 migrations apply DB --local`, `npm run dev`, avec un fichier `.dev.vars` contenant `RP_ID=localhost` et `ORIGIN=http://localhost:8787`.
+
+Sur GitHub Pages, l'app fonctionne sans compte (favoris gardés dans le navigateur).

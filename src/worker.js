@@ -1,0 +1,265 @@
+// Moto GPX : Worker Cloudflare servi sur portet.me/ap_bikegpx
+// - sert l'app (index.html) avec ses propres en-têtes de sécurité
+// - API de comptes : email comme identifiant, passkey comme preuve (aucun email envoyé, aucun mot de passe)
+// - garde les adresses favorites et les parcours de chaque compte dans D1
+import {
+  generateRegistrationOptions, verifyRegistrationResponse,
+  generateAuthenticationOptions, verifyAuthenticationResponse,
+} from '@simplewebauthn/server';
+
+const DAY = 86400000;
+const SESSION_DAYS = 90;
+const COOKIE = 'bgx';
+const MAX_ITEM = 1_800_000; // D1 : 2 Mo par valeur au plus
+
+// ---------- petits outils
+const now = () => Date.now();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const rand = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async s => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const normEmail = e => String(e || '').trim().toLowerCase();
+const validEmail = e => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+class Http extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
+});
+
+// En-têtes de l'app : la carte (OpenFreeMap), le calcul (Valhalla) et la recherche (Photon, Nominatim) sont autorisés, rien d'autre.
+const APP_HEADERS = {
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'no-cache',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'SAMEORIGIN',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)',
+  'content-security-policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://unpkg.com",
+    "style-src 'self' 'unsafe-inline' https://unpkg.com",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org",
+    "connect-src 'self' https://tiles.openfreemap.org https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org",
+    "worker-src blob:", "child-src blob:", "font-src 'self' data:",
+    "base-uri 'self'", "form-action 'none'", "frame-ancestors 'self'",
+  ].join('; '),
+};
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const base = env.BASE || '/ap_bikegpx';
+    let path = url.pathname;
+    if (!path.startsWith(base)) return new Response('Not found', { status: 404 });
+    path = path.slice(base.length);
+    if (path === '') return Response.redirect(url.origin + base + '/' + url.search, 301);
+    if (path.startsWith('/api/')) {
+      try { return await api(req, env, path.slice(5), url); }
+      catch (e) {
+        if (e instanceof Http) return json({ error: e.message }, e.status);
+        console.error(e);
+        return json({ error: 'Erreur du serveur' }, 500);
+      }
+    }
+    if (path === '/' || path === '/index.html') {
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/', req));
+      return new Response(r.body, { status: r.status, headers: APP_HEADERS });
+    }
+    return env.ASSETS.fetch(new Request(url.origin + path, req));
+  },
+};
+
+// ---------- API
+async function api(req, env, route, url) {
+  const db = env.DB, method = req.method;
+  if (method !== 'GET') {
+    // protection simple contre les requêtes venues d'un autre site
+    const o = req.headers.get('origin');
+    if (o && o !== url.origin) throw new Http(403, 'Origine refusée');
+  }
+  const body = method === 'POST' || method === 'PUT' ? await req.json().catch(() => ({})) : {};
+  const rp = { rpID: env.RP_ID || url.hostname, origin: env.ORIGIN || url.origin };
+  const user = await sessionUser(req, db);
+  const need = () => { if (!user) throw new Http(401, 'Connexion nécessaire'); return user; };
+
+  switch (`${method} ${route}`) {
+    case 'GET me': {
+      if (!user) return json({ user: null });
+      const devs = await db.prepare('SELECT device, created, used FROM creds WHERE user_id=? ORDER BY created').bind(user.id).all();
+      return json({ user: { email: user.email, devices: devs.results } });
+    }
+
+    // création de compte : email nouveau, puis passkey
+    case 'POST register/options': {
+      const email = normEmail(body.email);
+      if (!validEmail(email)) throw new Http(400, 'Adresse email invalide');
+      if (await db.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first())
+        throw new Http(409, 'Un compte existe déjà pour cet email : utilisez « Me connecter ».');
+      const uid = rand(16);
+      return regOptions(db, rp, { id: uid, email }, [], 'register');
+    }
+    case 'POST register/verify': {
+      const ch = await takeChallenge(db, body.cid, 'register');
+      const cred = await verifyReg(rp, ch, body.response);
+      // si deux créations arrivent en même temps pour le même email, la seconde échoue sur la contrainte UNIQUE
+      await db.batch([
+        db.prepare('INSERT INTO users (id, email, created) VALUES (?,?,?)').bind(ch.user_id, ch.email, now()),
+        insertCred(db, ch.user_id, cred, body.device),
+      ]).catch(() => { throw new Http(409, 'Un compte existe déjà pour cet email.'); });
+      return newSession(db, ch.user_id, { email: ch.email });
+    }
+
+    // connexion : la passkey de l'appareil suffit (l'email aide seulement à la retrouver)
+    case 'POST login/options': {
+      const email = normEmail(body.email);
+      let allow = [];
+      if (email) {
+        const u = await db.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
+        if (u) allow = (await db.prepare('SELECT id, transports FROM creds WHERE user_id=?').bind(u.id).all()).results
+          .map(c => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined }));
+      }
+      const opts = await generateAuthenticationOptions({ rpID: rp.rpID, allowCredentials: allow, userVerification: 'preferred' });
+      const cid = await saveChallenge(db, opts.challenge, 'login', null, null);
+      return json({ cid, options: opts });
+    }
+    case 'POST login/verify': {
+      await throttle(db, req);
+      const ch = await takeChallenge(db, body.cid, 'login');
+      const credId = body.response && body.response.id;
+      const c = credId && await db.prepare('SELECT * FROM creds WHERE id=?').bind(credId).first();
+      if (!c) { await fail(db, req); throw new Http(401, 'Passkey inconnue : créez un compte ou ajoutez cet appareil avec un code.'); }
+      let v;
+      try {
+        v = await verifyAuthenticationResponse({
+          response: body.response, expectedChallenge: ch.challenge, expectedOrigin: rp.origin, expectedRPID: rp.rpID,
+          credential: { id: c.id, publicKey: unb64u(c.pubkey), counter: c.counter, transports: c.transports ? JSON.parse(c.transports) : undefined },
+        });
+      } catch (e) { await fail(db, req); throw new Http(401, 'Passkey refusée'); }
+      if (!v.verified) { await fail(db, req); throw new Http(401, 'Passkey refusée'); }
+      await db.prepare('UPDATE creds SET counter=?, used=? WHERE id=?').bind(v.authenticationInfo.newCounter, now(), c.id).run();
+      const u = await db.prepare('SELECT email FROM users WHERE id=?').bind(c.user_id).first();
+      return newSession(db, c.user_id, { email: u.email });
+    }
+
+    // ajout d'un appareil : code à 6 chiffres affiché sur un appareil connecté, valable 5 minutes
+    case 'POST link/create': {
+      const u = need();
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
+      await db.prepare('DELETE FROM links WHERE user_id=? OR expires<?').bind(u.id, now()).run();
+      await db.prepare('INSERT INTO links (hash, user_id, expires) VALUES (?,?,?)').bind(await sha('link:' + code), u.id, now() + 5 * 60000).run();
+      return json({ code, expires: now() + 5 * 60000 });
+    }
+    case 'POST link/options': {
+      await throttle(db, req);
+      const code = String(body.code || '').replace(/\D/g, '');
+      const l = code.length === 6 && await db.prepare('SELECT * FROM links WHERE hash=? AND expires>?').bind(await sha('link:' + code), now()).first();
+      if (!l) { await fail(db, req); throw new Http(400, 'Code invalide ou expiré'); }
+      const u = await db.prepare('SELECT id, email FROM users WHERE id=?').bind(l.user_id).first();
+      const existing = (await db.prepare('SELECT id, transports FROM creds WHERE user_id=?').bind(u.id).all()).results;
+      await db.prepare('DELETE FROM links WHERE hash=?').bind(l.hash).run();
+      return regOptions(db, rp, u, existing, 'link');
+    }
+    case 'POST link/verify': {
+      const ch = await takeChallenge(db, body.cid, 'link');
+      const cred = await verifyReg(rp, ch, body.response);
+      await insertCred(db, ch.user_id, cred, body.device).run();
+      return newSession(db, ch.user_id, { email: ch.email });
+    }
+
+    case 'POST logout': {
+      const t = cookie(req);
+      if (t) await db.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha(t)).run();
+      return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+    }
+
+    // ---------- données : adresses favorites (fav) et parcours (route)
+    case 'GET items': {
+      const u = need();
+      const r = await db.prepare('SELECT kind, key, data, updated FROM items WHERE user_id=?').bind(u.id).all();
+      return json({ items: r.results.map(x => ({ kind: x.kind, key: x.key, updated: x.updated, data: JSON.parse(x.data) })) });
+    }
+    case 'PUT items': {
+      const u = need();
+      const list = Array.isArray(body.items) ? body.items.slice(0, 500) : [];
+      const st = [];
+      for (const it of list) {
+        if (!['fav', 'route'].includes(it.kind) || typeof it.key !== 'string' || !it.key || it.key.length > 300) throw new Http(400, 'Élément invalide');
+        if (it.data == null) { st.push(db.prepare('DELETE FROM items WHERE user_id=? AND kind=? AND key=?').bind(u.id, it.kind, it.key)); continue; }
+        const data = JSON.stringify(it.data);
+        if (data.length > MAX_ITEM) throw new Http(413, 'Parcours trop volumineux pour être synchronisé');
+        st.push(db.prepare('INSERT INTO items (user_id, kind, key, data, updated) VALUES (?,?,?,?,?) ON CONFLICT(user_id, kind, key) DO UPDATE SET data=excluded.data, updated=excluded.updated')
+          .bind(u.id, it.kind, it.key, data, now()));
+      }
+      if (st.length) await db.batch(st);
+      return json({ ok: true, n: st.length });
+    }
+  }
+  throw new Http(404, 'Inconnu');
+}
+
+// ---------- passkeys
+async function regOptions(db, rp, u, existing, kind) {
+  const opts = await generateRegistrationOptions({
+    rpName: 'Moto GPX', rpID: rp.rpID, userName: u.email, userDisplayName: u.email,
+    userID: new TextEncoder().encode(u.id), attestationType: 'none',
+    excludeCredentials: existing.map(c => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined })),
+    authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },
+  });
+  const cid = await saveChallenge(db, opts.challenge, kind, u.id, u.email);
+  return json({ cid, options: opts });
+}
+async function verifyReg(rp, ch, response) {
+  let v;
+  try {
+    v = await verifyRegistrationResponse({ response, expectedChallenge: ch.challenge, expectedOrigin: rp.origin, expectedRPID: rp.rpID, requireUserVerification: false });
+  } catch (e) { throw new Http(400, 'Passkey refusée : ' + e.message); }
+  if (!v.verified) throw new Http(400, 'Passkey refusée');
+  return v.registrationInfo.credential;
+}
+const insertCred = (db, uid, c, device) => db.prepare('INSERT INTO creds (id, user_id, pubkey, counter, transports, device, created) VALUES (?,?,?,?,?,?,?)')
+  .bind(c.id, uid, b64u(c.publicKey), c.counter || 0, c.transports ? JSON.stringify(c.transports) : null, String(device || 'Appareil').slice(0, 60), now());
+
+async function saveChallenge(db, challenge, kind, uid, email) {
+  const id = rand(16);
+  await db.prepare('DELETE FROM challenges WHERE expires<?').bind(now()).run();
+  await db.prepare('INSERT INTO challenges (id, challenge, kind, user_id, email, expires) VALUES (?,?,?,?,?,?)').bind(id, challenge, kind, uid, email, now() + 5 * 60000).run();
+  return id;
+}
+async function takeChallenge(db, cid, kind) {
+  if (typeof cid !== 'string') throw new Http(400, 'Demande incomplète');
+  const ch = await db.prepare('SELECT * FROM challenges WHERE id=? AND kind=? AND expires>?').bind(cid, kind, now()).first();
+  if (!ch) throw new Http(400, 'Demande expirée : recommencez');
+  await db.prepare('DELETE FROM challenges WHERE id=?').bind(cid).run();
+  return ch;
+}
+
+// ---------- sessions (cookie HttpOnly, seul le hash du jeton est gardé)
+function cookie(req) {
+  const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
+  return m ? m[1] : null;
+}
+const setCookie = (v, days) => `${COOKIE}=${v}; Path=/ap_bikegpx; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(days * 86400)}`;
+async function sessionUser(req, db) {
+  const t = cookie(req);
+  if (!t) return null;
+  return db.prepare('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires>?').bind(await sha(t), now()).first();
+}
+async function newSession(db, uid, extra) {
+  const t = rand(32);
+  await db.prepare('DELETE FROM sessions WHERE expires<?').bind(now()).run();
+  await db.prepare('INSERT INTO sessions (hash, user_id, expires) VALUES (?,?,?)').bind(await sha(t), uid, now() + SESSION_DAYS * DAY).run();
+  return json({ ok: true, user: extra }, 200, { 'set-cookie': setCookie(t, SESSION_DAYS) });
+}
+
+// ---------- frein aux essais répétés (codes d'ajout d'appareil, connexions refusées) : 10 échecs par 15 minutes et par adresse IP
+const ipOf = req => req.headers.get('cf-connecting-ip') || 'local';
+async function throttle(db, req) {
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM fails WHERE ip=? AND ts>?').bind(ipOf(req), now() - 15 * 60000).first();
+  if (n && n.n >= 10) throw new Http(429, 'Trop d\'essais : réessayez dans 15 minutes');
+}
+async function fail(db, req) {
+  await db.batch([
+    db.prepare('DELETE FROM fails WHERE ts<?').bind(now() - DAY),
+    db.prepare('INSERT INTO fails (ip, ts) VALUES (?,?)').bind(ipOf(req), now()),
+  ]);
+}

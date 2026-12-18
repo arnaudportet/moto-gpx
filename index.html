@@ -127,6 +127,11 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .lst .go span{font-size:13px;color:var(--mute)}
 .lst .x{background:none;border:0;min-width:40px;padding:4px;color:var(--mute);font-weight:400}
 .maplibregl-popup-content button.fv{background:#2D6CB0}
+#acct .row{margin:6px 0}
+#acct input{margin:6px 0}
+#acct .code{font:800 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:var(--tint);border-radius:12px;padding:12px;margin:8px 0}
+#acct details{margin-top:8px;font-size:14px}
+#acct summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
 #sres .hd{font-size:12px;color:var(--mute);padding:6px 10px 2px}
 .maplibregl-popup-content{border-radius:12px;padding:10px 12px;font:14px system-ui;color:#1d2a36}
 .maplibregl-popup-content button{min-height:36px;padding:6px 10px;margin-top:6px;background:var(--wine);color:#fff;border:0;font-size:13px}
@@ -233,6 +238,8 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
   <p class="note">Zumo XT2 : environ 29 étapes par trajet et un peu plus de 120 points de forme entre deux étapes. L'app reste sous ces limites. Importez le fichier par l'app Garmin Explore, ou copiez-le en USB dans le dossier GPX du Zumo.</p>
  </section>
  <section class="pane" id="t-fav" hidden>
+  <h2>Compte</h2>
+  <div id="acct"><p class="note">Vérification du compte…</p></div>
   <h2>Parcours enregistrés</h2>
   <button class="pri" id="save-rt" style="width:100%">Enregistrer le parcours choisi</button>
   <ul class="lst" id="routes"></ul>
@@ -242,7 +249,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
   <h2>Sauvegarde</h2>
   <div class="row"><button id="bk-out">Exporter les favoris</button><button id="bk-in">Importer</button></div>
   <input id="bk-file" type="file" accept=".json,application/json" hidden>
-  <p class="note">Les favoris restent dans ce navigateur : l'iPhone et le Mac ont chacun les leurs. L'export crée un fichier à importer sur l'autre appareil.</p>
+  <p class="note">Sans compte, les favoris restent dans ce navigateur. Avec un compte, ils sont synchronisés entre vos appareils. L'export crée aussi une copie de secours.</p>
  </section>
 </aside>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -861,7 +868,7 @@ const wFav=w=>({title:w.name,sub:w.city&&!w.name.includes(w.city)?w.city:'',shor
 function toggleFav(p){
  let f=favs();const had=f.some(x=>near(x,p));
  f=had?f.filter(x=>!near(x,p)):[{title:p.title,sub:p.sub||'',short:p.short||p.title,lon:p.lon,lat:p.lat,city:p.city||''},...f];
- try{localStorage.setItem(FAV,JSON.stringify(f))}catch(e){}
+ writeFavs(f);
  toast(had?'Adresse retirée des favoris.':'Adresse ajoutée aux favoris.',2500);renderFavs();renderWpsStars();
 }
 function renderWpsStars(){document.querySelectorAll('#wps .star').forEach(b=>{const on=isFav(S.wps[+b.dataset.i]);b.textContent=on?'★':'☆';b.classList.toggle('on',on)})}
@@ -873,11 +880,11 @@ $('favs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=fa
  if(b.dataset.d!=null){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';setTimeout(()=>{b.textContent='✕';delete b.dataset.c},3000);return}f.splice(+b.dataset.d,1)}
  else if(b.dataset.r!=null){const p=f[+b.dataset.r],n=prompt('Nom de cette adresse',p.title);if(!n||!n.trim())return;p.title=p.short=n.trim()}
  else{const p=f[+b.dataset.i];addWp(p.lon,p.lat,p.short||p.title,p.city);toast(`« ${p.title} » ajoutée aux étapes.`,2500);if(mapOK)map.flyTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),11)});return}
- try{localStorage.setItem(FAV,JSON.stringify(f))}catch(x){}renderFavs();renderWpsStars()};
+ writeFavs(f);renderFavs();renderWpsStars()};
 
 // ---------- parcours enregistrés
 const routes=()=>{try{return JSON.parse(localStorage.getItem(ROUTES))||[]}catch(e){return[]}};
-const putRoutes=r=>{try{localStorage.setItem(ROUTES,JSON.stringify(r));return true}catch(e){toast('Mémoire du navigateur pleine : supprimez un ancien parcours.');return false}};
+const putRoutes=(r,quiet)=>{const before=routes();try{localStorage.setItem(ROUTES,JSON.stringify(r));if(!quiet)pushDiff('route',before,r);return true}catch(e){toast('Mémoire du navigateur pleine : supprimez un ancien parcours.');return false}};
 function saveRoute(){
  const v=variants[sel];if(!v){toast("Calculez et choisissez d'abord une variante.");return}
  const name=(S.name||'Parcours').trim(),r=routes().filter(x=>x.name!==name),upd=r.length<routes().length;
@@ -906,11 +913,87 @@ function openRoute(x){
 $('bk-out').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'moto-gpx',favs:favs(),routes:routes()})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='moto-gpx-favoris.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 $('bk-in').onclick=()=>$('bk-file').click();
 $('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
- const fv=favs();(d.favs||[]).forEach(p=>{if(!fv.some(x=>near(x,p)))fv.push(p)});localStorage.setItem(FAV,JSON.stringify(fv));
+ const fv=favs();(d.favs||[]).forEach(p=>{if(!fv.some(x=>near(x,p)))fv.push(p)});writeFavs(fv);
  const r=routes();(d.routes||[]).forEach(x=>{if(!r.some(y=>y.name===x.name))r.push(x)});putRoutes(r);
  renderFavs();renderRoutes();renderWpsStars();toast('Favoris importés.',2500)}catch(x){toast('Fichier illisible.')}e.target.value=''};
 
-loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();
+// ---------- compte (sur portet.me/ap_bikegpx) : email comme identifiant, passkey comme preuve, favoris et parcours synchronisés
+const SYNC='motogpx.synced';
+let apiOK=false,acct=null,linkT;
+const favKey=p=>(+p.lat).toFixed(5)+','+(+p.lon).toFixed(5);
+const keyOf=(k,x)=>k==='fav'?favKey(x):x.name;
+function writeFavs(f){const before=favs();try{localStorage.setItem(FAV,JSON.stringify(f))}catch(e){}pushDiff('fav',before,f)}
+// envoie au serveur seulement ce qui a changé (ajout, modification, suppression)
+function pushDiff(kind,before,after){
+ if(!acct)return;
+ const A=new Map(after.map(x=>[keyOf(kind,x),x])),B=new Map(before.map(x=>[keyOf(kind,x),x])),items=[];
+ A.forEach((x,k)=>{const b=B.get(k);if(!b||JSON.stringify(b)!==JSON.stringify(x))items.push({kind,key:k,data:x})});
+ B.forEach((x,k)=>{if(!A.has(k))items.push({kind,key:k,data:null})});
+ if(items.length)call('items',{items},'PUT').catch(e=>toast('Synchronisation impossible : '+e.message));
+}
+async function call(path,body,method){
+ const r=await fetch('api/'+path,{method:method||(body?'POST':'GET'),headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+ const d=await r.json().catch(()=>({error:'service indisponible'}));
+ if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;
+}
+let swa;
+function loadSWA(){return swa||(swa=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/@simplewebauthn/browser@14.2.0/dist/bundle/index.umd.min.js';s.onload=()=>res(window.SimpleWebAuthnBrowser);s.onerror=()=>{swa=null;rej(new Error('module de connexion introuvable'))};document.head.append(s)}))}
+function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'Linux':'Appareil';const br=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return os+(br?' · '+br:'')}
+const passErr=e=>e&&e.name==='NotAllowedError'?'Opération annulée ou délai dépassé.':e&&e.name==='InvalidStateError'?'Cet appareil a déjà une passkey pour ce compte : utilisez « Me connecter ».':(e&&e.message)||String(e);
+async function acctDo(kind){
+ const em=($('ac-email')||{}).value?.trim()||'';
+ try{
+  const SW=await loadSWA();let d,resp,r;
+  if(kind==='register'){if(!em)return toast('Saisissez votre email.');d=await call('register/options',{email:em});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('register/verify',{cid:d.cid,response:resp,device:devName()})}
+  else if(kind==='login'){d=await call('login/options',{email:em});resp=await SW.startAuthentication({optionsJSON:d.options});r=await call('login/verify',{cid:d.cid,response:resp})}
+  else{const code=($('ac-code')||{}).value||'';d=await call('link/options',{code});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('link/verify',{cid:d.cid,response:resp,device:devName()})}
+  acct=r.user;toast(kind==='register'?'Compte créé. Vos favoris sont maintenant synchronisés.':'Connecté. Synchronisation…',3500);
+  await syncAll();
+ }catch(e){toast(kind==='login'&&e&&e.name==='NotAllowedError'?"Pas de passkey pour ce compte sur cet appareil (ou opération annulée). Sur un nouvel appareil : « Ajouter cet appareil avec un code ».":passErr(e),8000)}
+}
+// première connexion sur cet appareil : on fusionne et on envoie les favoris locaux ; ensuite le serveur fait foi
+async function syncAll(){
+ if(!acct)return renderAcct();
+ try{
+  const d=await call('items'),first=localStorage.getItem(SYNC)!==acct.email;
+  const srv={fav:d.items.filter(x=>x.kind==='fav').map(x=>x.data),route:d.items.filter(x=>x.kind==='route').map(x=>x.data)};
+  let F=srv.fav,Rt=srv.route.sort((a,b)=>b.date-a.date);
+  if(first){
+   const up=[],fk=new Set(F.map(favKey)),rk=new Map(Rt.map(x=>[x.name,x]));
+   favs().forEach(p=>{if(!fk.has(favKey(p))){F.push(p);up.push({kind:'fav',key:favKey(p),data:p})}});
+   routes().forEach(x=>{const o=rk.get(x.name);if(!o||x.date>o.date){Rt=Rt.filter(y=>y.name!==x.name);Rt.push(x);up.push({kind:'route',key:x.name,data:x})}});
+   for(let i=0;i<up.length;i+=20)await call('items',{items:up.slice(i,i+20)},'PUT');
+   Rt.sort((a,b)=>b.date-a.date);
+  }
+  try{localStorage.setItem(FAV,JSON.stringify(F))}catch(e){}
+  putRoutes(Rt,true);localStorage.setItem(SYNC,acct.email);
+  renderFavs();renderRoutes();renderWpsStars();
+ }catch(e){toast('Synchronisation impossible : '+e.message)}
+ renderAcct();
+}
+function renderAcct(){
+ const b=$('acct');clearInterval(linkT);
+ if(!apiOK){b.innerHTML=`<p class="note">Les comptes (favoris synchronisés entre iPhone, Mac, Android et PC) sont disponibles sur <a href="https://portet.me/ap_bikegpx/">portet.me/ap_bikegpx</a>.</p>`;return}
+ if(acct){
+  b.innerHTML=`<p class="status">Connecté : <b>${esc(acct.email)}</b><br>Favoris et parcours synchronisés sur vos appareils.</p><div class="row"><button id="ac-link">Ajouter un appareil</button><button id="ac-out">Se déconnecter</button></div><div id="ac-codebox"></div>`;
+  $('ac-out').onclick=async()=>{try{await call('logout',{})}catch(e){}acct=null;localStorage.removeItem(SYNC);renderAcct();toast('Déconnecté. Les favoris restent aussi sur cet appareil.',3500)};
+  $('ac-link').onclick=async()=>{try{const d=await call('link/create',{});const box=$('ac-codebox');
+   const tick=()=>{const s=Math.max(0,Math.round((d.expires-Date.now())/1000));box.innerHTML=s?`<div class="code">${d.code.slice(0,3)} ${d.code.slice(3)}</div><p class="note">Sur le nouvel appareil, ouvrez portet.me/ap_bikegpx, onglet Favoris, « Ajouter cet appareil avec un code », puis saisissez ce code. Il expire dans ${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')}.</p>`:'<p class="note">Code expiré.</p>';if(!s)clearInterval(linkT)};
+   tick();clearInterval(linkT);linkT=setInterval(tick,1000)}catch(e){toast(e.message)}};
+  return;
+ }
+ b.innerHTML=`<p class="note">Créez un compte pour retrouver vos favoris et parcours sur tous vos appareils. Pas de mot de passe et aucun email envoyé : votre email sert d'identifiant, et Face ID, Touch ID, Windows Hello ou l'empreinte Android confirment que c'est bien vous.</p>
+  <input id="ac-email" type="email" autocomplete="username webauthn" placeholder="Votre email" aria-label="Votre email">
+  <div class="row"><button class="pri" id="ac-reg">Créer mon compte</button><button id="ac-login">Me connecter</button></div>
+  <details><summary>Ajouter cet appareil avec un code</summary><p class="note">Sur un appareil déjà connecté : Favoris, « Ajouter un appareil ». Saisissez ici le code affiché.</p><div class="row"><input id="ac-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Code à 6 chiffres"><button id="ac-linkgo">Valider</button></div></details>`;
+ $('ac-reg').onclick=()=>acctDo('register');$('ac-login').onclick=()=>acctDo('login');$('ac-linkgo').onclick=()=>acctDo('link');
+}
+async function acctInit(){
+ try{const d=await call('me');apiOK=true;acct=d.user;if(acct)await syncAll();else renderAcct()}catch(e){apiOK=false;renderAcct()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)syncAll()});
+
+loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
 window.__moto={S,variants:()=>variants,gpx,shaping,route,pick,deSpur,autoName,openRoute,routes,favs};
 }
