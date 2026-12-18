@@ -503,10 +503,24 @@ function costing(p){
  const co={...p.co,use_trails:0,use_ferry:S.opts.ferry?0:.5,exclude_unpaved:S.opts.unpaved};
  if(S.opts.toll)co.use_tolls=0;if(S.opts.hwy)co.use_highways=0;return co;
 }
-function routeBody(p,extra){
- return{locations:S.wps.map((w,i)=>({lat:w.lat,lon:w.lon,type:i===0||i===S.wps.length-1?'break':'through'})),costing:'motorcycle',costing_options:{motorcycle:costing(p)},units:'kilometers',language:'fr-FR',directions_type:'maneuvers',...extra};
+// chaque étape coupe le trajet (break_through : pas de demi-tour imposé), pour que le GPX garde toutes les étapes
+function routeBody(p,extra,W=S.wps){
+ return{locations:W.map((w,i)=>({lat:w.lat,lon:w.lon,type:i===0||i===W.length-1?'break':'break_through'})),costing:'motorcycle',costing_options:{motorcycle:costing(p)},units:'kilometers',language:'fr-FR',directions_type:'maneuvers',...extra};
 }
 
+// le serveur public accepte 10 étapes par calcul : au-delà, on calcule par tronçons de 10 qui se chevauchent d'une étape, puis on recolle
+const MAXLOC=10;
+async function routeTrip(p,extra={}){
+ const W=S.wps;if(W.length<=MAXLOC)return api('route',routeBody(p,extra));
+ const {alternates,...ex}=extra,parts=[];
+ for(let s=0;s<W.length-1;s+=MAXLOC-1){
+  const nb=Math.ceil((W.length-1)/(MAXLOC-1));
+  status(`${p.name} : tronçon ${parts.length+1} sur ${nb}…`);
+  parts.push((await api('route',routeBody(p,ex,W.slice(s,s+MAXLOC)))).trip);
+ }
+ const sm=parts.map(t=>t.summary);
+ return{trip:{legs:parts.flatMap(t=>t.legs),summary:{length:sm.reduce((a,x)=>a+x.length,0),time:sm.reduce((a,x)=>a+x.time,0),has_toll:sm.some(x=>x.has_toll),has_highway:sm.some(x=>x.has_highway)}}};
+}
 $('go').onclick=()=>{tab('t-rt');route()};$('go2').onclick=route;
 async function route(){
  if(S.wps.length<2||busy)return;
@@ -515,7 +529,7 @@ async function route(){
  // 1. variantes de base
  for(let k=0;k<PRESETS.length;k++){
   const p=PRESETS[k];status(`Variante ${k+1} sur ${PRESETS.length} : ${p.name}…`);
-  try{const d=await api('route',routeBody(p,S.wps.length===2&&k<3?{alternates:1}:{}));
+  try{const d=await routeTrip(p,S.wps.length===2&&k<3?{alternates:1}:{});
    [d.trip,...(d.alternates||[]).map(a=>a.trip)].forEach((t,j)=>addVariant(t,p.name+(j?' (alternative)':''),p));
   }catch(e){errs.push(p.name+' : '+e.message)}
   scoreAll();renderVars();drawVars();
@@ -532,7 +546,7 @@ async function route(){
     tw.forEach(t=>{excl.push(...t.polys);names.push(t.label||'x')});
     excl=budget(excl);
     status(`Contournement (${v.preset.name}) : ${tw.length} traversée${tw.length>1?'s':''} à éviter…`);
-    try{const d=await api('route',routeBody(v.preset,{exclude_polygons:excl}));
+    try{const d=await routeTrip(v.preset,{exclude_polygons:excl});
      const nv=addVariant(d.trip,v.preset.name+' · contournement',v.preset);
      if(!nv)break;nv.avoided=names;await analyze(nv);cur=nv;
     }catch(e){errs.push('Contournement : '+e.message);break}
@@ -592,7 +606,7 @@ function saveLast(){
  try{localStorage.setItem(LAST,JSON.stringify({k:wkey(),sel,picked,v:variants.map(packV)}))}catch(e){}
 }
 function loadLast(){
- try{const d=JSON.parse(localStorage.getItem(LAST));if(!d||d.k!==wkey())return;
+ try{const d=JSON.parse(localStorage.getItem(LAST));if(!d||d.k!==wkey()||d.v.some(v=>v.legsEnd.length!==S.wps.length-1))return;
   variants=d.v.map(unpackV);sel=d.sel;picked=d.picked;
  }catch(e){}
 }
@@ -736,7 +750,7 @@ function shaping(v){
  if(D>=2){const st=[0];for(let i=1;i<P.length;i++)if(cum[i]-cum[st[st.length-1]]>=50)st.push(i);
   for(let k=3;k<st.length-3;k++){const a=bearing(P[st[k-3]],P[st[k]]),b=bearing(P[st[k]],P[st[k+3]]);if(dAng(a,b)>=(D>=3?55:70))cand.push({i:st[k],pr:3,k:'virage'})}}
  const spacing=[0,2500,900,400][D];
- const viaIdx=[0,...v.legsEnd];
+ const viaIdx=vIdx(v);
  cand.sort((a,b)=>a.pr-b.pr||a.i-b.i);
  const kept=[];
  for(const c of cand){
@@ -755,6 +769,11 @@ function shaping(v){
  }
  return res;
 }
+// index des étapes sur le tracé ; si le calcul ne les a pas toutes coupées (ancien parcours), on cherche le point le plus proche, dans l'ordre
+function vIdx(v){
+ if(v.legsEnd.length===S.wps.length-1)return[0,...v.legsEnd];
+ let j=0;return S.wps.map((w,k)=>{if(k===S.wps.length-1)return v.pts.length-1;let b=j,bd=Infinity;for(let x=j;x<v.pts.length;x++){const d=hav(v.pts[x],wpp(w));if(d<bd){bd=d;b=x}}j=b;return b});
+}
 function renderGpxInfo(){
  const v=variants[sel],k=$('g-kpi'),ex=$('g-explain');
  if(!v){k.innerHTML='';ex.textContent="Calculez d'abord un itinéraire.";return}
@@ -770,7 +789,7 @@ function gpx(){
  const ll=p=>`lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"`;
  if($('g-wpt').checked)S.wps.forEach(w=>o+=`<wpt ${ll(wpp(w))}><name>${x(w.name)}</name></wpt>\n`);
  if($('g-rte').checked&&v){
-  const viaIdx=[0,...v.legsEnd],sp=shaping(v);
+  const viaIdx=vIdx(v),sp=shaping(v);
   const pts=[...viaIdx.map((i,k)=>({i,via:k})),...sp].sort((a,b)=>a.i-b.i||(a.via!=null?-1:1));
   let n=0;o+=`<rte><name>${x(name)}</name>\n`;
   pts.forEach(p=>{
