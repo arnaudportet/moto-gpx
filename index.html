@@ -465,9 +465,14 @@ async function analyze(v){
  try{
   for(let s=0;s<pts.length-1;s+=CH){
    const part=pts.slice(s,Math.min(pts.length,s+CH+1));
-   const d=await api('trace_attributes',{encoded_polyline:encode(part),shape_match:'edge_walk',costing:'motorcycle',
-    filters:{action:'include',attributes:['edge.length','edge.density','edge.road_class','edge.use','edge.begin_shape_index','edge.end_shape_index','edge.traffic_signal','edge.names','node.traffic_signal','node.type','node.intersecting_edge.road_class','node.intersecting_edge.driveability']}});
-   (d.edges||[]).forEach(e=>{e.b=(e.begin_shape_index||0)+s;e.e=(e.end_shape_index??e.begin_shape_index??0)+s;edges.push(e)});
+   const att=['edge.length','edge.density','edge.road_class','edge.use','edge.begin_shape_index','edge.end_shape_index','edge.traffic_signal','edge.names','node.traffic_signal','node.type','node.intersecting_edge.road_class','node.intersecting_edge.driveability'];
+   const q=m=>({encoded_polyline:encode(part),shape_match:m,costing:'motorcycle',filters:{action:'include',attributes:m==='edge_walk'?att:[...att,'shape']}});
+   let d,snap=false;
+   try{d=await api('trace_attributes',q('edge_walk'))}catch(e){d=await api('trace_attributes',q('map_snap'));snap=true}
+   // en map_snap, les index renvoient à la forme recalée : on les ramène au point le plus proche de notre tracé
+   let map2=null;if(snap&&d.shape){const sh=decode(d.shape);let j=0;map2=sh.map(p=>{let best=j,bd=Infinity;for(let x=j;x<Math.min(part.length,j+400);x++){const dd=(part[x][0]-p[0])**2+(part[x][1]-p[1])**2;if(dd<bd){bd=dd;best=x}}j=best;return best})}
+   const ix=i=>map2?map2[Math.min(i,map2.length-1)]:i;
+   (d.edges||[]).forEach(e=>{e.b=ix(e.begin_shape_index||0)+s;e.e=ix(e.end_shape_index??e.begin_shape_index??0)+s;edges.push(e)});
   }
  }catch(e){v.anErr=e.message;return}
  const RANK={motorway:0,trunk:1,primary:2,secondary:3,tertiary:4,unclassified:5,residential:6,service_other:7};
@@ -475,7 +480,7 @@ async function analyze(v){
  edges.forEach((e,k)=>{
   const n=e.end_node||{},ie=(n.intersecting_edges||[]).filter(x=>x.road_class!=='service_other'&&x.driveability!=='none');
   const lights=(e.traffic_signal?1:0)+(n.traffic_signal?1:0);
-  e.sig=lights;e.inter=ie.length?1:0;sig+=lights;inter+=e.inter;
+  e.sig=lights;e.inter=ie.length?1:0;sig+=lights;if((e.density||0)>=6)inter+=e.inter;
   if((e.density||0)>=8)urbanKm+=e.length||0;
   if(ie.length&&k<edges.length-1){
    const my=RANK[e.road_class]??6,best=Math.min(...ie.map(x=>RANK[x.road_class]??6));
@@ -559,7 +564,7 @@ function renderVars(){
  box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
   <div class="top"><b>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">évite '+esc(v.avoided.slice(0,2).join(', '))+'</span>':''}</b><span class="score">${v.score}</span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>distance</span><span><b>${fmtT(v.dur)}</b>durée</span><span><b>${Math.round(v.curv)}°</b>virage/km</span><span><b>${Math.round(v.hwy*100)} %</b>autoroute${v.toll?', péage':''}</span></div>
-  <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
+  <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours en agglomération`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
   <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
  peek();
 }
