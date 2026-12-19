@@ -28,6 +28,10 @@ Première version complète, testée en usage personnel sur iPhone, iPad et Mac.
 - Décrit une balade en français ; l'assistant cherche les lieux, place les étapes, calcule et choisit la variante. Il pose une question si une information essentielle manque.
 - Fonctionne avec une clé API personnelle, gardée dans le navigateur.
 
+### Langues
+- Interface en français, anglais, allemand, espagnol et italien. La langue suit l'appareil ; un choix manuel est sous le bouton de thème, sur la carte.
+- L'assistant répond dans la langue de l'interface.
+
 ### Favoris
 - Parcours et adresses favorites, export et import de sauvegarde.
 
