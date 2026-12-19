@@ -48,8 +48,8 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
 .pane[hidden]{display:none}
 h2{font-size:13px;margin:18px 0 8px;color:var(--mute);font-weight:600}
 h2:first-child{margin-top:0}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
+.row{display:flex;gap:8px;align-items:stretch}
+.row>*{flex:1 1 0;min-width:0}
 .note{font-size:13px;color:var(--mute);margin:10px 0}
 .status{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--tint);margin:8px 0}
 .status.err{background:light-dark(#fde4e2,#46201e);color:light-dark(#8B2421,#ffb4ad)}
@@ -90,9 +90,9 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .var .nums{display:flex;gap:6px;flex:none}
 .var .ci{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--lime);color:#1d2a36;font-size:26px;font-weight:800;line-height:1}
 .var .ci .ic{width:16px;height:16px;margin-top:3px}
-.var .score{padding:4px 2px 3px}
+
 .ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
-button[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px}button[data-ic]>.ic{margin:0}.icb .ic,button.star .ic,.acts .ic,#fold .ic,nav .ic{margin:0}
+button[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.2}button[data-ic]>.ic{margin:0}.icb .ic,button.star .ic,.acts .ic,#fold .ic,nav .ic{margin:0}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inline-block}nav button[aria-selected=true] .ic-f+.ic-o{display:none}
 .mk .ic{width:20px;height:20px}#wps .num .ic{width:16px;height:16px}
@@ -101,8 +101,8 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 #legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}
 #pk-help{flex:none;background:none;border:0;color:#fff;min-height:40px;padding:6px}#pk-help .ic{width:24px;height:24px;margin:0}
 .var .top b{font-size:16px;flex:1}
-.var .score{font-size:26px;font-weight:800;color:var(--blue);text-align:center;line-height:1}
-.var .score small{display:block;font-size:10px;font-weight:600;color:var(--mute)}
+.var .score{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--sky);color:#14273a;font-size:26px;font-weight:800;line-height:1}
+.var .score small{display:block;height:16px;margin-top:3px;font-size:11px;line-height:16px;font-weight:700;color:#14273a}
 .badge{font-size:12px;font-weight:700;background:var(--lime);color:var(--navy);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .badge.av{background:var(--sky);color:#14273a}
 .var .m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px;color:var(--mute)}
@@ -426,7 +426,7 @@ const lbl=(i,n)=>i===0?'D':i===n-1&&n>1?'A':String(i);
 const FLAGP={s:'M19 4c.852 0 1.297 .986 .783 1.623l-.076 .084l-3.792 3.793l3.792 3.793c.603 .602 .22 1.614 -.593 1.701l-.114 .006h-13v6a1 1 0 0 1 -.883 .993l-.117 .007a1 1 0 0 1 -.993 -.883l-.007 -.117v-16a1 1 0 0 1 .883 -.993l.117 -.007h14z',e:'M19 4a1 1 0 0 1 .993 .883l.007 .117v9a1 1 0 0 1 -.883 .993l-.117 .007h-13v6a1 1 0 0 1 -.883 .993l-.117 .007a1 1 0 0 1 -.993 -.883l-.007 -.117v-16a1 1 0 0 1 .883 -.993l.117 -.007h14z'};
 const FLAGC={s:'#7CC35A',e:'#E33024'};
 function flag(k,h){
- return`<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-label="${k==='s'?'Départ':'Arrivée'}"><path d="${FLAGP[k]}" fill="${FLAGC[k]}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"${k==='s'?' transform="matrix(-1 0 0 1 24 0)"':''}/></svg>`;
+ return`<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-label="${k==='s'?'Départ':'Arrivée'}"><path d="${FLAGP[k]}" fill="${FLAGC[k]}" stroke="#1d2a36" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke"${k==='s'?' transform="matrix(-1 0 0 1 24 0)"':''}/></svg>`;
 }
 // arrêts demandés par l'utilisateur (pause, col, lieu à voir) : icône sur fond vert clair ; les autres étapes restent numérotées
 const KIND={pause:{ic:'coffee',t:'Pause demandée',sym:'Restaurant'},col:{ic:'mountain',t:'Col demandé',sym:'Summit'},poi:{ic:'binoculars',t:'Lieu demandé',sym:'Scenic Area'}};
@@ -892,7 +892,7 @@ function renderVars(){
  if(!variants.length){box.innerHTML='<p class="empty">Ajoutez au moins deux étapes puis lancez le calcul.</p>';peek();return}
  const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].score-variants[a].score);
  box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
-  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">'+v.avoided.length+' traversée'+(v.avoided.length>1?'s':'')+' évitée'+(v.avoided.length>1?'s':'')+'</span>':''}${v.slow?'<span class="badge slow">très lente</span>':''}</b><span class="nums">${v.cali!=null?`<span class="ci" title="Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)" aria-label="Indice de virages ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:''}<span class="score" title="Note de la variante sur 100, selon le critère choisi">${v.score}<small>note /100</small></span></span></div>
+  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">Meilleure</span>':''}${v.avoided?.length?'<span class="badge av">'+v.avoided.length+' traversée'+(v.avoided.length>1?'s':'')+' évitée'+(v.avoided.length>1?'s':'')+'</span>':''}${v.slow?'<span class="badge slow">très lente</span>':''}</b><span class="nums">${v.cali!=null?`<span class="ci" title="Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)" aria-label="Indice de virages ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:''}<span class="score" title="Note de la variante sur 100, selon le critère choisi">${v.score}<small>/100</small></span></span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>distance</span><span><b>${fmtT(v.dur)}</b>durée</span><span><b>${Math.round(v.hwy*100)} %</b>autoroute${v.toll?', péage':''}</span></div>
   <div class="u">${a?`En ville <i>${a.urbanKm.toFixed(1)} km</i> · <i>${a.sig}</i> feux · <i>${a.inter}</i> carrefours en agglomération`+(bad?` · ${bad} traversée${bad>1?'s':''} pénible${bad>1?'s':''}`:'')+(v.spurs?` · ${v.spurs} aller-retour supprimé${v.spurs>1?'s':''}`:'')+(v.twiceKm?` · <i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i> parcourus deux fois`:''):v.anErr?'Analyse des villes indisponible ('+esc(v.anErr)+')':'Analyse des villes en attente…'}</div>
   <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
