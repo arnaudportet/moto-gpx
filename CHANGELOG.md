@@ -29,7 +29,7 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Fonctionne avec une clé API personnelle, gardée dans le navigateur.
 
 ### Langues
-- Interface en français, anglais, allemand, espagnol et italien. La langue suit l'appareil ; un choix manuel est sous le bouton de thème, sur la carte.
+- Interface et guide en français, anglais, allemand, espagnol et italien. La langue suit l'appareil ; un choix manuel est sous le bouton de thème, sur la carte.
 - L'assistant répond dans la langue de l'interface.
 
 ### Favoris
