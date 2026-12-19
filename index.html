@@ -1013,11 +1013,17 @@ $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pic
 $('vars').addEventListener('keydown',e=>{const d=e.target.closest('.var');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+d.dataset.i,true)}});
 function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();renderGpxInfo();saveLast();autoName()}
 let legOpen=!mob();
+// liste « POI » : seulement les repères présents sur la carte (arrêts demandés, étapes de guidage) ; rien s'il n'y en a pas
+function poiLegend(){
+ const mid=S.wps.slice(1,-1),kinds=Object.keys(KIND).filter(k=>mid.some(w=>w.kind===k)),guide=mid.some(w=>!KIND[w.kind]);
+ if(!kinds.length&&!guide)return'';
+ return`<details${legOpen?' open':''}><summary>${tx('POI')}</summary>`+kinds.map(k=>`<div><span class="dot">${ico(KIND[k].ic)}</span><span>${KIND[k].t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')+'</details>';
+}
 function legend(){
  const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
  L.hidden=false;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+`<details${legOpen?' open':''}><summary>${tx('Icônes de la carte')}</summary>`+Object.values(KIND).map(k=>`<div><span class="dot">${ico(k.ic)}</span><span>${k.t}</span></div>`).join('')+`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div></details>`;
- L.querySelector('details').ontoggle=e=>legOpen=e.target.open;
+ L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+poiLegend();
+ const dt=L.querySelector('details');if(dt)dt.ontoggle=e=>legOpen=e.target.open;
 }
 function drawVars(){legend();
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
