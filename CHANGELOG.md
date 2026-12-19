@@ -31,6 +31,7 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 
 ### Assistant IA (préversion)
 - Décrit une balade en français ; l'assistant cherche les lieux, place les étapes, calcule et choisit la variante. Il pose une question si une information essentielle manque.
+- Pendant que l'assistant travaille, les étapes, réglages, recherche et repères sont verrouillés pour ne pas perturber son calcul.
 - Fonctionne avec une clé API personnelle, gardée dans le navigateur.
 
 ### Langues

@@ -197,6 +197,11 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 body.ai-busy #peek{background:linear-gradient(90deg,var(--navy),#2D6CB0,var(--navy)) 0 0/200% 100%;animation:aipeek 2.4s linear infinite}
 @keyframes aipeek{from{background-position:0 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){#ai-run i,body.ai-busy #peek{animation:none}}
+/* pendant le travail de l'assistant : étapes, réglages, recherche et repères verrouillés (on peut encore regarder et faire défiler) */
+body.ai-busy :is(#sform,#add-mode),body.ai-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.ai-busy .maplibregl-marker{pointer-events:none}
+body.ai-busy :is(#sform,#add-mode),body.ai-busy .pane:not(#t-ai)>:not(.ailock){opacity:.5}
+.ailock{display:none}
+body.ai-busy .ailock{display:block;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:600}
 #ai-ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #ai-ex:empty{display:none}
 #ai-ex button{min-height:34px;padding:5px 10px;font-size:12.5px;font-weight:500;border-radius:16px}
@@ -452,7 +457,7 @@ const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.titl
 baseBox.innerHTML=`${ico('stack-2')}<select aria-label="${tx('Fond de carte')}">${Object.entries(BASES).map(([k,b])=>`<option value="${k}"${(S.base||'road')===k?' selected':''}>${tx(b.t)}</option>`).join('')}</select>`;
 baseBox.querySelector('select').onchange=e=>{S.base=e.target.value;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false})};
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(baseBox);return d},onRemove(){}},'top-right');
-map.on('click','alt',e=>{lastMk=Date.now();pick(e.features[0].properties.i,false)});
+map.on('click','alt',e=>{lastMk=Date.now();if(aiBusy)return;pick(e.features[0].properties.i,false)});
 map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
 map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
 let firstStyle=true;
@@ -469,7 +474,7 @@ map.on('style.load',()=>{
  map.addLayer({id:'det',type:'line',source:'det',paint:{'line-color':['get','c'],'line-width':6},layout:L});
  drawVars();if(firstStyle&&S.wps.length)fitAll();firstStyle=false;
 });
-map.on('click',e=>{if(!addMode||Date.now()-lastMk<400)return;$('sres').innerHTML='';addWp(e.lngLat.lng,e.lngLat.lat)});
+map.on('click',e=>{if(aiBusy){toast(tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.'),3000);return}if(!addMode||Date.now()-lastMk<400)return;$('sres').innerHTML='';addWp(e.lngLat.lng,e.lngLat.lat)});
 function fc(f){return{type:'FeatureCollection',features:f}}
 
 // ---------- panneau glissant (téléphone)
@@ -501,6 +506,7 @@ const R=6371008.8,rad=d=>d*Math.PI/180;
 function hav(a,b){const dl=rad(b[1]-a[1]),dn=rad(b[0]-a[0]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const wpp=w=>[w.lon,w.lat];
 function addWp(lon,lat,name,city){
+ if(aiBusy)return;
  const w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name:name||tx('Étape {n}',{n:S.wps.length+1})};
  if(city)w.city=city;else{if(!name)w.auto=1;place(w)}
  const W=S.wps,n=W.length;let at=n;
@@ -1566,6 +1572,7 @@ let aiT0=0,aiTick=null,aiLock=null,aiCur='';
 function aiStep(t){aiCur=tx(t);aiShow()}
 function aiShow(){const s=Math.round((Date.now()-aiT0)/1000),el=$('ai-run');if(!el)return;el.hidden=false;el.querySelector('span').textContent=`${aiCur}… ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!busy){$('pk-s').textContent='Assistant : '+aiCur+'…'}}
 async function aiStart(){aiT0=Date.now();aiCur=tx('Réflexion');aiShow();aiTick=setInterval(aiShow,1000);document.body.classList.add('ai-busy');try{aiLock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.querySelectorAll('.pane:not(#t-ai)').forEach(p=>{const e=document.createElement('p');e.className='ailock';e.textContent=tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.');p.prepend(e)});
 function aiStop(){clearInterval(aiTick);$('ai-run').hidden=true;document.body.classList.remove('ai-busy');peek();try{aiLock&&aiLock.release()}catch(e){}aiLock=null}
 function aiLine(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('ai-log').append(d);d.scrollIntoView({block:'nearest'});return d}
 function aiRender(){const k=localStorage.getItem(AIKEY);$('ai-key').hidden=!!k;$('ai-chat').hidden=!k;
