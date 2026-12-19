@@ -9,6 +9,7 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 ### Carte et étapes
 - Étapes posées au toucher ou par recherche d'adresse (Photon, Nominatim en secours), réordonnables, avec insertion là où elle rallonge le moins.
 - Drapeaux de départ (vert) et d'arrivée (rouge) ; arrêts demandés (pause, col, lieu) en disque vert clair avec leur icône.
+- Heure de départ en tête des étapes : heure estimée à chaque étape, par jour et à l'arrivée (J2, J3…), sur la carte et au point du profil d'altitude. L'assistant la demande en premier si elle manque.
 - Voyages sur plusieurs jours : étape « fin de journée » (double drapeau orange et pastille lit, symbole « Lodging » dans le GPX), liste découpée en jours avec distance et durée estimée. L'assistant marque les nuits et demande s'il doit chercher un hébergement.
 - Déplacer une étape ne recalcule que les tronçons qui la touchent.
 - Cinq fonds de carte gratuits, choix gardé : routière et claire (OpenFreeMap), topo (OpenTopoMap), satellite (Sentinel-2 cloudless d'EOX, usage non commercial), Top Plus (institut géographique allemand).
