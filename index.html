@@ -292,6 +292,9 @@ nav button{font-size:13px;padding:10px 2px}
   <h2>Adresses favorites</h2>
   <ul class="lst" id="favs"></ul>
   <p class="note">Ajoutez une adresse avec l'étoile ☆ : dans les résultats de recherche, dans la liste des étapes ou en touchant un repère sur la carte. Touchez une adresse favorite pour l'ajouter comme étape.</p>
+  <h2>Affichage</h2>
+  <div class="seg" id="theme"><button data-v="auto">Automatique</button><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div>
+  <p class="note">Automatique suit le réglage de l'appareil. La carte reste claire pour garder les routes lisibles.</p>
   <h2>Sauvegarde</h2>
   <div class="row"><button id="bk-out">Exporter les favoris</button><button id="bk-in">Importer</button></div>
   <input id="bk-file" type="file" accept=".json,application/json" hidden>
@@ -309,7 +312,7 @@ const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
 
 // ---------- état
-let S={wps:[],crit:'curvy',avoid:2,dens:2,ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:'Balade moto'};
+let S={wps:[],crit:'curvy',avoid:2,dens:2,ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:'Balade moto',theme:'auto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s,opts:{...S.opts,...s.opts}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||('Étape '+(i+1))}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
 let imported=null,variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
@@ -543,6 +546,9 @@ $('imp').addEventListener('change',async e=>{
 
 // ---------- sélecteurs
 const repaint=[];
+// thème clair / sombre : automatique (réglage de l'appareil) ou forcé
+function applyTheme(){const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
+applyTheme();
 function seg(id,key,after){
  const box=$(id);const paint=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[key])));
  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;save();paint();after&&after()};paint();repaint.push(paint);
@@ -551,6 +557,7 @@ function seg(id,key,after){
 seg('crit','crit',()=>{picked=false;if(variants.length){scoreAll();renderVars();drawVars();saveLast()}});
 seg('avoid','avoid',()=>{avoidNote();if(variants.length)$('rt-status').innerHTML='<p class="status">Recalculez pour appliquer ce niveau de contournement.</p>'});
 seg('dens','dens',renderGpxInfo);
+seg('theme','theme',applyTheme);
 function avoidNote(){$('avoid-note').textContent=S.avoid?AVOID[S.avoid].txt+' '+PAIN:'Aucun contournement : les traversées de villes sont seulement mesurées.'}
 avoidNote();
 [['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>{$(id).checked=S.opts[k];$(id).onchange=()=>{S.opts[k]=$(id).checked;save()}});
