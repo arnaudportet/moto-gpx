@@ -48,8 +48,8 @@ ol li,ul li{margin:4px 0}
 <header><a href="./" aria-label="Retour à la carte"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 6l-6 6l6 6" /></svg>Carte</a><b>Guide et explications</b></header>
 <main>
 <h1>Moto GPX</h1>
-<p class="lead">Préparer une balade sinueuse, comparer les variantes et envoyer un GPX propre au Garmin Zumo XT2.</p>
-<nav class="toc" aria-label="Sommaire"><a href="#guide">Mode d'emploi</a><a href="#note">Note /100</a><a href="#indice">Indice de virages</a><a href="#villes">Villes</a><a href="#icones">Icônes</a><a href="#traits">Traits de la carte</a><a href="#gpx">GPX et Zumo</a></nav>
+<p class="lead">Préparer une balade sinueuse, comparer les variantes et envoyer un GPX propre à votre GPS moto.</p>
+<nav class="toc" aria-label="Sommaire"><a href="#guide">Mode d'emploi</a><a href="#note">Note /100</a><a href="#indice">Indice de virages</a><a href="#villes">Villes</a><a href="#icones">Icônes</a><a href="#traits">Traits de la carte</a><a href="#gpx">GPX</a></nav>
 
 <h2 id="guide">Mode d'emploi</h2>
 <h3>1. Poser les étapes</h3>
@@ -71,10 +71,10 @@ ol li,ul li{margin:4px 0}
 <li>Il cherche de vrais lieux sur OpenStreetMap, pose les étapes, calcule, corrige les allers-retours et choisit la meilleure variante. Si une information essentielle manque, il vous pose une question.</li>
 <li>La barre de progression affiche l'action en cours et le temps écoulé.</li>
 </ul>
-<h3>4. Exporter vers le Zumo</h3>
+<h3>4. Exporter vers le GPS</h3>
 <ul>
 <li>Dans l'onglet GPX, le nom se fait tout seul (AAMMJJ_Départ-Arrivée_XXkm), et vous pouvez le modifier.</li>
-<li>« Partager le GPX » ouvre AirDrop ou Fichiers. Importez ensuite le fichier dans l'app Garmin Explore, ou copiez-le en USB dans le dossier GPX du Zumo.</li>
+<li>« Partager le GPX » ouvre AirDrop ou Fichiers. Importez ensuite le fichier avec l'application de votre GPS, ou copiez-le en USB dans son dossier GPX.</li>
 </ul>
 <h3>5. Garder ses parcours</h3>
 <ul>
@@ -106,7 +106,7 @@ ol li,ul li{margin:4px 0}
 <p>La meilleure note reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée.</p>
 
 <h2 id="indice">L'indice de virages (0 à 200)</h2>
-<p>Inspiré du « calimètre », il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
+<p>Il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
 <ol>
 <li>Le tracé est découpé tous les 20 m.</li>
 <li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
@@ -166,13 +166,14 @@ ol li,ul li{margin:4px 0}
 <tr><td class="i"><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i></td><td><b>Tirets rouges</b> : une traversée de ville pénible (beaucoup de feux et de carrefours).</td></tr>
 <tr><td class="i"><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i></td><td><b>Tirets orange</b> : une route parcourue deux fois (aller-retour). L'assistant corrige ses étapes tant qu'il en reste plus d'un kilomètre.</td></tr></table>
 
-<h2 id="gpx">GPX et Zumo XT2</h2>
+<h2 id="gpx">GPX et GPS</h2>
 <ul>
 <li>Le fichier contient l'itinéraire avec ses points de forme, la trace exacte et les étapes en points d'intérêt. Chacun de ces éléments peut être retiré.</li>
-<li>Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le Zumo suit ainsi votre tracé sans recalculer un autre chemin.</li>
-<li>Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites du Zumo, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.</li>
+<li>Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.</li>
+<li>Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.</li>
 </ul>
 <p class="lead">Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.</p>
 </main>
+<p style="margin:32px 0 16px;color:var(--mute);font-size:13px">Moto GPX version 1.0.0 · <a href="https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md">journal des versions</a></p>
 </body>
 </html>

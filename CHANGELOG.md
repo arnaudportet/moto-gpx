@@ -1,0 +1,38 @@
+# Journal des versions
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/) : 1.0.1 pour une correction, 1.1.0 pour une nouveauté, 2.0.0 pour un changement qui casse les données enregistrées.
+
+## [1.0.0] — à valider avant la mise en ligne sur portet.me/ap_bikegpx
+
+Première version complète, testée en usage personnel sur iPhone, iPad et Mac.
+
+### Carte et étapes
+- Étapes posées au toucher ou par recherche d'adresse (Photon, Nominatim en secours), réordonnables, avec insertion là où elle rallonge le moins.
+- Drapeaux de départ (vert) et d'arrivée (rouge) ; arrêts demandés (pause, col, lieu) en disque vert clair avec leur icône.
+- Déplacer une étape ne recalcule que les tronçons qui la touchent.
+- Panneau repliable sur ordinateur et tablette ; thème automatique, clair ou sombre (bouton sous le zoom).
+
+### Itinéraire
+- Plusieurs variantes moto (Valhalla), notées sur 100 selon le critère choisi (sinueux, rapide, petites routes).
+- Indice de virages de 0 à 200 : part du temps passée en courbe.
+- Analyse des traversées de villes (feux, carrefours) et contournement automatique en trois niveaux.
+- Allers-retours supprimés ; routes parcourues deux fois signalées et pénalisées.
+- Plus de 10 étapes : calcul par tronçons.
+
+### GPX
+- Export avec étapes, points de passage et points de forme aux carrefours et gros virages, sous les limites courantes des GPS moto.
+- Import d'un GPX existant, gardé tel quel comme variante.
+- Nom automatique AAMMJJ_Départ-Arrivée_XXkm.
+
+### Assistant IA (préversion)
+- Décrit une balade en français ; l'assistant cherche les lieux, place les étapes, calcule et choisit la variante. Il pose une question si une information essentielle manque.
+- Fonctionne avec une clé API personnelle, gardée dans le navigateur.
+
+### Favoris
+- Parcours et adresses favorites, export et import de sauvegarde.
+
+### Limites connues
+- Analyse des villes sur les longs trajets : le serveur public de routage refuse plus de 200 km par requête. L'analyse est découpée en tronçons de 180 km. Ce contournement sera remplacé par une vraie correction lors de la mise en place pour un public plus large (serveur de routage dédié).
+- Le serveur public de routage limite à une requête par seconde : un calcul complet prend de 10 à 40 secondes.
+- L'indice de virages est calibré sur des routes simulées ; il sera ajusté sur des routes réelles.
+- La clé API de l'assistant est stockée dans le navigateur ; elle passera côté serveur lors de la mise en ligne.
