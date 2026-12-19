@@ -90,6 +90,31 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 /* variantes */
 .var{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:var(--bg)}
 .var[aria-selected=true]{border-color:var(--blue);background:var(--tint)}
+.dbar{position:relative;height:8px;border-radius:4px;background:var(--soft);margin:4px 0 10px;overflow:hidden}
+.dbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.drow{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;min-height:44px;padding:8px 12px;margin:0 0 6px;border-radius:12px;background:var(--soft);color:var(--ink);border:0;font-size:15px;font-weight:500}
+.drow .dic{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--c)}
+.drow .dic .ic{width:20px;height:20px}
+.drow .dl{flex:1}
+.drow .dl ul{margin:4px 0 0;padding-left:16px;font-size:12px;color:var(--mute);font-weight:400}
+.drow b{color:var(--c);white-space:nowrap}
+.drow b small{font-weight:500;color:var(--mute)}
+#det h3{font-size:13px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.prof{position:relative;height:110px;border-radius:10px;background:var(--soft);overflow:hidden}
+.prof svg{display:block;width:100%;height:100%;cursor:crosshair}
+.prof .pmax,.prof .pmin{position:absolute;left:6px;font-size:11px;color:var(--mute);pointer-events:none}
+.prof .pmax{top:3px}.prof .pmin{bottom:3px}
+.prof .ptip{position:absolute;top:3px;padding:1px 6px;border-radius:6px;background:#1d2a36;color:#fff;font-size:11px;white-space:nowrap;pointer-events:none}
+.pax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin:2px 2px 8px}
+.dnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dnum span{display:grid;gap:2px;padding:8px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--mute)}
+.dnum .ic{width:18px;height:18px;color:var(--ink)}
+.dnum b{font-size:16px;color:var(--ink)}
+.cols{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
+.cols .ic{flex:none;width:18px;height:18px}
+.cols small{color:var(--mute)}
+#det .note .ic{width:16px;height:16px;vertical-align:-3px}
+.curmk{width:14px;height:14px;border-radius:50%;background:#E33024;border:2px solid #1d2a36;box-shadow:0 1px 4px #0006}
 .var .top{display:flex;align-items:flex-start;gap:8px}
 .var .nums{display:flex;gap:6px;flex:none}
 .var .ci{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--lime);color:#1d2a36;font-size:26px;font-weight:800;line-height:1}
@@ -277,6 +302,8 @@ nav button{font-size:13px;padding:10px 2px}
   <div id="rt-status"></div>
   <h2>Variantes notées</h2>
   <div id="vars"><p class="empty">Ajoutez au moins deux étapes puis lancez le calcul.</p></div>
+  <h2 id="det-h" hidden>Détails de la variante choisie</h2>
+  <div id="det"></div>
   <p class="note">Valhalla ne sait pas chercher les virages. L'app demande donc plusieurs variantes, analyse chaque route (virages par km, autoroute, kilomètres en ville, feux tricolores, carrefours), essaie de contourner les villes trop pénibles, puis classe le tout selon votre critère.</p>
  </section>
  <section class="pane" id="t-gpx" hidden>
@@ -348,7 +375,7 @@ function txDom(root){
  };walk(root);
 }
 txDom(document.body);
-const IC={"sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
+const IC={"building-tunnel":"<path d=\"M5 21h14a2 2 0 0 0 2 -2v-7a9 9 0 0 0 -18 0v7a2 2 0 0 0 2 2\"/><path d=\"M8 21v-9a4 4 0 1 1 8 0v9\"/><path d=\"M3 17h4\"/><path d=\"M17 17h4\"/><path d=\"M21 12h-4\"/><path d=\"M7 12h-4\"/><path d=\"M12 3v5\"/><path d=\"M6 6l3 3\"/><path d=\"M15 9l3 -3l-3 3\"/>","road":"<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","ship":"<path d=\"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1\"/><path d=\"M4 18l-1 -5h18l-2 4\"/><path d=\"M5 13v-6h8l4 6\"/><path d=\"M7 7v-4h-1\"/>","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>","barrier-block":"<path d=\"M4 8a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -7\"/><path d=\"M7 16v4\"/><path d=\"M7.5 16l9 -9\"/><path d=\"M13.5 16l6.5 -6.5\"/><path d=\"M4 13.5l6.5 -6.5\"/><path d=\"M17 16v4\"/><path d=\"M5 20h4\"/><path d=\"M15 20h4\"/><path d=\"M17 7v-2\"/><path d=\"M7 7v-2\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","trending-down":"<path d=\"M3 7l6 6l4 -4l8 8\"/><path d=\"M21 10l0 7l-7 0\"/>","traffic-cone":"<path d=\"M4 20l16 0\"/><path d=\"M9.4 10l5.2 0\"/><path d=\"M7.8 15l8.4 0\"/><path d=\"M6 20l5 -15h2l5 15\"/>","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
 const ico=(n,cls='')=>{const f=n.endsWith('#f');const b=IC[n]||IC[n.replace('#f','')]||'';return`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" ${f?'fill="currentColor" stroke="none"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${b}</svg>`};
 // boutons marqués data-ic : l'icône se place avant le libellé
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.ic)));
@@ -403,13 +430,14 @@ langBox.querySelector('select').onchange=e=>{S.lang=e.target.value;save();locati
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(langBox);return d},onRemove(){}},'top-right');
 map.on('load',()=>{
  map.addSource('vars',{type:'geojson',data:fc([])});
- map.addSource('towns',{type:'geojson',data:fc([])});map.addSource('twice',{type:'geojson',data:fc([])});
+ map.addSource('towns',{type:'geojson',data:fc([])});map.addSource('det',{type:'geojson',data:fc([])});map.addSource('twice',{type:'geojson',data:fc([])});
  const L={'line-cap':'round','line-join':'round'};
  map.addLayer({id:'alt',type:'line',source:'vars',filter:['!=',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':4,'line-opacity':.7},layout:L});
  map.addLayer({id:'sel-case',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#fff','line-width':11},layout:L});
  map.addLayer({id:'sel',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':7},layout:L});
  map.addLayer({id:'twice',type:'line',source:'twice',paint:{'line-color':'#F29A2E','line-width':5,'line-dasharray':[1,1]},layout:{'line-join':'round'}});
  map.addLayer({id:'towns',type:'line',source:'towns',paint:{'line-color':'#E33024','line-width':4,'line-dasharray':[1.2,1.2]},layout:{'line-join':'round'}});
+ map.addLayer({id:'det',type:'line',source:'det',paint:{'line-color':['get','c'],'line-width':6},layout:L});
  map.on('click','alt',e=>{lastMk=Date.now();pick(e.features[0].properties.i,false)});
  map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
  map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
@@ -696,7 +724,7 @@ async function route(quick){
   }
   scoreAll();renderVars();drawVars();
  }
- busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;
+ busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;renderDet();
  if(!variants.length)status(tx('Aucun itinéraire calculé.')+' '+errs.join(' · '),true);
  else{status(tx('{n} variantes analysées.',{n:variants.length})+(errs.length?' '+tx('Incidents :')+' '+errs.join(' · '):''));fitAll()}
  peek();renderGpxInfo();saveLast();autoName();
@@ -815,7 +843,7 @@ async function analyze(v){
  try{
   for(let c=0;c<cuts.length-1;c++){
    const s=cuts[c],part=pts.slice(s,cuts[c+1]+1);
-   const att=['edge.length','edge.density','edge.road_class','edge.use','edge.begin_shape_index','edge.end_shape_index','edge.traffic_signal','edge.names','node.traffic_signal','node.type','node.intersecting_edge.road_class','node.intersecting_edge.driveability'];
+   const att=['edge.length','edge.density','edge.road_class','edge.use','edge.begin_shape_index','edge.end_shape_index','edge.traffic_signal','edge.names','edge.tunnel','edge.toll','edge.unpaved','edge.surface','edge.country_crossing','node.traffic_signal','node.type','node.intersecting_edge.road_class','node.intersecting_edge.driveability'];
    const q=m=>({encoded_polyline:encode(part),shape_match:m,costing:'motorcycle',filters:{action:'include',attributes:m==='edge_walk'?att:[...att,'shape']}});
    let d,snap=false;
    try{d=await api('trace_attributes',q('edge_walk'))}catch(e){d=await api('trace_attributes',q('map_snap'));snap=true}
@@ -837,8 +865,20 @@ async function analyze(v){
    nodes.push({i:e.e,major:best<=my+1,sig:lights>0});
   }
  });
- v.an={urbanKm,sig,inter,edges:edges.length,towns:towns(v,edges),nodes};
+ v.an={urbanKm,sig,inter,edges:edges.length,towns:towns(v,edges),nodes,feat:feats(edges)};
  if(v.imported)v.hwy=edges.filter(e=>e.road_class==='motorway').reduce((a,e)=>a+(e.length||0),0)/Math.max(v.dist,1);
+}
+// tronçons particuliers (tunnel, non goudronné, péage, bac) et passages de frontière, regroupés quand ils se suivent
+function feats(edges){
+ const out=[];let cur=null;
+ const kind=e=>e.use==='ferry'?'ferry':e.tunnel?'tunnel':(e.unpaved||/^(dirt|gravel|path|impassable)$/.test(e.surface||''))?'unpaved':e.toll?'toll':'';
+ edges.forEach(e=>{
+  const k=kind(e);
+  if(e.country_crossing)out.push({k:'border',b:e.b,e:e.b});
+  if(k&&cur&&cur.k===k&&e.b<=cur.e+1){cur.e=e.e;return}
+  if(k){cur={k,b:e.b,e:e.e};out.push(cur)}else cur=null;
+ });
+ return out;
 }
 // traversées urbaines : suites d'arêtes denses, regroupées si l'écart est < 300 m
 function towns(v,edges){
@@ -930,14 +970,14 @@ function scoreAll(){
 const fmtT=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
 function renderVars(){
  const box=$('vars');
- if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();return}
+ if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();renderDet();return}
  const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].score-variants[a].score);
  box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
   <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">'+tx('Meilleure')+'</span>':''}${v.avoided?.length?'<span class="badge av">'+tx(v.avoided.length>1?'{n} traversées évitées':'{n} traversée évitée',{n:v.avoided.length})+'</span>':''}${v.slow?'<span class="badge slow">'+tx('très lente')+'</span>':''}</b><span class="nums">${v.cali!=null?`<span class="ci" title="${tx('Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)')}" aria-label="${tx('Indice de virages')} ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:''}<span class="score" title="${tx('Note de la variante sur 100, selon le critère choisi')}">${v.score}<small>/100</small></span></span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>${tx('distance')}</span><span><b>${fmtT(v.dur)}</b>${tx('durée')}</span><span><b>${Math.round(v.hwy*100)} %</b>${tx('autoroute')}${v.toll?tx(', péage'):''}</span></div>
   <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':tx('Analyse des villes en attente…')}</div>
   <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
- peek();
+ peek();renderDet();
 }
 $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pick(+d.dataset.i,true)});
 $('vars').addEventListener('keydown',e=>{const d=e.target.closest('.var');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+d.dataset.i,true)}});
@@ -946,15 +986,157 @@ let legOpen=!mob();
 function legend(){
  const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
  L.hidden=false;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+`<details${legOpen?' open':''}><summary>${tx('Icônes de la carte')}</summary>`+Object.values(KIND).map(k=>`<div><span class="dot">${ico(k.ic)}</span><span>${k.t}</span></div>`).join('')+`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div></details>`;
+ L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+`<details${legOpen?' open':''}><summary>${tx('Icônes de la carte')}</summary>`+Object.values(KIND).map(k=>`<div><span class="dot">${ico(k.ic)}</span><span>${k.t}</span></div>`).join('')+`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div></details>`;
  L.querySelector('details').ontoggle=e=>legOpen=e.target.open;
 }
 function drawVars(){legend();
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
- drawTowns();
+ drawTowns();drawDet();
 }
 function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];
  map.getSource('twice')?.setData(fc(v&&v.twice?v.twice.map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]));s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
+// ---------- détails de la variante choisie : tronçons particuliers, dénivelé, fermetures possibles
+// Calculés seulement pour la variante choisie (altitudes Valhalla, puis une requête Overpass), gardés avec elle.
+// Prévu pour la mise en ligne : fermetures et travaux en temps réel (flux ouverts par pays, lus par le serveur) dans v.live, affichés comme v.osm.closed.
+const FEAT={
+ closed:{t:'Potentiellement fermé',ic:'barrier-block',c:'#D9480F'},
+ ford:{t:'Gué',ic:'droplet',c:'#2D6CB0'},
+ unpaved:{t:'Route non goudronnée',ic:'road',c:'#B07A1E'},
+ tunnel:{t:'Tunnel',ic:'building-tunnel',c:'#7B4FD6'},
+ ferry:{t:'Bac',ic:'ship',c:'#2D6CB0'},
+ toll:{t:'Péage',ic:'coin',c:'#6A6C5B'},
+ border:{t:'Passage de frontière',ic:'world',c:'#3C4F62'},
+};
+const CUM=new WeakMap(),DETRUN=new WeakSet();
+function cum(v){let c=CUM.get(v);if(c&&c.length===v.pts.length)return c;c=[0];for(let i=1;i<v.pts.length;i++)c.push(c[i-1]+hav(v.pts[i-1],v.pts[i]));CUM.set(v,c);return c}
+// point du tracé à m mètres du départ
+function ptAt(v,m){const c=cum(v);let lo=0,hi=c.length-1;while(hi-lo>1){const k=(lo+hi)>>1;if(c[k]<m)lo=k;else hi=k}const a=v.pts[lo],b=v.pts[hi],t=c[hi]>c[lo]?(m-c[lo])/(c[hi]-c[lo]):0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+const fmtLen=m=>m>=1000?(m/1000).toLocaleString(LOC,{maximumFractionDigits:m>=10000?0:1})+' km':Math.round(m)+' m';
+// tous les tronçons signalés, en mètres depuis le départ
+function detItems(v){
+ const c=cum(v),out=[];
+ (v.an?.feat||[]).forEach(f=>out.push({k:f.k,m0:c[f.b]||0,m1:c[f.e]||0}));
+ (v.osm?.closed||[]).forEach(f=>out.push({k:'closed',...f}));
+ (v.osm?.ford||[]).forEach(f=>out.push({k:'ford',...f}));
+ return out.sort((a,b)=>a.m0-b.m0);
+}
+// altitudes : le tracé rééchantillonné (3000 points au plus) est envoyé au service d'altitude de Valhalla
+async function elev(v){
+ const step=Math.max(100,v.dist*1000/3000),r=resample(v.pts,step);
+ const d=await api('height',{encoded_polyline:encode(r),range:true});
+ let h=(d.range_height||d.height||[]).map(x=>Array.isArray(x)?x[1]:x);
+ if(!h.length)throw new Error(tx('pas d’altitude'));
+ // trous de données : on reprend la dernière valeur connue
+ let last=h.find(x=>x!=null&&x>-1000)??0;h=h.map(x=>x!=null&&x>-1000?(last=x):last);
+ // lissage sur ±1 point, puis cumul avec un seuil de 8 m pour ignorer le bruit du relief numérique
+ const s=h.map((x,i)=>(h[Math.max(0,i-1)]+x+h[Math.min(h.length-1,i+1)])/3);
+ let up=0,down=0,ref=s[0];
+ s.forEach(x=>{if(x-ref>=8){up+=x-ref;ref=x}else if(ref-x>=8){down+=ref-x;ref=x}});
+ v.el={s:step,h:s.map(Math.round),up:Math.round(up),down:Math.round(down)};
+}
+// simplification du tracé (Douglas-Peucker, tolérance en mètres) pour la requête Overpass
+function simplify(P,tol){
+ const k=111320*Math.cos(rad(P[0][1])),xy=P.map(p=>[p[0]*k,p[1]*111320]),keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;
+ const st=[[0,P.length-1]];
+ while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const[ax,ay]=xy[a],[bx,by]=xy[b],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+  for(let i=a+1;i<b;i++){const t=Math.max(0,Math.min(1,((xy[i][0]-ax)*dx+(xy[i][1]-ay)*dy)/L)),ex=ax+t*dx-xy[i][0],ey=ay+t*dy-xy[i][1],d=ex*ex+ey*ey;if(d>md){md=d;mi=i}}
+  if(md>tol*tol){keep[mi]=1;st.push([a,mi],[mi,b])}}
+ return P.filter((p,i)=>keep[i]);
+}
+// index spatial du tracé (un point tous les ~20 m) : distance au tracé et position en mètres depuis le départ
+function nearIdx(v){
+ const c=cum(v),g=new Map(),S_=.002,key=(x,y)=>Math.floor(x/S_)+':'+Math.floor(y/S_);
+ for(let i=1;i<v.pts.length;i++){const a=v.pts[i-1],b=v.pts[i],n=Math.max(1,Math.ceil((c[i]-c[i-1])/20));
+  for(let j=0;j<n;j++){const t=j/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],k=key(p[0],p[1]);(g.get(k)||g.set(k,[]).get(k)).push([p,c[i-1]+(c[i]-c[i-1])*t])}}
+ return p=>{let best={d:Infinity,m:0};const cx=Math.floor(p[0]/S_),cy=Math.floor(p[1]/S_);
+  for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)(g.get(x+':'+y)||[]).forEach(([q,m])=>{const d=hav(p,q);if(d<best.d)best={d,m}});return best};
+}
+// OpenStreetMap le long du tracé : routes à fermeture saisonnière ou conditionnelle, gués, cols (nom et altitude)
+async function osmChecks(v){
+ let tol=10,sp=simplify(v.pts,tol);while(sp.length>1800){tol*=1.6;sp=simplify(v.pts,tol)}
+ const L=sp.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
+ const q=`[out:json][timeout:90];way(around:20,${L})[highway]->.w;(way.w[~"^(access|vehicle|motor_vehicle|motorcycle)(:forward|:backward)?:conditional$"~"^no"];way.w[seasonal][seasonal!=no];way.w[ford][ford!=no];);out tags geom;node(w.w)[ford][ford!=no];out;node(around:80,${L})[mountain_pass=yes];out;`;
+ const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(100000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('?');return d});
+ let d;try{d=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error(tx('OpenStreetMap (Overpass) indisponible pour le moment'))}
+ const near=nearIdx(v),closed=[],ford=[],pass=[];
+ // une voie ne compte que si elle longe le tracé (au moins 80 m à moins de 20 m), pas si elle le croise
+ const along=geo=>{const ms=[];for(let i=1;i<geo.length;i++){const a=[geo[i-1].lon,geo[i-1].lat],b=[geo[i].lon,geo[i].lat],n=Math.max(1,Math.ceil(hav(a,b)/20));
+  for(let j=0;j<=n;j++){const t=j/n,r=near([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);if(r.d<20)ms.push(r.m)}}
+  ms.sort((x,y)=>x-y);const parts=[];ms.forEach(m=>{const p=parts[parts.length-1];if(p&&m-p.m1<200)p.m1=m;else parts.push({m0:m,m1:m})});
+  let wl=0;for(let i=1;i<geo.length;i++)wl+=hav([geo[i-1].lon,geo[i-1].lat],[geo[i].lon,geo[i].lat]);
+  return parts.filter(p=>p.m1-p.m0>=Math.min(80,.6*wl))};
+ d.elements.forEach(e=>{const t=e.tags||{};
+  if(e.type==='way'&&e.geometry){
+   const cond=Object.entries(t).filter(([k,x])=>/:conditional$/.test(k)&&/^no/.test(x)).map(([k,x])=>months(x.replace(/^no\s*@\s*/,'').replace(/^\((.*)\)$/,'$1')));
+   if(t.seasonal&&t.seasonal!=='no')cond.push(tx('saisonnière')+(t.seasonal!=='yes'?' ('+t.seasonal+')':''));
+   const label=t.name||t.ref||'';
+   along(e.geometry).forEach(p=>{if(cond.length)closed.push({...p,label,cond:[...new Set(cond)].join(' ; ')});else if(t.ford)ford.push(p)});
+  }else if(e.type==='node'&&t.mountain_pass==='yes'){const r=near([e.lon,e.lat]);if(r.d<80)pass.push({name:t.name||t['name:'+LANG]||tx('Col sans nom'),ele:t.ele?Math.round(parseFloat(t.ele)):null,m:r.m})}
+  else if(e.type==='node'&&t.ford){const r=near([e.lon,e.lat]);if(r.d<20)ford.push({m0:r.m,m1:r.m})}
+ });
+ const merge=a=>a.sort((x,y)=>x.m0-y.m0).reduce((o,x)=>{const p=o[o.length-1];if(p&&x.m0-p.m1<50&&(p.cond||'')===(x.cond||'')){p.m1=Math.max(p.m1,x.m1);if(!p.label)p.label=x.label}else o.push({...x});return o},[]);
+ const seen=new Set();
+ v.osm={closed:merge(closed),ford:merge(ford),pass:pass.sort((a,b)=>a.m-b.m).filter(p=>{const k=p.name+Math.round(p.m/2000);if(seen.has(k))return false;seen.add(k);return true})};
+}
+// mois des conditions OpenStreetMap (Jan…Dec) dans la langue de l'app
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const months=s=>s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>new Date(2000,MON.indexOf(m),1).toLocaleString(LOC,{month:'short'}).replace(/\.$/,''));
+// lance les compléments manquants de la variante choisie (un à la fois, après le calcul)
+async function detLoad(){
+ const v=variants[sel];if(!v||busy||!v.an||DETRUN.has(v))return;
+ if(v.el&&v.osm)return;
+ DETRUN.add(v);
+ try{
+  if(!v.el&&!v.elErr){try{await elev(v)}catch(e){v.elErr=e.message}if(v===variants[sel])renderDet();saveLast()}
+  if(!v.osm&&!v.osmErr){try{await osmChecks(v)}catch(e){v.osmErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
+ }finally{DETRUN.delete(v)}
+}
+const detCur=[];let detMk=null;
+function renderDet(){
+ const box=$('det'),h=$('det-h'),v=variants[sel];
+ if(!v){box.innerHTML='';h.hidden=true;return}
+ h.hidden=false;
+ const tot=cum(v)[v.pts.length-1]||1,it=detItems(v),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
+ const pc=m=>(100*m/tot).toFixed(2)+'%';
+ let o=`<div class="dbar">${it.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
+ const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
+  const len=xs.reduce((a,x)=>a+x.m1-x.m0,0),val=k==='border'||(k==='ford'&&len<1)?(xs.length>1?xs.length+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
+  const sub=k==='closed'?`<ul>${xs.map(x=>`<li>${x.label?esc(x.label)+' : ':''}${esc(x.cond)} <small>(km ${Math.round(x.m0/1000)})</small></li>`).join('')}</ul>`:'';
+  return`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${tx(FEAT[k].t)}${sub}</span><b>${val}</b></button>`}).join('');
+ o+=rows||(v.an?`<p class="note">${tx('Ni tunnel, ni péage, ni route non goudronnée sur ce tracé.')}</p>`:'');
+ o+=wait;
+ if(v.an&&!v.osm)o+=`<p class="note">${v.osmErr?tx('Fermetures possibles non vérifiées ({e}).',{e:esc(v.osmErr)}):tx('Recherche des fermetures possibles dans OpenStreetMap…')}</p>`;
+ // dénivelé
+ o+=`<h3>${tx('Dénivelé')}</h3>`;
+ if(v.el){
+  const H=v.el.h,mx=Math.max(...H),mn=Math.min(...H),W=320,HH=110,top=Math.max(mx,mn+100),bot=Math.max(0,mn-(top-mn)*.15);
+  const X=i=>(i/(H.length-1)*W).toFixed(1),Y=x=>(HH-(x-bot)/(top-bot)*HH).toFixed(1);
+  const line=H.map((x,i)=>X(i)+','+Y(x)).join(' ');
+  const passes=(v.osm?.pass||[]).filter(p=>p.m<=tot);
+  o+=`<div class="prof"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" id="prof-svg"><polygon points="0,${HH} ${line} ${W},${HH}" style="fill:var(--sky);fill-opacity:.55"/><polyline points="${line}" fill="none" stroke="#2D6CB0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${passes.map(p=>`<line x1="${(p.m/tot*W).toFixed(1)}" x2="${(p.m/tot*W).toFixed(1)}" y1="0" y2="${HH}" stroke="#1d2a36" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}<line id="prof-cur" x1="-5" x2="-5" y1="0" y2="${HH}" stroke="#E33024" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="pmax">${mx} m</span><span class="pmin">${mn} m</span><span class="ptip" id="prof-tip" hidden></span></div>`;
+  o+=`<div class="pax"><span>0 km</span><span>${Math.round(tot/2000)} km</span><span>${Math.round(tot/1000)} km</span></div>`;
+  o+=`<div class="dnum"><span>${ico('trending-up')}<b>${v.el.up.toLocaleString(LOC)} m</b>${tx('Dénivelé positif')}</span><span>${ico('trending-down')}<b>${v.el.down.toLocaleString(LOC)} m</b>${tx('Dénivelé négatif')}</span><span>${ico('mountain')}<b>${mx.toLocaleString(LOC)} m</b>${tx('Altitude max')}</span></div>`;
+  if(passes.length)o+=`<p class="cols">${ico('mountain')}<span>${passes.map(p=>`<b>${esc(p.name)}</b>${p.ele?' '+p.ele+' m':''} <small>(km ${Math.round(p.m/1000)})</small>`).join(' · ')}</span></p>`;
+ }else o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):v.an?tx('Altitudes en cours…'):''}</p>`;
+ o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
+ box.innerHTML=o;
+ box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>{const k=b.dataset.k,xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;const n=(detCur[k]=((detCur[k]??-1)+1)%xs.length),x=xs[n];
+  const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
+  if(mob())setSheet('peek')});
+ const svg=$('prof-svg');
+ if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),H=v.el.h,i=Math.round(f*(H.length-1)),m=f*tot;
+   $('prof-cur').setAttribute('x1',f*320);$('prof-cur').setAttribute('x2',f*320);
+   const tip=$('prof-tip');tip.textContent=`km ${(m/1000).toFixed(0)} · ${H[i]} m`;tip.style.left=Math.min(r.width-70,Math.max(0,f*r.width-35))+'px';tip.hidden=false;
+   if(mapOK){const p=ptAt(v,m);if(!detMk){const el=document.createElement('div');el.className='curmk';detMk=new maplibregl.Marker({element:el}).setLngLat(p).addTo(map)}else detMk.setLngLat(p)}};
+  const out=()=>{$('prof-tip').hidden=true;$('prof-cur').setAttribute('x1',-5);$('prof-cur').setAttribute('x2',-5);if(detMk){detMk.remove();detMk=null}};
+  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=out;svg.onpointerup=e=>{if(e.pointerType!=='mouse')setTimeout(out,1500)};svg.style.touchAction='none'}
+ detLoad();
+}
+// sur la carte : tronçons particuliers de la variante choisie
+function drawDet(){
+ const s=mapOK&&map.getSource('det');if(!s)return;if(variants.length)legend();const v=variants[sel];
+ s.setData(fc(v?detItems(v).filter(x=>x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
+}
 // étape déplacée : seuls les deux tronçons qui la touchent sont recalculés (préférence de la variante choisie) ; le reste du tracé ne bouge pas
 async function reroute(i){
  const v=variants[sel],n=S.wps.length;
@@ -976,13 +1158,13 @@ async function reroute(i){
   deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);
   if(!v.name.endsWith(tx(' · modifiée')))v.name+=tx(' · modifiée');
   // les autres variantes ne passent plus par l'étape déplacée : on garde seulement celle-ci
-  variants=[v];sel=0;picked=true;v.an=null;v.anErr=null;
+  variants=[v];sel=0;picked=true;v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=null;
   scoreAll();renderVars();drawVars();renderGpxInfo();
   status(tx('Tracé mis à jour autour de l’étape. Analyse des villes en cours…'));
   await analyze(v);scoreAll();renderVars();drawTowns();
   status(tx('Tracé mis à jour seulement autour de l’étape déplacée. « Calculer » refait toutes les variantes.'));
  }catch(e){status(tx('Recalcul local impossible ({e}). Relancez le calcul complet.',{e:e.message}),true);clearVars()}
- busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;peek();saveLast();autoName();
+ busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;peek();saveLast();autoName();renderDet();drawDet();
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
@@ -1049,7 +1231,11 @@ function gpx(){
   });
   o+='</rte>\n';
  }
- if($('g-trk').checked&&v)o+=`<trk><name>${x(name)}</name><trkseg>\n`+v.pts.map(p=>`<trkpt ${ll(p)}/>`).join('\n')+'\n</trkseg></trk>\n';
+ if($('g-trk').checked&&v){
+  // altitude de chaque point interpolée sur le profil (si les altitudes ont été obtenues)
+  const c=cum(v),E=v.el,ele=i=>{if(!E)return'';const f=c[i]/E.s,k=Math.min(E.h.length-1,Math.floor(f)),n=Math.min(E.h.length-1,k+1);return`<ele>${Math.round(E.h[k]+(E.h[n]-E.h[k])*(f-k))}</ele>`};
+  o+=`<trk><name>${x(name)}</name><trkseg>\n`+v.pts.map((p,i)=>E?`<trkpt ${ll(p)}>${ele(i)}</trkpt>`:`<trkpt ${ll(p)}/>`).join('\n')+'\n</trkseg></trk>\n';
+ }
  return o+'</gpx>\n';
 }
 const fname=()=>(S.name||'parcours').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_')+'.gpx';

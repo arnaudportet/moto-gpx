@@ -18,6 +18,9 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Analyse des traversées de villes (feux, carrefours) et contournement automatique en trois niveaux.
 - Allers-retours supprimés ; routes parcourues deux fois signalées et pénalisées.
 - Plus de 10 étapes : calcul par tronçons.
+- Détails de la variante choisie : tunnels, routes non goudronnées, péages, bacs et passages de frontière, avec leur position sur le parcours.
+- Dénivelé : profil d'altitude, dénivelé positif et négatif, altitude maximale et cols franchis (service d'altitude Valhalla). Altitudes ajoutées au GPX.
+- Routes potentiellement fermées : fermetures saisonnières ou à certaines heures décrites dans OpenStreetMap (Overpass).
 
 ### GPX
 - Export avec étapes, points de passage et points de forme aux carrefours et gros virages, sous les limites courantes des GPS moto.
@@ -39,4 +42,5 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Analyse des villes sur les longs trajets : le serveur public de routage refuse plus de 200 km par requête. L'analyse est découpée en tronçons de 180 km. Ce contournement sera remplacé par une vraie correction lors de la mise en place pour un public plus large (serveur de routage dédié).
 - Le serveur public de routage limite à une requête par seconde : un calcul complet prend de 10 à 40 secondes.
 - L'indice de virages est calibré sur des routes simulées ; il sera ajusté sur des routes réelles.
+- Fermetures et travaux en temps réel : pas encore intégrés. Prévu à la mise en ligne, côté serveur, avec les flux ouverts de chaque pays (aucune source gratuite ne couvre toute l'Europe).
 - La clé API de l'assistant est stockée dans le navigateur ; elle passera côté serveur lors de la mise en ligne.
