@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3C4F62">
+<title>Moto GPX : guide et explications</title>
+<style>
+:root{color-scheme:light dark;--sky:#7EB0E2;--lime:#DDE58A;--red:#E33024;--wine:#8B2421;--navy:#3C4F62;--blue:#2D6CB0;
+--bg:light-dark(#ffffff,#18212b);--ink:light-dark(#1d2a36,#e8eef4);--mute:light-dark(#5b6876,#9fb0c0);--line:light-dark(#d9e3ee,#2d3a48);--soft:light-dark(#edf3fa,#222e3b);--tint:light-dark(#e1edf9,#243549);--link:light-dark(#2D6CB0,#7EB0E2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header a{color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;min-height:44px}
+header b{font-size:17px;flex:1}
+main{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+nav.toc a{background:var(--soft);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;border:1px solid var(--line)}
+h1{font-size:26px;margin:18px 0 4px}
+h2{font-size:20px;margin:34px 0 8px;padding-top:8px;border-top:1px solid var(--line);scroll-margin-top:80px}
+h3{font-size:16px;margin:20px 0 6px}
+p,li{max-width:68ch}
+a{color:var(--link)}
+.lead{color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.i{width:76px;white-space:nowrap}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ic{vertical-align:-4px}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--lime);color:#1d2a36;display:inline-grid;place-items:center;border:2px solid #1d2a36}
+.dot.n{background:var(--navy);color:#fff;border:3px solid #fff;box-shadow:0 1px 4px #0005;font:700 13px system-ui}
+.flag{display:inline-block;width:28px;height:18px;border:1.5px solid #1d2a36;border-radius:2px;font:800 11px/15px system-ui;text-align:center;color:#14273a}
+.flag.d{background:#7CC35A}
+.flag.a{background:conic-gradient(#1d2a36 25%,#fff 0 50%,#1d2a36 0 75%,#fff 0) 0 0/8px 8px}
+td.i i{display:inline-block;width:48px;border-radius:3px}
+.box{background:var(--tint);border-radius:12px;padding:12px 14px;margin:12px 0}
+.ci{display:inline-grid;justify-items:center;padding:3px 8px;border-radius:10px;background:var(--lime);color:#1d2a36;font-weight:800;font-size:20px;line-height:1}
+.ci .ic{width:14px;height:14px}
+.sc{display:inline-grid;justify-items:center;font-weight:800;font-size:20px;line-height:1;color:var(--link)}
+.sc small{font-size:10px;color:var(--mute);font-weight:600}
+ol li,ul li{margin:4px 0}
+</style>
+<script>try{const t=(JSON.parse(localStorage.getItem('motogpx.v1'))||{}).theme;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header><a href="./" aria-label="Retour à la carte"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 6l-6 6l6 6" /></svg>Carte</a><b>Guide et explications</b></header>
+<main>
+<h1>Moto GPX</h1>
+<p class="lead">Préparer une balade sinueuse, comparer les variantes et envoyer un GPX propre au Garmin Zumo XT2.</p>
+<nav class="toc" aria-label="Sommaire"><a href="#guide">Mode d'emploi</a><a href="#note">Note /100</a><a href="#indice">Indice de virages</a><a href="#villes">Villes</a><a href="#icones">Icônes</a><a href="#traits">Traits de la carte</a><a href="#gpx">GPX et Zumo</a></nav>
+
+<h2 id="guide">Mode d'emploi</h2>
+<h3>1. Poser les étapes</h3>
+<ul>
+<li>Touchez la carte pour ajouter une étape, ou cherchez une adresse, une ville ou un col dans la barre du haut.</li>
+<li>Une nouvelle étape se place là où elle rallonge le moins le trajet. Le départ ne bouge pas.</li>
+<li>Faites glisser un repère pour le déplacer. Seuls les deux tronçons qui le touchent sont recalculés, le reste du tracé ne change pas.</li>
+<li>Touchez un repère pour l'ajouter aux favoris ou le supprimer. Dans l'onglet Étapes, renommez, montez ou descendez une étape.</li>
+</ul>
+<h3>2. Calculer et choisir</h3>
+<ul>
+<li>Dans l'onglet Itinéraire, choisissez ce qui compte : Sinueux, Rapide ou Petites routes. Réglez ensuite le contournement des villes.</li>
+<li>« Calculer les variantes » demande cinq profils au calculateur, analyse chaque route, puis classe les variantes.</li>
+<li>Chaque fiche affiche l'indice de virages <span class="ci">90<svg class="ic" width="14" height="14" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></svg></span> et la note <span class="sc">80<small>note /100</small></span>. Touchez une fiche pour choisir sa variante.</li>
+</ul>
+<h3>3. Laisser faire l'assistant</h3>
+<ul>
+<li>Dans l'onglet Assistant, décrivez la balade : « boucle de 150 km depuis Bergbieten, 2 cols, pause café à mi-parcours, pas d'autoroute ».</li>
+<li>Il cherche de vrais lieux sur OpenStreetMap, pose les étapes, calcule, corrige les allers-retours et choisit la meilleure variante. Si une information essentielle manque, il vous pose une question.</li>
+<li>La barre de progression affiche l'action en cours et le temps écoulé.</li>
+</ul>
+<h3>4. Exporter vers le Zumo</h3>
+<ul>
+<li>Dans l'onglet GPX, le nom se fait tout seul (AAMMJJ_Départ-Arrivée_XXkm), et vous pouvez le modifier.</li>
+<li>« Partager le GPX » ouvre AirDrop ou Fichiers. Importez ensuite le fichier dans l'app Garmin Explore, ou copiez-le en USB dans le dossier GPX du Zumo.</li>
+</ul>
+<h3>5. Garder ses parcours</h3>
+<ul>
+<li>Dans l'onglet Favoris, vous trouvez les parcours enregistrés, les adresses favorites et l'export de sauvegarde.</li>
+<li>La section Affichage propose trois thèmes : Automatique (suit l'appareil), Clair ou Sombre. La carte reste claire.</li>
+</ul>
+
+<h2 id="note">La note /100</h2>
+<p>La note compare les variantes <b>d'un même calcul</b> entre elles. Chaque critère vaut 1 pour la meilleure variante sur ce point, et moins pour les autres. La note ne se compare donc pas d'un parcours à l'autre.</p>
+<table>
+<tr><th>Critère</th><th>Ce qui est mesuré</th></tr>
+<tr><td>Virages</td><td>L'indice de virages, rapporté au plus haut des variantes.</td></tr>
+<tr><td>Hors autoroute</td><td>La part de la distance hors autoroute.</td></tr>
+<tr><td>Rapidité</td><td>La durée la plus courte des variantes, divisée par celle de la variante.</td></tr>
+<tr><td>Ville</td><td>La pénibilité : 3 points par feu et 1 point par carrefour, rapportés au km et comparés à la pire variante.</td></tr>
+</table>
+<p>Le poids de chaque critère dépend de votre choix. Le second chiffre s'applique quand le contournement des villes est désactivé.</p>
+<table>
+<tr><th>Choix</th><th class="n">Virages</th><th class="n">Hors autoroute</th><th class="n">Rapidité</th><th class="n">Ville</th></tr>
+<tr><td>Sinueux</td><td class="n">50 % (55)</td><td class="n">20 %</td><td class="n">10 % (15)</td><td class="n">20 % (10)</td></tr>
+<tr><td>Rapide</td><td class="n">15 %</td><td class="n">–</td><td class="n">65 % (75)</td><td class="n">20 % (10)</td></tr>
+<tr><td>Petites routes</td><td class="n">30 %</td><td class="n">35 % (40)</td><td class="n">15 % (20)</td><td class="n">20 % (10)</td></tr>
+</table>
+<p>Deux pénalités s'appliquent ensuite :</p>
+<ul>
+<li><b>Très lente</b> : une variante plus de 1,5 fois plus longue que la plus rapide (chemins, détours) voit sa note réduite d'autant.</li>
+<li><b>Route parcourue deux fois</b> : la note perd 3 fois la part du trajet roulée deux fois. Par exemple, 10 km sur 120 km font perdre 25 %, et la perte est plafonnée à 60 %.</li>
+</ul>
+<p>La meilleure note reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée.</p>
+
+<h2 id="indice">L'indice de virages (0 à 200)</h2>
+<p>Inspiré du « calimètre », il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
+<ol>
+<li>Le tracé est découpé tous les 20 m.</li>
+<li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
+<li>La vitesse dans le virage est limitée par ce qu'une moto en balade prend latéralement (3,5 m/s²). Un virage de 50 m de rayon se prend donc vers 47 km/h. En ligne droite, la vitesse est celle de la route, calculée à partir de la durée de la variante.</li>
+<li>Un virage de moins de 200 m de rayon compte entièrement. Une courbe de 200 à 600 m compte en partie. Au-delà, c'est une ligne droite.</li>
+<li>Indice = 200 × temps en courbe ÷ temps total.</li>
+</ol>
+<table>
+<tr><th>Route</th><th class="n">Indice</th></tr>
+<tr><td>Autoroute</td><td class="n">≈ 0</td></tr>
+<tr><td>Campagne aux courbes larges</td><td class="n">10 à 30</td></tr>
+<tr><td>Départementale vallonnée</td><td class="n">60 à 80</td></tr>
+<tr><td>Route de col</td><td class="n">100 et plus</td></tr>
+<tr><td>Lacets serrés</td><td class="n">130 et plus</td></tr>
+</table>
+<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été réglée sur des routes simulées : dites-nous si une route que vous connaissez vous semble mal notée.</p>
+
+<h2 id="villes">Analyse des villes</h2>
+<p>Chaque variante est passée au crible : kilomètres en agglomération, feux tricolores et carrefours avec une vraie route. Une traversée est jugée pénible au-delà d'un seuil, selon le niveau choisi :</p>
+<ul><li><b>Grandes villes</b> : zones très denses de plus de 1,5 km.</li><li><b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.</li><li><b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.</li></ul>
+<p>L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.</p>
+
+<h2 id="icones">Icônes</h2>
+<h3>Sur la carte</h3>
+<table><tr><td class="i"><span class="dot"><svg class="ic" width="15" height="15" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1" /><path d="M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" /><path d="M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" /><path d="M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5" /><path d="M16.746 16.726a3 3 0 1 0 .252 -5.555" /></svg></span></td><td><b>Pause demandée</b> : café ou repas que vous avez demandé. Symbole Garmin « Restaurant » dans le GPX.</td></tr>
+<tr><td class="i"><span class="dot"><svg class="ic" width="15" height="15" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612" /><path d="M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2" /></svg></span></td><td><b>Col demandé</b>. Symbole Garmin « Summit ».</td></tr>
+<tr><td class="i"><span class="dot"><svg class="ic" width="15" height="15" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38" /><path d="M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6" /><path d="M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38" /><path d="M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6" /><path d="M10 12h4v2h-4l0 -2" /></svg></span></td><td><b>Lieu à voir demandé</b> : point de vue, château, lac. Symbole « Scenic Area ».</td></tr>
+<tr><td class="i"><span class="dot n">1</span></td><td><b>Étape de guidage</b> : un point posé pour forcer le passage par une route. Numérotée dans l'ordre du trajet.</td></tr>
+<tr><td class="i"><span class="flag d">D</span></td><td><b>Départ</b> : drapeau vert. En boucle, il est placé à côté du drapeau d'arrivée.</td></tr>
+<tr><td class="i"><span class="flag a"></span></td><td><b>Arrivée</b> : drapeau à damier.</td></tr></table>
+<h3>Dans l'interface</h3>
+<p>Les icônes sont dessinées en contour. La version pleine signale l'état actif : l'onglet ouvert, une étoile de favori.</p>
+<table><tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></td><td>Assistant : décrivez la balade en une phrase, il prépare le parcours.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829" /><path d="M8 7l0 .01" /><path d="M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829" /><path d="M16 15l0 .01" /></svg></td><td>Étapes : la liste des points, dans l'ordre.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></td><td>Itinéraire : critère, contournement des villes et variantes notées.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></svg></td><td>GPX : nom du parcours, points de forme et export vers le Zumo.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245" /></svg></td><td>Favoris : parcours enregistrés, adresses favorites, compte, affichage.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616" /><path d="M16 19h6" /><path d="M19 16v6" /></svg></td><td>Étape au toucher : un toucher sur la carte ajoute une étape. Désactivé, la carte se déplace sans rien ajouter.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M4 8v-2a2 2 0 0 1 2 -2h2" /><path d="M4 16v2a2 2 0 0 0 2 2h2" /><path d="M16 4h2a2 2 0 0 1 2 2v2" /><path d="M16 20h2a2 2 0 0 0 2 -2v-2" /></svg></td><td>Cadrer : affiche tout le parcours.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0" /><path d="M12 2l0 2" /><path d="M12 20l0 2" /><path d="M20 12l2 0" /><path d="M2 12l2 0" /></svg></td><td>Ma position : centre la carte sur vous.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></td><td>Calculer les variantes : lance le calcul complet.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg></td><td>Recalculer : refait le calcul avec les réglages de l'onglet Itinéraire.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 8l4 -4l4 4" /><path d="M7 4l0 9" /><path d="M13 16l4 4l4 -4" /><path d="M17 10l0 10" /></svg></td><td>Inverser : le parcours dans l'autre sens.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3" /><path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3" /></svg></td><td>Boucler : ajoute le départ comme arrivée.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg></td><td>Tout effacer (demande une confirmation).</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3" /></svg></td><td>Importer un GPX (Kurviger, Calimoto…) : le tracé est gardé tel quel.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg></td><td>Copier le lien : un lien qui rouvre ces étapes.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M8.7 10.7l6.6 -3.4" /><path d="M8.7 13.3l6.6 3.4" /></svg></td><td>Partager le GPX (AirDrop, Fichiers…).</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" /></svg></td><td>Enregistrer le parcours dans les favoris.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 6l-6 6l6 6" /></svg></td><td>Replier ou ouvrir le panneau (ordinateur et tablette).</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 16v.01" /><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" /></svg></td><td>Ce guide.</td></tr>
+<tr><td class="i"><svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245" /></svg> <svg class="ic" width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" ><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z" /></svg></td><td>Étoile vide : ajouter aux favoris. Étoile pleine : déjà en favori.</td></tr></table>
+
+<h2 id="traits">Traits de la carte</h2>
+<table><tr><td class="i"><i style="height:7px;background:#2D6CB0"></i></td><td><b>Trait épais</b> : la variante choisie, celle qui part dans le GPX. Sa couleur est celle de sa pastille dans la liste.</td></tr>
+<tr><td class="i"><i style="height:4px;background:linear-gradient(90deg,#C0841A,#4E8A3A,#7E57C2)"></i></td><td><b>Traits fins</b> : les autres variantes. Touchez une fiche pour en choisir une autre.</td></tr>
+<tr><td class="i"><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i></td><td><b>Tirets rouges</b> : une traversée de ville pénible (beaucoup de feux et de carrefours).</td></tr>
+<tr><td class="i"><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i></td><td><b>Tirets orange</b> : une route parcourue deux fois (aller-retour). L'assistant corrige ses étapes tant qu'il en reste plus d'un kilomètre.</td></tr></table>
+
+<h2 id="gpx">GPX et Zumo XT2</h2>
+<ul>
+<li>Le fichier contient l'itinéraire avec ses points de forme, la trace exacte et les étapes en points d'intérêt. Chacun de ces éléments peut être retiré.</li>
+<li>Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le Zumo suit ainsi votre tracé sans recalculer un autre chemin.</li>
+<li>Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites du Zumo, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.</li>
+</ul>
+<p class="lead">Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.</p>
+</main>
+</body>
+</html>
