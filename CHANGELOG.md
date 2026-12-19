@@ -10,6 +10,7 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Étapes posées au toucher ou par recherche d'adresse (Photon, Nominatim en secours), réordonnables, avec insertion là où elle rallonge le moins.
 - Drapeaux de départ (vert) et d'arrivée (rouge) ; arrêts demandés (pause, col, lieu) en disque vert clair avec leur icône.
 - Déplacer une étape ne recalcule que les tronçons qui la touchent.
+- Cinq fonds de carte gratuits, choix gardé : routière et claire (OpenFreeMap), topo (OpenTopoMap), satellite (Sentinel-2 cloudless d'EOX, usage non commercial), Top Plus (institut géographique allemand).
 - Panneau repliable sur ordinateur et tablette ; thème automatique, clair ou sombre (bouton sous le zoom).
 
 ### Itinéraire
@@ -26,6 +27,7 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Export avec étapes, points de passage et points de forme aux carrefours et gros virages, sous les limites courantes des GPS moto.
 - Import d'un GPX existant, gardé tel quel comme variante.
 - Nom automatique AAMMJJ_Départ-Arrivée_XXkm.
+- Quatre formats par usage : GPS moto (étapes, points de forme, trace), GPX simple (sans extensions), Ancien GPS (route de 50 points au plus), KML.
 
 ### Assistant IA (préversion)
 - Décrit une balade en français ; l'assistant cherche les lieux, place les étapes, calcule et choisit la variante. Il pose une question si une information essentielle manque.
@@ -42,5 +44,6 @@ Première version complète sous le nom **Bikap GPX** (« Bike Application » et
 - Analyse des villes sur les longs trajets : le serveur public de routage refuse plus de 200 km par requête. L'analyse est découpée en tronçons de 180 km. Ce contournement sera remplacé par une vraie correction lors de la mise en place pour un public plus large (serveur de routage dédié).
 - Le serveur public de routage limite à une requête par seconde : un calcul complet prend de 10 à 40 secondes.
 - L'indice de virages est calibré sur des routes simulées ; il sera ajusté sur des routes réelles.
+- Fonds de carte : le satellite (EOX) est sous licence non commerciale et OpenTopoMap demande un usage modéré. À revoir avant une ouverture au public.
 - Fermetures et travaux en temps réel : pas encore intégrés. Prévu à la mise en ligne, côté serveur, avec les flux ouverts de chaque pays (aucune source gratuite ne couvre toute l'Europe).
 - La clé API de l'assistant est stockée dans le navigateur ; elle passera côté serveur lors de la mise en ligne.
