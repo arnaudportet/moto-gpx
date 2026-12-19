@@ -1,4 +1,4 @@
-// Moto GPX : Worker Cloudflare servi sur portet.me/ap_bikegpx
+// Bikap GPX : Worker Cloudflare servi sur portet.me/ap_bikegpx
 // - sert l'app (index.html) avec ses propres en-têtes de sécurité
 // - API de comptes : email comme identifiant, passkey comme preuve (aucun email envoyé, aucun mot de passe)
 // - garde les adresses favorites et les parcours de chaque compte dans D1
@@ -200,7 +200,7 @@ async function api(req, env, route, url) {
 // ---------- passkeys
 async function regOptions(db, rp, u, existing, kind) {
   const opts = await generateRegistrationOptions({
-    rpName: 'Moto GPX', rpID: rp.rpID, userName: u.email, userDisplayName: u.email,
+    rpName: 'Bikap GPX', rpID: rp.rpID, userName: u.email, userDisplayName: u.email,
     userID: new TextEncoder().encode(u.id), attestationType: 'none',
     excludeCredentials: existing.map(c => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined })),
     authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },

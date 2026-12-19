@@ -1,4 +1,4 @@
-// Moto GPX sur portet.me/ap_bikegpx : un Worker séparé du site portet.me (Worker aps-pages), qui sert l'app et l'API des comptes.
+// Bikap GPX sur portet.me/ap_bikegpx : un Worker séparé du site portet.me (Worker aps-pages), qui sert l'app et l'API des comptes.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ap-bikegpx",

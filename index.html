@@ -2,13 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Moto GPX</title>
+<title>Bikap GPX</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Planificateur d'itinéraires moto : on place des étapes sur une carte, l'app calcule plusieurs variantes, mesure sinuosité, autoroute, traversées de villes, feux et carrefours, peut contourner les villes, puis exporte un GPX avec points de forme aux intersections pour un GPS moto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Moto GPX">
+<meta name="apple-mobile-web-app-title" content="Bikap GPX">
 <meta name="theme-color" content="#3C4F62">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
@@ -38,6 +40,7 @@ body.fold aside{transform:translateX(-100%)}body.fold #map{left:0}body.fold #fol
 aside,#fold,#sbar,#legend{transition:transform .2s,left .2s}
 #peek{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--navy);color:#fff;padding-top:calc(12px + env(safe-area-inset-top))}
 #peek .t{flex:1;line-height:1.25}
+#pk-logo{flex:none;width:40px;height:40px;display:block}
 #peek b{display:block;font-size:17px}
 #peek small{opacity:.8;font-size:13px}
 #peek button{flex:none;background:var(--sky);border-color:var(--sky);color:#14273a}
@@ -212,7 +215,7 @@ nav button{font-size:13px;padding:10px 2px}
 <button id="fold" aria-label="Replier le panneau" title="Replier ou ouvrir le panneau"></button>
 <aside id="panel">
  <button id="grab" aria-label="Agrandir ou réduire le panneau"></button>
- <div id="peek"><div class="t"><b id="pk-t">Moto GPX</b><small id="pk-s">Touchez la carte ou cherchez une adresse.</small></div><a id="pk-help" href="guide.html" aria-label="Guide et explications" title="Guide et explications"></a><button id="pk-btn" hidden></button></div>
+ <div id="peek"><img id="pk-logo" src="favicon.svg" width="40" height="40" alt="Bikap GPX"><div class="t"><b id="pk-t">Bikap GPX</b><small id="pk-s">Touchez la carte ou cherchez une adresse.</small></div><a id="pk-help" href="guide.html" aria-label="Guide et explications" title="Guide et explications"></a><button id="pk-btn" hidden></button></div>
  <nav role="tablist">
   <button role="tab" data-tab="t-ai" data-tic="sparkles" aria-selected="false">Assistant</button>
   <button role="tab" data-tab="t-wp" data-tic="map-pins" aria-selected="true">Étapes</button>
@@ -528,7 +531,7 @@ function fitAll(){
 }
 function peek(){
  const n=S.wps.length,v=variants[sel],b=$('pk-btn');
- $('pk-t').textContent=v?`${v.dist.toFixed(0)} km · ${fmtT(v.dur)}`:n?tx(n>1?'{n} étapes':'{n} étape',{n}):'Moto GPX';
+ $('pk-t').textContent=v?`${v.dist.toFixed(0)} km · ${fmtT(v.dur)}`:n?tx(n>1?'{n} étapes':'{n} étape',{n}):'Bikap GPX';
  $('pk-s').textContent=busy?$('rt-status').textContent:v?`${v.name}`+(v.cali!=null?' · '+tx('indice virages {n}',{n:v.cali}):'')+(v.an?' · '+tx('{n} km en ville',{n:v.an.urbanKm.toFixed(1)}):''):n>=2?tx('Prêt pour le calcul.'):tx('Touchez la carte ou cherchez une adresse.');
  b.hidden=busy||(n<2&&!v);b.textContent=v?'GPX':tx('Calculer');
  b.onclick=()=>{if(v){tab('t-gpx')}else{tab('t-rt');route()}};
@@ -1029,7 +1032,7 @@ function renderGpxInfo(){
 // ---------- GPX
 function gpx(){
  const v=variants[sel],name=S.name||'Parcours moto',x=esc;
- let o=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Moto GPX" xmlns="http://www.topografix.com/GPX/1/1" xmlns:trp="http://www.garmin.com/xmlschemas/TripExtensions/v1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">\n<metadata><name>${x(name)}</name><time>${new Date().toISOString()}</time></metadata>\n`;
+ let o=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bikap GPX" xmlns="http://www.topografix.com/GPX/1/1" xmlns:trp="http://www.garmin.com/xmlschemas/TripExtensions/v1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">\n<metadata><name>${x(name)}</name><time>${new Date().toISOString()}</time></metadata>\n`;
  const ll=p=>`lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"`;
  if($('g-wpt').checked)S.wps.forEach(w=>o+=`<wpt ${ll(wpp(w))}><name>${x(w.name)}</name>${KIND[w.kind]?'<sym>'+KIND[w.kind].sym+'</sym>':''}</wpt>\n`);
  if($('g-rte').checked&&v){
@@ -1238,7 +1241,7 @@ const AI_TOOLS=[
  {name:'get_plan',description:"Renvoie l'état actuel : étapes, réglages, variantes calculées et variante choisie.",
   input_schema:{type:'object',properties:{},additionalProperties:false}},
 ];
-const AI_SYSTEM=`Tu es le copilote de Moto GPX, une app qui prépare des balades à moto et exporte un GPX pour un GPS moto. Tu travailles pour un motard qui veut de belles routes : virages, petites routes, paysages, et le moins possible de traversées de villes, de feux et d'autoroute, sauf s'il le demande.
+const AI_SYSTEM=`Tu es le copilote de Bikap GPX, une app qui prépare des balades à moto et exporte un GPX pour un GPS moto. Tu travailles pour un motard qui veut de belles routes : virages, petites routes, paysages, et le moins possible de traversées de villes, de feux et d'autoroute, sauf s'il le demande.
 
 Comment travailler :
 - Chaque lieu doit venir des outils geocode ou find_places. N'invente jamais de coordonnées.

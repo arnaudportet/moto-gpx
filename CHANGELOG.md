@@ -4,7 +4,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [1.0.0] — à valider avant la mise en ligne sur portet.me/ap_bikegpx
 
-Première version complète, testée en usage personnel sur iPhone, iPad et Mac.
+Première version complète sous le nom **Bikap GPX** (« Bike Application » et les initiales d'Arnaud Portet), avec son logo en lacets et sa favicon, testée en usage personnel sur iPhone, iPad et Mac.
 
 ### Carte et étapes
 - Étapes posées au toucher ou par recherche d'adresse (Photon, Nominatim en secours), réordonnables, avec insertion là où elle rallonge le moins.

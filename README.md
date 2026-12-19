@@ -1,4 +1,6 @@
-# Moto GPX
+# Bikap GPX
+
+« Bike Application » et les initiales d'Arnaud Portet : un planificateur de balades moto.
 
 Prototype perso : placer des étapes sur une carte, calculer plusieurs variantes d'itinéraire moto, les noter (sinuosité, part d'autoroute, durée) et exporter un GPX pour un GPS moto.
 
