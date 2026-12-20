@@ -115,17 +115,17 @@ ol li,ul li{margin:4px 0}
 <li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
 <li>La vitesse dans le virage est limitée par ce qu'une moto en balade prend latéralement (3,5 m/s²). Un virage de 50 m de rayon se prend donc vers 47 km/h. En ligne droite, la vitesse est celle de la route, calculée à partir de la durée de la variante.</li>
 <li>Un virage de moins de 200 m de rayon compte entièrement. Une courbe de 200 à 600 m compte en partie. Au-delà, c'est une ligne droite.</li>
-<li>Indice = 200 × temps en courbe ÷ temps total.</li>
+<li>Indice = 250 × temps en courbe ÷ temps total, plafonné à 200.</li>
 </ol>
 <table>
 <tr><th>Route</th><th class="n">Indice</th></tr>
-<tr><td>Autoroute</td><td class="n">≈ 0</td></tr>
-<tr><td>Campagne aux courbes larges</td><td class="n">10 à 30</td></tr>
-<tr><td>Départementale vallonnée</td><td class="n">60 à 80</td></tr>
-<tr><td>Route de col</td><td class="n">100 et plus</td></tr>
-<tr><td>Lacets serrés</td><td class="n">130 et plus</td></tr>
+<tr><td>Autoroute (A35, Strasbourg-Colmar)</td><td class="n">≈ 10</td></tr>
+<tr><td>Route de plaine (D1083, Sélestat-Colmar)</td><td class="n">≈ 35</td></tr>
+<tr><td>Route des Crêtes des Vosges (Bonhomme-Grand Ballon)</td><td class="n">≈ 120</td></tr>
+<tr><td>Stelvio depuis Prato</td><td class="n">≈ 145</td></tr>
+<tr><td>Bonette depuis Jausiers, Turini depuis Sospel</td><td class="n">≈ 180</td></tr>
 </table>
-<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été réglée sur des routes simulées : dites-nous si une route que vous connaissez vous semble mal notée.</p>
+<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été calibrée en décembre 2026 sur les routes réelles ci-dessus : dites-nous si une route que vous connaissez vous semble mal notée.</p>
 
 <h2 id="villes">Analyse des villes</h2>
 <p>Chaque variante est passée au crible : kilomètres en agglomération, feux tricolores et carrefours avec une vraie route. Une traversée est jugée pénible au-delà d'un seuil, selon le niveau choisi :</p>

@@ -1105,7 +1105,9 @@ function cali(v){
   // courbe franche sous 200 m de rayon, courbe légère jusqu'à 600 m (compte en partie)
   tt+=t;tc+=t*Math.min(1,Math.max(0,(600-R)/400));
  }
- v.cali=tt?Math.round(200*tc/tt):0;
+ // calibrage sur routes réelles (20 déc. 2026, Valhalla moto) : ×1,25 pour que les cols les plus sinueux (Bonette, Turini) atteignent ~180.
+ // Repères obtenus : autoroute A35 ≈ 10, plaine D1083 ≈ 34, Route des Crêtes ≈ 118, Stelvio (Prato) ≈ 144, Bonette (Jausiers) et Turini (Sospel) ≈ 182.
+ v.cali=tt?Math.min(200,Math.round(250*tc/tt)):0;
 }
 // ---------- notes
 function scoreAll(){

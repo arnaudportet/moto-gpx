@@ -12,6 +12,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page « Échanges des bêta-testeurs » (inscrits seulement) : idées, erreurs, améliorations, remarques, commentaires, statut géré par le gestionnaire.
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
+### Modifié
+- Indice de virages calibré sur des routes réelles (×1,25, plafonné à 200) : autoroute ≈ 10, plaine ≈ 35, Route des Crêtes ≈ 120, Stelvio ≈ 145, Bonette et Turini ≈ 180.
+
 ### Corrigé
 - L'heure de départ est enregistrée avec le parcours et revient quand on le recharge.
 - Boutons de la carte relevés au-dessus des crédits ; champ email plus grand ; nom « Bikap GPX » dans les nouvelles passkeys.
