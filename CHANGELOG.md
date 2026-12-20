@@ -2,6 +2,15 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/) : 1.0.1 pour une correction, 1.1.0 pour une nouveauté, 2.0.0 pour un changement qui casse les données enregistrées.
 
+## [Non publié]
+
+### Ajouté
+- Roadbook à imprimer (PDF) depuis l'onglet GPX : carte, profil d'altitude, étapes jour par jour avec distances et heures, points d'attention.
+
+### Corrigé
+- L'heure de départ est enregistrée avec le parcours et revient quand on le recharge.
+- Boutons de la carte relevés au-dessus des crédits ; champ email plus grand ; nom « Bikap GPX » dans les nouvelles passkeys.
+
 ## [1.0.0] — 2026-12-20 · publiée sur portet.me/ap_bikegpx
 
 Première version complète sous le nom **Bikap GPX** (« Bike Application » et les initiales d'Arnaud Portet), avec son logo en lacets et sa favicon, testée en usage personnel sur iPhone, iPad et Mac.
