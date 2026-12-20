@@ -26,7 +26,7 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
 });
 
-// En-têtes de l'app : la carte (OpenFreeMap), le calcul (Valhalla) et la recherche (Photon, Nominatim) sont autorisés, rien d'autre.
+// En-têtes de l'app : la carte (OpenFreeMap, OpenTopoMap, satellite EOX, Top Plus), le calcul (Valhalla) et la recherche (Photon, Nominatim) sont autorisés, rien d'autre.
 const APP_HEADERS = {
   'content-type': 'text/html; charset=utf-8',
   'cache-control': 'no-cache',
@@ -38,8 +38,8 @@ const APP_HEADERS = {
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net",
     "style-src 'self' 'unsafe-inline' https://unpkg.com",
-    "img-src 'self' data: blob: https://tiles.openfreemap.org",
-    "connect-src 'self' https://tiles.openfreemap.org https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.anthropic.com https://cdn.jsdelivr.net",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org https://*.tile.opentopomap.org https://tiles.maps.eox.at https://sgx.geodatenzentrum.de",
+    "connect-src 'self' https://tiles.openfreemap.org https://*.tile.opentopomap.org https://tiles.maps.eox.at https://sgx.geodatenzentrum.de https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.anthropic.com https://cdn.jsdelivr.net",
     "worker-src blob:", "child-src blob:", "font-src 'self' data:",
     "base-uri 'self'", "form-action 'none'", "frame-ancestors 'self'",
   ].join('; '),
