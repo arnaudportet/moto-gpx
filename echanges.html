@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3C4F62">
+<meta name="robots" content="noindex">
+<title>Bikap GPX : échanges des bêta-testeurs</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+:root{color-scheme:light dark;--sky:#7EB0E2;--lime:#DDE58A;--red:#E33024;--wine:#8B2421;--navy:#3C4F62;--blue:#2D6CB0;
+--bg:light-dark(#ffffff,#18212b);--ink:light-dark(#1d2a36,#e8eef4);--mute:light-dark(#5b6876,#9fb0c0);--line:light-dark(#d9e3ee,#2d3a48);--soft:light-dark(#edf3fa,#222e3b);--tint:light-dark(#e1edf9,#243549);--link:light-dark(#2D6CB0,#7EB0E2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header a{color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;min-height:44px}
+header b{font-size:17px;flex:1}
+main{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+h1{font-size:24px;margin:18px 0 4px}
+a{color:var(--link)}.lead{color:var(--mute)}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:12px;padding:10px 14px;background:var(--soft);font-weight:600;cursor:pointer;min-height:44px}
+button.pri{background:var(--blue);color:#fff}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+form.card label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chips button{min-height:36px;padding:6px 12px;font-size:14px;border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+.post{cursor:pointer}.post h3{margin:6px 0 2px;font-size:17px}
+.meta{font-size:13px;color:var(--mute)}
+.b{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;margin-right:4px}
+.c-idea{background:#DDE58A;color:#1d2a36}.c-bug{background:#F6C9C4;color:#8B2421}.c-improve{background:#CFE2F6;color:#1d3a5c}.c-note{background:#E6E6DF;color:#3C3D33}
+.s-new{background:transparent;border:1px solid var(--line);color:var(--mute)}.s-planned{background:#FFE6B3;color:#6a4500}.s-done{background:#7CC35A;color:#10300a}.s-declined{background:#ccc;color:#333}
+.body{white-space:pre-wrap;margin:10px 0}
+.com{border-top:1px solid var(--line);padding:8px 0}.com p{margin:2px 0;white-space:pre-wrap}
+.x{background:none;color:var(--mute);font-size:13px;min-height:auto;padding:2px 6px}
+.empty{color:var(--mute);text-align:center;padding:24px}
+.err{color:#B42318}
+</style>
+</head>
+<body>
+<header><a href="./" aria-label="Retour à l'app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></svg>Retour à l'app</a><b>Échanges</b></header>
+<main>
+<h1>Échanges des bêta-testeurs</h1>
+<p class="lead">Idées, erreurs constatées, améliorations, remarques : tout est visible par les inscrits, et chacun peut commenter. Merci pour votre aide !</p>
+<div id="gate" hidden class="card"><p>Cette page est réservée aux inscrits. Créez un compte ou connectez-vous dans l'app, onglet Favoris, puis revenez ici.</p><p><a href="./">Ouvrir l'app</a></p></div>
+<div id="zone" hidden>
+<form id="nf" class="card">
+ <label for="nick">Votre pseudo (visible par les autres)</label><input id="nick" maxlength="40" autocomplete="nickname" required>
+ <label for="cat">Catégorie</label><select id="cat"><option value="idea">Idée</option><option value="bug">Erreur constatée</option><option value="improve">Amélioration</option><option value="note">Remarque</option></select>
+ <label for="tt">Titre</label><input id="tt" maxlength="140" required>
+ <label for="bd">Message</label><textarea id="bd" maxlength="5000" required></textarea>
+ <label class="row" style="font-weight:400"><input type="checkbox" id="dev" checked style="width:auto"> Joindre les infos de l'appareil (utile pour une erreur)</label>
+ <div class="row" style="margin-top:10px"><button class="pri" type="submit">Publier</button><span id="nf-st" class="meta"></span></div>
+</form>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+</div>
+</main>
+<script src="i18n.js"></script>
+<script>
+// langue : la même que l'app ; la clé de traduction est le texte français
+const LS={fr:1,en:1,de:1,es:1,it:1};let L='auto';try{L=(JSON.parse(localStorage.getItem('motogpx.v1'))||{}).lang||'auto'}catch(e){}
+if(!LS[L])L=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LS[x])||'en';
+const D=L==='fr'?{}:((window.I18N||{})[L]||{}),LOC={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',it:'it-IT'}[L];
+const T=(s,v)=>{let r=D[s]??s;if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r};
+(()=>{document.documentElement.lang=L;if(L==='fr')return;if(D[document.title])document.title=D[document.title];
+ const ok=/^(A|B|I|BR|SMALL|CODE|EM|STRONG)$/;
+ const walk=el=>{for(const a of ['aria-label','title','placeholder'])if(el.hasAttribute(a)&&D[el.getAttribute(a)])el.setAttribute(a,D[el.getAttribute(a)]);
+  if(/^(SCRIPT|STYLE|svg)$/i.test(el.tagName))return;const h=el.innerHTML.trim();
+  if(h&&![...el.children].some(c=>!ok.test(c.tagName))&&D[h]!=null){el.innerHTML=D[h];return}
+  for(const n of el.childNodes)if(n.nodeType===3){const k=n.nodeValue.trim();if(k&&D[k]!=null)n.nodeValue=n.nodeValue.replace(k,D[k])}
+  [...el.children].forEach(walk)};walk(document.body)})();
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={idea:'Idée',bug:'Erreur constatée',improve:'Amélioration',note:'Remarque'},ST={new:'Nouveau',planned:'Prévu',done:'Fait',declined:'Pas retenu'};
+const dt=t=>new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+async function call(path,body,method){
+ const r=await fetch('api/'+path,{method:method||(body?'POST':'GET'),headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+ const d=await r.json().catch(()=>({error:T('service indisponible')}));if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));e.status=r.status;throw e}return d;
+}
+let posts=[],admin=false,filt='all',open=null;
+$('nick').value=localStorage.getItem('motogpx.nick')||'';
+function chips(){const n=k=>posts.filter(p=>k==='all'||p.cat===k).length;
+ $('chips').innerHTML=[['all',T('Tout')],...Object.entries(CAT).map(([k,t])=>[k,T(t)])].map(([k,t])=>`<button aria-pressed="${filt===k}" data-f="${k}">${esc(t)} (${n(k)})</button>`).join('');
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
+function render(){chips();
+ const ps=posts.filter(p=>filt==='all'||p.cat===filt);
+ $('list').innerHTML=ps.length?ps.map(p=>`<div class="card post" data-id="${p.id}"><span class="b c-${p.cat}">${esc(T(CAT[p.cat]))}</span><span class="b s-${p.status}">${esc(T(ST[p.status]))}</span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.nick)} · ${dt(p.created)} · ${T('{n} commentaire(s)',{n:p.n})}</div><div class="det" id="d-${p.id}"></div></div>`).join(''):`<p class="empty">${T('Aucun message pour le moment. Soyez le premier !')}</p>`;
+ if(open)show(open);
+}
+async function load(){
+ try{const d=await call('posts');posts=d.posts;admin=d.admin;$('zone').hidden=false;$('gate').hidden=true;render()}
+ catch(e){if(e.status===401){$('gate').hidden=false;$('zone').hidden=true}else $('list').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+async function show(id){
+ const box=$('d-'+id);if(!box)return;open=id;
+ let d;try{d=await call('posts/'+id)}catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ const p=d.post;
+ box.innerHTML=`<div class="body">${esc(p.body)}</div>
+  ${d.admin?`<div class="row"><label class="meta" for="st-${id}">${T('Statut')}</label><select id="st-${id}" style="width:auto">${Object.entries(ST).map(([k,t])=>`<option value="${k}"${k===p.status?' selected':''}>${esc(T(t))}</option>`).join('')}</select></div>`:''}
+  ${d.admin||p.mine?`<button class="x" data-del="${id}">${T('Supprimer ce message')}</button>`:''}
+  <div>${d.comments.map(c=>`<div class="com"><div class="meta">${esc(c.nick)} · ${dt(c.created)}${d.admin||c.mine?` <button class="x" data-dc="${c.id}">${T('Supprimer')}</button>`:''}</div><p>${esc(c.body)}</p></div>`).join('')}</div>
+  <form class="cf" data-id="${id}"><textarea maxlength="3000" required placeholder="${esc(T('Votre commentaire'))}" style="min-height:70px"></textarea><div class="row" style="margin-top:6px"><button class="pri">${T('Commenter')}</button></div></form>`;
+ const st=$('st-'+id);if(st)st.onchange=async()=>{try{await call('posts/'+id,{status:st.value},'PUT');const q=posts.find(x=>x.id===id);if(q)q.status=st.value;render()}catch(e){alert(e.message)}};
+}
+$('list').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-del]'),dc=e.target.closest('[data-dc]');
+ if(del){if(!confirm(T('Supprimer ce message et ses commentaires ?')))return;try{await call('posts/'+del.dataset.del,null,'DELETE');open=null;load()}catch(x){alert(x.message)}return}
+ if(dc){try{await call('comments/'+dc.dataset.dc,null,'DELETE');show(open)}catch(x){alert(x.message)}return}
+ if(e.target.closest('.det'))return;
+ const c=e.target.closest('.post');if(!c)return;const id=c.dataset.id;
+ if(open===id){open=null;$('d-'+id).innerHTML='';return}
+ if(open&&$('d-'+open))$('d-'+open).innerHTML='';show(id);
+});
+$('list').addEventListener('submit',async e=>{const f=e.target.closest('form.cf');if(!f)return;e.preventDefault();
+ const nick=$('nick').value.trim();if(!nick){$('nick').focus();alert(T('Indiquez votre pseudo en haut de la page.'));return}
+ try{await call('posts/'+f.dataset.id+'/comments',{nick,body:f.querySelector('textarea').value});localStorage.setItem('motogpx.nick',nick);const q=posts.find(x=>x.id===f.dataset.id);if(q)q.n++;show(f.dataset.id);chips()}catch(x){alert(x.message)}});
+$('nf').onsubmit=async e=>{e.preventDefault();
+ const nick=$('nick').value.trim();let body=$('bd').value.trim();
+ if($('dev').checked)body+='\n\n— '+T('Appareil')+' : '+navigator.userAgent+' · '+screen.width+'×'+screen.height+' · '+L;
+ $('nf-st').textContent=T('Envoi…');
+ try{await call('posts',{nick,cat:$('cat').value,title:$('tt').value,body});localStorage.setItem('motogpx.nick',nick);$('tt').value='';$('bd').value='';$('nf-st').textContent=T('Publié. Merci !');load()}
+ catch(x){$('nf-st').textContent=x.message}};
+$('cat').onchange=()=>$('dev').checked=$('cat').value==='bug';$('dev').checked=false;
+load();
+</script>
+</body>
+</html>

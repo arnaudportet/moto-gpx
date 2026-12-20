@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Autonomie de la moto : stations-service le long du tracé (OpenStreetMap), tronçons à risque en rouge (au-delà de 80 % de l'autonomie), pleins conseillés à ajouter comme étape.
 - Lien de partage d'un parcours (créé par un inscrit, ouvert par tous en lecture seule, « Copier dans mes parcours »).
 - Android : « Partager le fichier » passe par un lien direct vers le GPX, ouvrable dans une app de navigation.
+- Page « Échanges des bêta-testeurs » (inscrits seulement) : idées, erreurs, améliorations, remarques, commentaires, statut géré par le gestionnaire.
 
 ### Corrigé
 - L'heure de départ est enregistrée avec le parcours et revient quand on le recharge.

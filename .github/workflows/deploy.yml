@@ -12,6 +12,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
     steps:
       - name: Secrets présents ?
         id: chk
@@ -27,3 +28,6 @@ jobs:
       - name: Base D1 (création des tables au besoin) puis Worker
         if: steps.chk.outputs.ok == '1'
         run: npm run deploy
+      - name: Gestionnaire de la page d'échanges (secret ADMIN_EMAILS, facultatif)
+        if: steps.chk.outputs.ok == '1' && env.ADMIN_EMAILS != ''
+        run: printf '%s' "$ADMIN_EMAILS" | npx wrangler secret put ADMIN_EMAILS

@@ -82,6 +82,59 @@ async function api(req, env, route, url) {
   const user = await sessionUser(req, db);
   const need = () => { if (!user) throw new Http(401, 'Connexion nécessaire'); return user; };
 
+  // ---------- échanges des bêta-testeurs (inscrits seulement) ; le gestionnaire est désigné par le secret ADMIN_EMAILS
+  const isAdmin = u => !!u && String(env.ADMIN_EMAILS || '').split(',').map(normEmail).filter(Boolean).includes(u.email);
+  const txt = (x, max) => { const t = String(x ?? '').trim(); if (!t) throw new Http(400, 'Texte manquant'); return t.slice(0, max); };
+  const fm = route.match(/^posts(?:\/([A-Za-z0-9_-]{8,24}))?(\/comments)?$/);
+  if (fm) {
+    const u = need(), id = fm[1];
+    if (!id && method === 'GET') {
+      const r = await db.prepare('SELECT p.id, p.nick, p.cat, p.title, p.body, p.status, p.created, p.updated, p.user_id=? AS mine, (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id) AS n FROM posts p ORDER BY p.updated DESC LIMIT 500').bind(u.id).all();
+      return json({ posts: r.results, admin: isAdmin(u) });
+    }
+    if (!id && method === 'POST') {
+      if (!['idea', 'bug', 'improve', 'note'].includes(body.cat)) throw new Http(400, 'Catégorie inconnue');
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM posts WHERE user_id=? AND created>?').bind(u.id, now() - DAY).first();
+      if (n && n.n >= 30) throw new Http(429, 'Trop de messages aujourd\'hui');
+      const pid = rand(9), t = now();
+      await db.prepare('INSERT INTO posts (id, user_id, nick, cat, title, body, created, updated) VALUES (?,?,?,?,?,?,?,?)').bind(pid, u.id, txt(body.nick, 40), body.cat, txt(body.title, 140), txt(body.body, 5000), t, t).run();
+      return json({ id: pid });
+    }
+    const p = id && await db.prepare('SELECT * FROM posts WHERE id=?').bind(id).first();
+    if (!p) throw new Http(404, 'Message introuvable');
+    if (fm[2] && method === 'POST') {
+      const t = now();
+      await db.batch([
+        db.prepare('INSERT INTO comments (id, post_id, user_id, nick, body, created) VALUES (?,?,?,?,?,?)').bind(rand(9), id, u.id, txt(body.nick, 40), txt(body.body, 3000), t),
+        db.prepare('UPDATE posts SET updated=? WHERE id=?').bind(t, id),
+      ]);
+      return json({ ok: true });
+    }
+    if (method === 'GET') {
+      const c = await db.prepare('SELECT id, nick, body, created, user_id=? AS mine FROM comments WHERE post_id=? ORDER BY created').bind(u.id, id).all();
+      return json({ post: { id: p.id, nick: p.nick, cat: p.cat, title: p.title, body: p.body, status: p.status, created: p.created, mine: p.user_id === u.id }, comments: c.results, admin: isAdmin(u) });
+    }
+    if (method === 'PUT') {
+      if (!isAdmin(u)) throw new Http(403, 'Réservé au gestionnaire');
+      if (!['new', 'planned', 'done', 'declined'].includes(body.status)) throw new Http(400, 'Statut inconnu');
+      await db.prepare('UPDATE posts SET status=?, updated=? WHERE id=?').bind(body.status, now(), id).run();
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') {
+      if (!isAdmin(u) && p.user_id !== u.id) throw new Http(403, 'Réservé à l\'auteur ou au gestionnaire');
+      await db.batch([db.prepare('DELETE FROM comments WHERE post_id=?').bind(id), db.prepare('DELETE FROM posts WHERE id=?').bind(id)]);
+      return json({ ok: true });
+    }
+  }
+  const cm = route.match(/^comments\/([A-Za-z0-9_-]{8,24})$/);
+  if (cm && method === 'DELETE') {
+    const u = need(), c = await db.prepare('SELECT user_id FROM comments WHERE id=?').bind(cm[1]).first();
+    if (!c) throw new Http(404, 'Commentaire introuvable');
+    if (!isAdmin(u) && c.user_id !== u.id) throw new Http(403, 'Réservé à l\'auteur ou au gestionnaire');
+    await db.prepare('DELETE FROM comments WHERE id=?').bind(cm[1]).run();
+    return json({ ok: true });
+  }
+
   // ---------- parcours partagés : /api/share/<id> (données) et /api/share/<id>/gpx (fichier), lisibles sans compte
   const sm = route.match(/^share\/([A-Za-z0-9_-]{8,24})(\/gpx)?$/);
   if (sm) {
@@ -108,7 +161,7 @@ async function api(req, env, route, url) {
     case 'GET me': {
       if (!user) return json({ user: null });
       const devs = await db.prepare('SELECT device, created, used FROM creds WHERE user_id=? ORDER BY created').bind(user.id).all();
-      return json({ user: { email: user.email, devices: devs.results } });
+      return json({ user: { email: user.email, devices: devs.results, admin: String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email) } });
     }
 
     // création de compte : email nouveau, puis passkey
