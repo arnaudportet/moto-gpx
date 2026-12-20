@@ -9,7 +9,7 @@
   "routes": [{ "pattern": "portet.me/ap_bikegpx*", "zone_name": "portet.me" }],
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
-    { "binding": "DB", "database_name": "ap-bikegpx", "database_id": "A_REMPLIR_APRES_CREATION_D1", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "ap-bikegpx", "database_id": "56c55533-0ed9-42ee-b18f-25122135e613", "migrations_dir": "migrations" }
   ],
   "vars": { "RP_ID": "portet.me", "ORIGIN": "https://portet.me", "BASE": "/ap_bikegpx" },
   "observability": { "enabled": true }
