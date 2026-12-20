@@ -200,7 +200,7 @@ async function api(req, env, route, url) {
 // ---------- passkeys
 async function regOptions(db, rp, u, existing, kind) {
   const opts = await generateRegistrationOptions({
-    rpName: 'Bikap GPX', rpID: rp.rpID, userName: u.email, userDisplayName: u.email,
+    rpName: 'Bikap GPX', rpID: rp.rpID, userName: u.email, userDisplayName: 'Bikap GPX · ' + u.email,
     userID: new TextEncoder().encode(u.id), attestationType: 'none',
     excludeCredentials: existing.map(c => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined })),
     authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },

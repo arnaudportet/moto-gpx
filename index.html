@@ -158,7 +158,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .kpis div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
 .kpis b{display:block;font-size:20px;color:var(--ink)}
 /* carte */
-#fab{position:fixed;z-index:4;right:10px;bottom:20px;display:flex;flex-direction:column;gap:8px}
+#fab{position:fixed;z-index:4;right:10px;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #fab button{background:var(--bg);box-shadow:0 2px 10px #0003;font-size:13px;padding:8px 12px;border:0}
 #fab button[aria-pressed=true]{background:var(--blue);color:#fff}
 .mk.req{background:var(--lime);color:#1d2a36;font-size:16px;width:34px;height:34px;border-color:#1d2a36;border-width:2px}
@@ -193,7 +193,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .lst .go span{font-size:13px;color:var(--mute)}
 .lst .x{background:none;border:0;min-width:40px;padding:4px;color:var(--mute);font-weight:400}
 #acct .row{margin:6px 0}
-#acct input{margin:6px 0}
+#acct input{margin:6px 0;font-size:18px;min-height:52px}
 #acct .code{font:800 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:var(--tint);border-radius:12px;padding:12px;margin:8px 0}
 #acct details{margin-top:8px;font-size:14px}
 #acct summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
@@ -1448,7 +1448,7 @@ const putRoutes=(r,quiet)=>{const before=routes();try{localStorage.setItem(ROUTE
 function saveRoute(){
  const v=variants[sel];if(!v){toast("Calculez et choisissez d'abord une variante.");return}
  const name=(S.name||'Parcours').trim(),r=routes().filter(x=>x.name!==name),upd=r.length<routes().length;
- r.unshift({name,date:Date.now(),wps:S.wps.map(w=>({...w})),crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)});
+ r.unshift({name,date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)});
  if(putRoutes(r)){toast(upd?tx('Parcours « {name} » mis à jour.',{name}):tx('Parcours « {name} » enregistré. Retrouvez-le dans l’onglet Favoris.',{name}),3500);renderRoutes()}
 }
 $('save-rt').onclick=$('save-rt2').onclick=saveRoute;
@@ -1462,7 +1462,7 @@ $('routes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=
  openRoute(r[+b.dataset.i]);
 };
 function openRoute(x){
- S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;S.nameManual=true;save();
+ S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;S.nameManual=true;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
  variants=[unpackV(x.v)];sel=0;picked=true;
  repaint.forEach(f=>f());avoidNote();[['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>$(id).checked=S.opts[k]);$('g-name').value=S.name;
  renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();$('rt-status').innerHTML='<p class="status">'+tx('Parcours enregistré rechargé. Recalculez pour obtenir de nouvelles variantes.')+'</p>';
