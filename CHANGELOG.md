@@ -2,7 +2,7 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/) : 1.0.1 pour une correction, 1.1.0 pour une nouveauté, 2.0.0 pour un changement qui casse les données enregistrées.
 
-## [1.0.0] — à valider avant la mise en ligne sur portet.me/ap_bikegpx
+## [1.0.0] — 2026-12-20 · publiée sur portet.me/ap_bikegpx
 
 Première version complète sous le nom **Bikap GPX** (« Bike Application » et les initiales d'Arnaud Portet), avec son logo en lacets et sa favicon, testée en usage personnel sur iPhone, iPad et Mac.
 
