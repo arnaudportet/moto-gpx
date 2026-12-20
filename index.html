@@ -1935,13 +1935,33 @@ function aiCtx(){
  return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Heure de départ : ${S.dep||'non indiquée'}. Étapes actuelles : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
 }
 const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),curve_index_0_200:v.cali??null,highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,dead_end_spurs_removed:v.spurs||0,ridden_twice_km:+(v.twiceKm||0).toFixed(1),ridden_twice_sections:(v.twice||[]).map(t=>({km:t.km,near_waypoint:t.near})),score:v.score,selected:i===sel,...(i===sel&&sched()?{estimated_times:sched().wp.map((w,k)=>({waypoint:S.wps[k]?.name,day:w.day,arrival:clock(w.arr)}))}:{})});
+// les modèles ouverts envoient parfois nombres, booléens ou listes sous forme de texte : on les remet au bon type
+function aiFix(a){
+ const fx=v=>{if(typeof v!=='string')return Array.isArray(v)?v.map(fx):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fx(x)])):v;
+  const t=v.trim();if(/^-?\d+(\.\d+)?$/.test(t))return +t;if(t==='true'||t==='false')return t==='true';if(/^[\[{]/.test(t)){try{return fx(JSON.parse(t))}catch(e){}}return v};
+ return fx(a||{});
+}
+// lieux par type autour d'un point via Photon (secours quand les serveurs Overpass sont en panne)
+const PH_TAG={mountain_pass:['mountain_pass'],viewpoint:['tourism:viewpoint'],cafe:['amenity:cafe'],restaurant:['amenity:restaurant'],fuel:['amenity:fuel'],hotel:['tourism:hotel','tourism:guest_house','tourism:motel','tourism:camp_site'],castle:['historic:castle'],lake:['natural:water'],biker_spot:['amenity:cafe']};
+async function photonNear(kind,lat,lon,km){
+ const tags=PH_TAG[kind]||[];const r=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&radius=${Math.min(60,km)}&limit=40&lang=fr&`+tags.map(t=>'osm_tag='+encodeURIComponent(t)).join('&'),{signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw new Error('code '+r.status);
+ return(await r.json()).features.map(f=>({tags:{name:f.properties.name},lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
+}
+let aiSeen={};
 async function aiTool(name,a){
+ a=aiFix(a);
+ // même appel répété : on le signale au modèle au lieu de renvoyer le même résultat
+ const key=name+JSON.stringify(a);aiSeen[key]=(aiSeen[key]||0)+1;
+ if(aiSeen[key]>2&&name!=='get_plan'&&name!=='compute_routes')throw new Error('Appel identique déjà fait '+(aiSeen[key]-1)+' fois avec le même résultat. Change de méthode : find_places pour trouver un type de lieu (café, col) autour d’un point, geocode seulement pour un nom précis, ou avance avec les étapes déjà trouvées.');
  switch(name){
   case 'geocode':{
    const c=mapOK?map.getCenter():{lat:46,lng:6};
    const r=await fetch(`https://photon.komoot.io/api/?limit=5&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(a.query));
    if(!r.ok)throw new Error('recherche indisponible');
-   return (await r.json()).features.map(f=>{const p=f.properties;return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' '),city:p.city||p.town||p.village||'',region:[p.county,p.state,p.country].filter(Boolean).join(', '),type:p.osm_value,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5)}});
+   const res=(await r.json()).features.map(f=>{const p=f.properties;return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' '),city:p.city||p.town||p.village||'',region:[p.county,p.state,p.country].filter(Boolean).join(', '),type:p.osm_value,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5),dist_from_map_center_km:Math.round(hav([c.lng,c.lat],f.geometry.coordinates)/1000)}});
+   if(!res.length)return{results:[],hint:'Aucun résultat : geocode ne cherche qu’un nom précis (ville, adresse, lieu nommé). Pour trouver un café, un col ou un point de vue autour d’un point, utilise find_places.'};
+   return res;
   }
   case 'find_places':{
    const rad=Math.max(5,Math.min(60,+a.radius_km||20))*1000,sel_=KINDS[a.kind];if(!sel_)throw new Error('type de lieu inconnu');
@@ -1949,7 +1969,7 @@ async function aiTool(name,a){
    // deux serveurs Overpass interrogés en même temps : le premier qui répond gagne (ils sont parfois lents ou saturés)
    const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(30000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('réponse illisible');return d});
    // une réponse illisible (page d'erreur HTML) compte comme un échec de ce serveur, les autres continuent
-   let r;try{r=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error('OpenStreetMap (Overpass) indisponible pour le moment')}
+   let r;try{r=await Promise.any(OVERPASS.map(ask))}catch(e){try{r={elements:await photonNear(a.kind,a.lat,a.lon,rad/1000)}}catch(e2){throw new Error('OpenStreetMap (Overpass et Photon) indisponible pour le moment')}}
    const o=[a.lon,a.lat];
    return r.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5),dist_km:+(hav(o,[lo,la])/1000).toFixed(1)}}).filter(x=>x.name).sort((x,y)=>x.dist_km-y.dist_km).slice(0,25);
   }
@@ -2022,7 +2042,7 @@ $('ai-form').onsubmit=async e=>{
  aiStart();
  try{
   if(!aiConv)aiConv=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
-  const consent=localStorage.getItem(AICONS)==='1',model=acct&&acct.admin?$('ai-model').value:undefined;
+  aiSeen={};const consent=localStorage.getItem(AICONS)==='1',model=acct&&acct.admin?$('ai-model').value:undefined;
   aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
   let done=false;
   for(let turn=0;turn<20;turn++){

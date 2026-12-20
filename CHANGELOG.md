@@ -13,6 +13,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page « Échanges des bêta-testeurs » (inscrits seulement) : idées, erreurs, améliorations, remarques, commentaires, statut géré par le gestionnaire.
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
+### Corrigé
+- Assistant IA : recherche de lieux par Photon quand les serveurs Overpass sont en panne ; arguments envoyés en texte par les modèles ouverts remis au bon type ; appels identiques répétés signalés au modèle ; géocodage avec distance au centre de la carte et conseil quand rien n'est trouvé.
+
 ### Modifié
 - Assistant IA : il tourne maintenant sur un LLM open source (GLM-4.7-Flash par défaut) hébergé par Cloudflare Workers AI et appelé par le serveur, sans clé API à fournir. Il est réservé aux inscrits, limité à 10 demandes par jour, et ouvert d'abord au gestionnaire (banc d'essai, choix du modèle). Les conversations sont enregistrées seulement avec l'accord du testeur, qui peut noter chaque parcours 👍/👎.
 - Profil d'altitude affiché sur la carte, à côté de la légende, dès que les altitudes sont connues (repliable).
