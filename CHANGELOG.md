@@ -5,7 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Ajouté
-- Roadbook à imprimer (PDF) depuis l'onglet GPX : carte, profil d'altitude, étapes jour par jour avec distances et heures, points d'attention.
+- Roadbook à imprimer (PDF) depuis l'onglet GPX, façon roadbook de rallye : page de synthèse (carte, profil, étapes jour par jour, points d'attention), puis une ligne par carrefour avec distance totale et partielle, vignette du carrefour, indication, heure estimée et cap.
+- Feuille de route (CSV) : symbole, description, distances et durées, partielles et totales.
 - Autonomie de la moto : stations-service le long du tracé (OpenStreetMap), tronçons à risque en rouge (au-delà de 80 % de l'autonomie), pleins conseillés à ajouter comme étape.
 - Lien de partage d'un parcours (créé par un inscrit, ouvert par tous en lecture seule, « Copier dans mes parcours »).
 - Android : « Partager le fichier » passe par un lien direct vers le GPX, ouvrable dans une app de navigation.
@@ -13,6 +14,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
 ### Modifié
+- Tunnels tracés en noir bordé de blanc, avec une icône sur la carte pour chaque point d'attention.
+- Autonomie de la moto déplacée dans les options du parcours, sous « Éviter les routes non goudronnées » ; cases à cocher rapprochées.
+- Page de présentation : bouton pour la fermer, « Retour à l'app » quand on est connecté, bouton d'accès plus bas.
 - Indice de virages calibré sur des routes réelles (×1,25, plafonné à 200) : autoroute ≈ 10, plaine ≈ 35, Route des Crêtes ≈ 120, Stelvio ≈ 145, Bonette et Turini ≈ 180.
 
 ### Corrigé
