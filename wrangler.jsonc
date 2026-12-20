@@ -7,7 +7,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "routes": [{ "pattern": "portet.me/ap_bikegpx*", "zone_name": "portet.me" }],
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
   "d1_databases": [
     { "binding": "DB", "database_name": "ap-bikegpx", "database_id": "56c55533-0ed9-42ee-b18f-25122135e613", "migrations_dir": "migrations" }
   ],

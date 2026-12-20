@@ -62,8 +62,14 @@ export default {
       }
     }
     if (path === '/' || path === '/index.html') {
-      const r = await env.ASSETS.fetch(new Request(url.origin + '/', req));
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/index.html', req));
       return new Response(r.body, { status: r.status, headers: APP_HEADERS });
+    }
+    // pages annexes (guide, échanges) : servies comme pages HTML, avec ou sans « .html » dans l'adresse
+    const page = path.match(/^\/([\w-]+)(\.html)?$/);
+    if (page) {
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/' + page[1] + '.html', req));
+      if (r.ok) return new Response(r.body, { status: 200, headers: { ...APP_HEADERS, 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'" } });
     }
     return env.ASSETS.fetch(new Request(url.origin + path, req));
   },
