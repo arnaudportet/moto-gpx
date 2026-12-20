@@ -1965,6 +1965,15 @@ async function placesNear(kind,lat,lon,km){
 }
 // ---------- boucle construite par l'app : le modèle transmet la demande, le code choisit cols et pause et règle la taille de la boucle
 const destPt=(p,b,km)=>{const d=km/6371,br=rad(b),la=rad(p[1]),lo=rad(p[0]);const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(br));const lo2=lo+Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return[lo2*180/Math.PI,la2*180/Math.PI]};
+// un col n'est retenu que s'il est sur une vraie route (pas une piste forestière ni un chemin) : vérifié en un seul appel Valhalla
+const ROADCL=['motorway','trunk','primary','secondary','tertiary','unclassified','residential'];
+const onRoad={};
+async function roadCheck(list){
+ const todo=list.filter(x=>onRoad[x.lon.toFixed(4)+x.lat.toFixed(4)]==null).slice(0,60);
+ if(todo.length){try{const d=await api('locate',{locations:todo.map(x=>({lat:x.lat,lon:x.lon})),costing:'motorcycle',verbose:true});
+  d.forEach((l,i)=>{const ok=(l.edges||[]).some(e=>e.distance<=150&&ROADCL.includes(e.edge?.classification?.classification)&&e.edge?.classification?.use==='road'&&e.edge?.access?.motorcycle!==false);onRoad[todo[i].lon.toFixed(4)+todo[i].lat.toFixed(4)]=ok})}catch(e){todo.forEach(x=>onRoad[x.lon.toFixed(4)+x.lat.toFixed(4)]=true)}}
+ return list.filter(x=>onRoad[x.lon.toFixed(4)+x.lat.toFixed(4)]);
+}
 const DIRS={north:0,nord:0,northeast:45,east:90,est:90,southeast:135,south:180,sud:180,southwest:225,west:270,ouest:270,northwest:315};
 async function buildLoop(a){
  // départ : lieu nommé, sinon première étape, sinon position enregistrée, sinon centre de la carte
@@ -1984,7 +1993,7 @@ async function buildLoop(a){
   const C=destPt(P,h,r),a0=bearing(C,P),relOf=x=>(bearing(C,[x.lon,x.lat])-a0+720)%360,used=new Set(),stops=[];let err=0,miss=0;
   const pickAt=(list,t,kind)=>{let best=null,bs=1e9;for(const x of list){const k=x.lon.toFixed(4)+x.lat.toFixed(4);if(used.has(k)||banned.has(x.name))continue;const d=hav(C,[x.lon,x.lat])/1000,rel=relOf(x);if(rel<40||rel>320||Math.abs(d-r)>.55*r)continue;const sc=Math.abs(rel-t)/40+Math.abs(d-r)/r*2;if(sc<bs){bs=sc;best=x}}
    if(best){used.add(best.lon.toFixed(4)+best.lat.toFixed(4));stops.push({...best,kind,rel:relOf(best)});err+=bs}else miss++};
-  if(nc){const cols=await near('mountain_pass',C,r*1.5);for(let i=1;i<=nc;i++)pickAt(cols,360*i/(nc+1)+(cafe&&nc%2===1&&i===(nc+1)/2?25:0),'col')}
+  if(nc){const cols=await roadCheck(await near('mountain_pass',C,r*1.5));for(let i=1;i<=nc;i++)pickAt(cols,360*i/(nc+1)+(cafe&&nc%2===1&&i===(nc+1)/2?25:0),'col')}
   if(nv){const vs=await near('viewpoint',C,r*1.5);for(let i=1;i<=nv;i++)pickAt(vs,360*(i-.5)/nv,'poi')}
   if(cafe){const M=destPt(C,a0+180,r);const n0=stops.length;pickAt(await near('cafe',M,Math.max(6,r*.45)),180,'pause');if(stops.length===n0){miss--;pickAt(await near('restaurant',M,Math.max(6,r*.45)),180,'pause')}}
   // sans col ni lieu demandé, deux points de guidage tiennent la boucle ouverte
