@@ -353,7 +353,8 @@ nav button{font-size:13px;padding:10px 2px}
     <div class="row"><button class="pri" data-ic="send" id="ai-send">Demander</button><button type="button" data-ic="plus" id="ai-new">Nouvelle demande</button></div></form>
    <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <span id="ai-left"></span></p>
    <label class="chk"><input type="checkbox" id="ai-consent">Enregistrer mes conversations avec l'assistant pour l'améliorer (relues seulement par le gestionnaire de Bikap GPX)</label>
-   <div class="fuelrow" id="ai-mrow" hidden><label for="ai-model" >Modèle (gestionnaire)</label><select id="ai-model"></select></div>
+   <div class="fuelrow" id="ai-mrow" hidden><label for="ai-model">Modèle (gestionnaire)</label><select id="ai-model"></select></div>
+   <button type="button" data-ic="download" id="ai-dl" hidden style="width:100%;margin-top:6px">Télécharger les conversations enregistrées</button>
   </div>
  </section>
  <section class="pane" id="t-wp">
@@ -1996,13 +1997,16 @@ function aiRender(){
  const ok=!!(acct&&acct.ai);$('ai-gate').hidden=ok;$('ai-chat').hidden=!ok;
  $('ai-gate-t').textContent=!apiOK?tx('L’assistant IA est disponible sur portet.me/ap_bikegpx, avec un compte.'):!acct?tx('L’assistant IA est réservé aux inscrits : connectez-vous ou créez un compte (gratuit). Sans compte, les parcours exemples restent accessibles.'):tx('L’assistant IA ouvre bientôt aux bêta-testeurs.');
  $('ai-gate-b').hidden=!apiOK||!!acct;
- const ms=acct&&acct.admin&&acct.aiModels;$('ai-mrow').hidden=!ms;
+ const ms=acct&&acct.admin&&acct.aiModels;$('ai-mrow').hidden=!ms;$('ai-dl').hidden=!ms;
  if(ms&&!$('ai-model').options.length){$('ai-model').innerHTML=acct.aiModels.map(m=>`<option>${esc(m)}</option>`).join('');$('ai-model').value=localStorage.getItem(AIMOD)||acct.aiModels[0]}
  $('ai-consent').checked=localStorage.getItem(AICONS)==='1';
  $('ai-left').textContent=aiLeft!=null?tx('Demandes restantes aujourd’hui : {n}.',{n:aiLeft}):'';
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(tx(t))}</button>`).join('');}
 $('ai-ex').onclick=e=>{const b=e.target.closest('button');if(b){$('ai-q').value=b.textContent;$('ai-q').focus()}};
 $('ai-gate-b').onclick=()=>tab('t-fav');
+// gestionnaire : toutes les conversations enregistrées dans un fichier JSON (pour les relire et améliorer l'assistant)
+$('ai-dl').onclick=async()=>{try{const l=await call('ai/log');const all=[];for(const c of l.convs.slice(0,40)){const d=await call('ai/log?id='+encodeURIComponent(c.id));if(d.conv){try{d.conv.messages=JSON.parse(d.conv.messages)}catch(e){}all.push(d.conv)}}
+ const u=URL.createObjectURL(new Blob([JSON.stringify(all,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='bikap-conversations-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){toast(err.message)}};
 $('ai-consent').onchange=()=>localStorage.setItem(AICONS,$('ai-consent').checked?'1':'0');
 $('ai-model').onchange=()=>localStorage.setItem(AIMOD,$('ai-model').value);
 // note de la réponse (👍/👎), enregistrée avec la conversation si le testeur a donné son accord
@@ -2025,7 +2029,8 @@ $('ai-form').onsubmit=async e=>{
    aiStep(turn?'Réflexion sur les résultats':'Réflexion');
    const r=await call('ai',{messages:[{role:'system',content:AI_SYSTEM}].concat(aiMsgs),tools:AI_OAI,conv:aiConv,consent,model});
    if(r.left!=null)aiLeft=r.left;
-   const m=r.message,calls=(m.tool_calls||[]).filter(c=>c&&c.function&&c.function.name);
+   const m=r.message,calls=(m.tool_calls||[]).map(c=>c&&!c.function&&c.name?{id:c.id,type:'function',function:{name:c.name,arguments:c.arguments}}:c).filter(c=>c&&c.function&&c.function.name);
+   calls.forEach((c,i)=>{if(!c.id)c.id='call_'+turn+'_'+i;c.type='function';if(typeof c.function.arguments!=='string')c.function.arguments=JSON.stringify(c.function.arguments||{})});
    aiMsgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls}:{role:'assistant',content:m.content||''});
    if(!calls.length){const t=String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
     if(t){aiLine('a',t);const w=document.createElement('div');w.className='ai-rate';w.dataset.conv=aiConv;
