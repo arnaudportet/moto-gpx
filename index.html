@@ -1982,7 +1982,7 @@ async function buildLoop(a){
  const banned=new Set();
  const plan=async(r,h)=>{
   const C=destPt(P,h,r),a0=bearing(C,P),relOf=x=>(bearing(C,[x.lon,x.lat])-a0+720)%360,used=new Set(),stops=[];let err=0,miss=0;
-  const pickAt=(list,t,kind)=>{let best=null,bs=1e9;for(const x of list){const k=x.lon.toFixed(4)+x.lat.toFixed(4);if(used.has(k)||banned.has(x.name))continue;const d=hav(C,[x.lon,x.lat])/1000,rel=relOf(x);if(rel<25||rel>335||Math.abs(d-r)>.55*r)continue;const sc=Math.abs(rel-t)/40+Math.abs(d-r)/r*2;if(sc<bs){bs=sc;best=x}}
+  const pickAt=(list,t,kind)=>{let best=null,bs=1e9;for(const x of list){const k=x.lon.toFixed(4)+x.lat.toFixed(4);if(used.has(k)||banned.has(x.name))continue;const d=hav(C,[x.lon,x.lat])/1000,rel=relOf(x);if(rel<40||rel>320||Math.abs(d-r)>.55*r)continue;const sc=Math.abs(rel-t)/40+Math.abs(d-r)/r*2;if(sc<bs){bs=sc;best=x}}
    if(best){used.add(best.lon.toFixed(4)+best.lat.toFixed(4));stops.push({...best,kind,rel:relOf(best)});err+=bs}else miss++};
   if(nc){const cols=await near('mountain_pass',C,r*1.5);for(let i=1;i<=nc;i++)pickAt(cols,360*i/(nc+1)+(cafe&&nc%2===1&&i===(nc+1)/2?25:0),'col')}
   if(nv){const vs=await near('viewpoint',C,r*1.5);for(let i=1;i<=nv;i++)pickAt(vs,360*(i-.5)/nv,'poi')}
@@ -2001,10 +2001,11 @@ async function buildLoop(a){
  let got=null,tries=[];
  for(let k=0;k<6;k++){
   setW(best);aiStep(tx('Essai {n} : calcul de la boucle',{n:k+1}));await route(true);const v=variants[0];if(!v)break;
-  tries.push({r:best.r,d:v.dist,pl:best,tw:v.twiceKm||0});const e=Math.abs(v.dist-L)/L+(v.twiceKm>2?.2:0);if(!got||e<got.e)got={pl:best,d:v.dist,e};
+  tries.push({r:best.r,d:v.dist,pl:best,tw:v.twiceKm||0});const e=Math.abs(v.dist-L)/L+Math.max(0,(v.twiceKm||0)-1)*.05;if(!got||e<got.e)got={pl:best,d:v.dist,e};
   // une étape qui oblige à revenir sur ses pas est écartée, puis la boucle est refaite
   const bad=(v.twice||[]).filter(t=>t.km>=.5).map(t=>t.near).filter(n=>n&&best.stops.some(x=>x.name===n));
   if(e<=.1&&!bad.length)break;
+  if(!bad.length&&v.twiceKm>2&&v.twice?.length)bad.push(...best.stops.map(x=>x.name).filter(n=>v.twice.some(t=>t.near===n)));
   bad.forEach(n=>banned.add(n));
   r=bad.length?best.r*Math.pow(L/v.dist,.5):best.r*Math.pow(L/v.dist,.9);
   // retour sur ses pas : on réessaie toutes les directions sans l'étape fautive ; sinon on garde la direction et on ajuste le rayon
@@ -2019,7 +2020,7 @@ async function buildLoop(a){
  pick(ch,true);const v=variants[ch];
  return{ok:true,start:st.name,requested_km:L,dist_km:Math.round(v.dist),within_15_percent:Math.abs(v.dist-L)/L<=.15,duration_min:Math.round(v.dur/60),
   stops:S.wps.slice(1,-1).map(w=>({name:w.name,kind:w.kind||'via'})),cols_requested:nc,cols_found:S.wps.filter(w=>w.kind==='col').length,cafe_found:cafe?S.wps.some(w=>w.kind==='pause'):null,
-  variant:vSum(v,ch),attempts:tries.map(t=>Math.round(t.d)),
+  variant:vSum(v,ch),attempts:tries.map(t=>Math.round(t.d)+' km'+(t.tw>1?' (deux fois '+t.tw.toFixed(1)+' km)':'')),
   instruction:'Annonce exactement dist_km et duration_min. Si within_15_percent est false ou si un col ou la pause manque, dis-le franchement.'};
 }
 let aiSeen={};
