@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ### Ajouté
 - Roadbook à imprimer (PDF) depuis l'onglet GPX : carte, profil d'altitude, étapes jour par jour avec distances et heures, points d'attention.
 - Autonomie de la moto : stations-service le long du tracé (OpenStreetMap), tronçons à risque en rouge (au-delà de 80 % de l'autonomie), pleins conseillés à ajouter comme étape.
+- Lien de partage d'un parcours (créé par un inscrit, ouvert par tous en lecture seule, « Copier dans mes parcours »).
+- Android : « Partager le fichier » passe par un lien direct vers le GPX, ouvrable dans une app de navigation.
 
 ### Corrigé
 - L'heure de départ est enregistrée avec le parcours et revient quand on le recharge.

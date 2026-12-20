@@ -82,6 +82,28 @@ async function api(req, env, route, url) {
   const user = await sessionUser(req, db);
   const need = () => { if (!user) throw new Http(401, 'Connexion nécessaire'); return user; };
 
+  // ---------- parcours partagés : /api/share/<id> (données) et /api/share/<id>/gpx (fichier), lisibles sans compte
+  const sm = route.match(/^share\/([A-Za-z0-9_-]{8,24})(\/gpx)?$/);
+  if (sm) {
+    const id = sm[1];
+    if (method === 'GET') {
+      const r = await db.prepare('SELECT name, data, gpx, mime, fname, created FROM shares WHERE id=?').bind(id).first();
+      if (!r) throw new Http(404, 'Lien de partage introuvable');
+      if (sm[2]) {
+        if (!r.gpx) throw new Http(404, 'Fichier absent');
+        const fn = String(r.fname || 'parcours.gpx').replace(/[^\w.-]+/g, '_');
+        return new Response(r.gpx, { headers: { 'content-type': (r.mime || 'application/gpx+xml') + '; charset=utf-8', 'content-disposition': `attachment; filename="${fn}"`, 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } });
+      }
+      await db.prepare('UPDATE shares SET views=views+1 WHERE id=?').bind(id).run();
+      return json({ id, name: r.name, created: r.created, route: JSON.parse(r.data), file: !!r.gpx });
+    }
+    if (method === 'DELETE' && !sm[2]) {
+      const u = need();
+      await db.prepare('DELETE FROM shares WHERE id=? AND user_id=?').bind(id, u.id).run();
+      return json({ ok: true });
+    }
+  }
+
   switch (`${method} ${route}`) {
     case 'GET me': {
       if (!user) return json({ user: null });
@@ -170,6 +192,21 @@ async function api(req, env, route, url) {
       const t = cookie(req);
       if (t) await db.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha(t)).run();
       return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+    }
+
+    // création d'un lien de partage (inscrits seulement)
+    case 'POST share': {
+      const u = need();
+      const r = body.route;
+      if (!r || typeof r !== 'object' || !Array.isArray(r.wps) || !r.v) throw new Http(400, 'Parcours invalide');
+      const data = JSON.stringify(r), gpx = typeof body.gpx === 'string' ? body.gpx : null;
+      if (data.length + (gpx ? gpx.length : 0) > MAX_ITEM) throw new Http(413, 'Parcours trop volumineux pour être partagé');
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM shares WHERE user_id=?').bind(u.id).first();
+      if (n && n.n >= 300) throw new Http(429, 'Trop de liens de partage : supprimez-en quelques-uns');
+      const id = rand(9);
+      await db.prepare('INSERT INTO shares (id, user_id, name, data, gpx, mime, fname, created) VALUES (?,?,?,?,?,?,?,?)')
+        .bind(id, u.id, String(r.name || 'Parcours').slice(0, 120), data, gpx, String(body.mime || 'application/gpx+xml').slice(0, 60), String(body.fname || 'parcours.gpx').slice(0, 120), now()).run();
+      return json({ id });
     }
 
     // ---------- données : adresses favorites (fav) et parcours (route)
