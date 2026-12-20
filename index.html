@@ -158,6 +158,10 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .kpis div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
 .kpis b{display:block;font-size:20px;color:var(--ink)}
 /* carte */
+.fuelrow{display:flex;align-items:center;gap:8px;margin:4px 0}.fuelrow label{flex:1;display:flex;align-items:center;gap:6px}.fuelrow input{width:96px;font-size:16px;text-align:right}
+.fuelrisk,.fuelst{list-style:none;padding:0;margin:6px 0}.fuelrisk li{color:#B42318;display:flex;gap:6px;align-items:center;padding:3px 0}
+.fuelst li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,#0001)}.fuelst small{opacity:.75}.fuelst button{padding:4px 10px;font-size:13px;white-space:nowrap}.fuelst em{font-size:13px;opacity:.7}
+.note.ok{color:#2b7a3d}
 #rb{display:none}
 @media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}
  body.rb-on #rb{display:block;font:11pt/1.35 system-ui,sans-serif;color:#111}
@@ -440,7 +444,7 @@ const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
 
 // ---------- état
-let S={wps:[],dep:'',crit:'curvy',avoid:2,dens:2,fmt:'gps',base:'road',ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:tx('Balade moto'),theme:'auto',lang:'auto'};
+let S={wps:[],dep:'',range:0,crit:'curvy',avoid:2,dens:2,fmt:'gps',base:'road',ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:tx('Balade moto'),theme:'auto',lang:'auto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s,opts:{...S.opts,...s.opts}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||tx('Étape {n}',{n:i+1})}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
 let imported=null,variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
@@ -552,7 +556,7 @@ function flag(k,h){
  return`<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-label="${k==='s'?tx('Départ'):tx('Arrivée')}"><path d="${FLAGP[k]}" fill="${FLAGC[k]}" stroke="#1d2a36" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke"${k==='s'?' transform="matrix(-1 0 0 1 24 0)"':''}/></svg>`;
 }
 // arrêts demandés par l'utilisateur (pause, col, lieu à voir) : icône sur fond vert clair ; les autres étapes restent numérotées
-const KIND={pause:{ic:'coffee',t:tx('Pause demandée'),sym:'Restaurant'},col:{ic:'mountain',t:tx('Col demandé'),sym:'Summit'},poi:{ic:'binoculars',t:tx('Lieu demandé'),sym:'Scenic Area'},night:{ic:'bed',t:tx('Fin de journée (nuit)'),sym:'Lodging'}};
+const KIND={pause:{ic:'coffee',t:tx('Pause demandée'),sym:'Restaurant'},col:{ic:'mountain',t:tx('Col demandé'),sym:'Summit'},poi:{ic:'binoculars',t:tx('Lieu demandé'),sym:'Scenic Area'},night:{ic:'bed',t:tx('Fin de journée (nuit)'),sym:'Lodging'},fuel:{ic:'gas-station',t:tx('Plein'),sym:'Gas Station'}};
 // fin de journée : double drapeau (jaune derrière, orange devant, contour foncé) et pastille lit en bas à droite
 const BEDP='M3 6a1 1 0 0 1 .993 .883l.007 .117v6h6v-5a1 1 0 0 1 .883 -.993l.117 -.007h8a3 3 0 0 1 2.995 2.824l.005 .176v8a1 1 0 0 1 -1.993 .117l-.007 -.117v-3h-16v3a1 1 0 0 1 -1.993 .117l-.007 -.117v-11a1 1 0 0 1 1 -1zM7 8a2 2 0 1 1 -1.995 2.15l-.005 -.15l.005 -.15a2 2 0 0 1 1.995 -1.85z';
 function nightSvg(h){
@@ -571,7 +575,7 @@ function dayInfo(){
 }
 // horaires : heure de départ (S.dep), chaque jour repart à la même heure après une fin de journée ;
 // temps de route au prorata de la durée de la variante, plus 30 min par pause demandée et 15 min par lieu à voir
-const STOP={pause:30,poi:15};
+const STOP={pause:30,poi:15,fuel:10};
 const hm=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 const clock=t=>{const x=Math.round(t)%1440;return new Date(2000,0,1,Math.floor(x/60),x%60).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})};
 function sched(){
@@ -1118,6 +1122,54 @@ function drawVars(){legend();
 }
 function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];
  map.getSource('twice')?.setData(fc(v&&v.twice?v.twice.map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]));s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
+// ---------- autonomie : stations-service le long du tracé (OpenStreetMap) et tronçons trop longs sans station
+const RES=.8; // on prévient à 80 % de l'autonomie (20 % de réserve)
+async function fuelLoad(v){
+ let tol=10,sp=simplify(v.pts,tol);while(sp.length>1800){tol*=1.6;sp=simplify(v.pts,tol)}
+ const L=sp.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
+ const q=`[out:json][timeout:90];(node(around:400,${L})[amenity=fuel];way(around:400,${L})[amenity=fuel];);out center tags;`;
+ const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(100000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('?');return d});
+ let d;try{d=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error(tx('OpenStreetMap (Overpass) indisponible pour le moment'))}
+ const near=nearIdx(v),st=[];
+ d.elements.forEach(e=>{const lon=e.lon??e.center?.lon,lat=e.lat??e.center?.lat;if(lon==null)return;const r=near([lon,lat]);if(r.d>400)return;const t=e.tags||{};
+  st.push({lon,lat,m:r.m,d:Math.round(r.d),name:t.name||t.brand||t.operator||tx('Station-service'),h24:t.opening_hours==='24/7'})});
+ st.sort((a,b)=>a.m-b.m);
+ v.fuel=st.filter((s,i)=>!i||s.m-st[i-1].m>150||s.name!==st[i-1].name);
+}
+// plan de ravitaillement : on part avec le plein, on s'arrête à la station la plus lointaine encore dans la limite ;
+// sans station dans la limite, le tronçon jusqu'à la suivante est à risque
+function fuelPlan(v){
+ const R=+S.range;if(!R||!v.fuel)return null;
+ const tot=cum(v)[v.pts.length-1],lim=R*1000*RES,stops=[],risk=[];let at=0;
+ while(tot-at>lim){
+  const c=v.fuel.filter(s=>s.m>at+100&&s.m<=at+lim);
+  if(c.length){const s=c[c.length-1];stops.push(s);at=s.m;continue}
+  const nx=v.fuel.find(s=>s.m>at+lim);risk.push({k:'fuel',m0:at+lim,m1:nx?nx.m:tot,from:at,to:nx?nx.m:tot});
+  if(!nx)break;stops.push(nx);at=nx.m;
+ }
+ return{stops,risk,lim};
+}
+function fuelHtml(v){
+ let o=`<div class="fuelrow"><label for="range">${ico('gas-station')} ${tx('Autonomie de la moto')}</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km" value="${S.range||''}"><span>km</span></div>`;
+ if(!S.range)return o+`<p class="note">${tx('Indiquez l’autonomie pour repérer les tronçons sans station-service.')}</p>`;
+ if(!v.fuel)return o+`<p class="note">${v.fuelErr?tx('Stations non vérifiées ({e}).',{e:esc(v.fuelErr)}):v.an?tx('Recherche des stations-service…'):''}</p>`;
+ const p=fuelPlan(v),km=m=>Math.round(m/1000);
+ o+=`<p class="note">${tx(v.fuel.length===1?'1 station le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).':'{n} stations le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).',{n:v.fuel.length,l:km(p.lim)})}</p>`;
+ if(p.risk.length)o+=`<ul class="fuelrisk">${p.risk.map(r=>`<li>${ico('alert-triangle')} ${tx('Km {a} à {b} : {d} km sans station',{a:km(r.from),b:km(r.to),d:km(r.to-r.from)})}</li>`).join('')}</ul>`;
+ else o+=`<p class="note ok">${tx('Aucun tronçon à risque avec cette autonomie.')}</p>`;
+ if(p.stops.length){const have=new Set(S.wps.filter(w=>w.kind==='fuel').map(w=>w.lon.toFixed(4)+w.lat.toFixed(4)));
+  o+=`<p class="note">${tx('Pleins conseillés :')}</p><ul class="fuelst">${p.stops.map(s=>{const k=s.lon.toFixed(4)+s.lat.toFixed(4);return`<li><span><b>${esc(s.name)}</b> <small>km ${km(s.m)}${s.h24?' · 24/24':''}</small></span>${have.has(k)?`<em>${tx('Ajoutée')}</em>`:`<button data-fs="${s.lon},${s.lat}" data-fn="${esc(s.name)}" data-fm="${s.m}">${ico('plus')} ${tx('Étape')}</button>`}</li>`}).join('')}</ul>`}
+ return o;
+}
+// ajoute une station comme étape « plein » à sa place dans le parcours, puis recalcule seulement autour d'elle
+function fuelAdd(lon,lat,name,m){
+ const v=variants[sel],W=S.wps,n=W.length;if(!v||aiBusy||busy||v.legsEnd.length!==n-1)return;
+ const c=cum(v);let at=1;while(at<n-1&&c[v.legsEnd[at-1]]<m)at++;
+ let j=0;while(j<v.pts.length-1&&c[j]<m)j++;
+ const lo=at>1?v.legsEnd[at-2]+1:1,hi=v.legsEnd[at-1]-1;j=Math.max(lo,Math.min(hi,j));
+ W.splice(at,0,{lon:+lon.toFixed(6),lat:+lat.toFixed(6),name,kind:'fuel'});v.legsEnd.splice(at-1,0,j);
+ save();renderWps();reroute(at);
+}
 // ---------- détails de la variante choisie : tronçons particuliers, dénivelé, fermetures possibles
 // Calculés seulement pour la variante choisie (altitudes Valhalla, puis une requête Overpass), gardés avec elle.
 // Prévu pour la mise en ligne : fermetures et travaux en temps réel (flux ouverts par pays, lus par le serveur) dans v.live, affichés comme v.osm.closed.
@@ -1129,6 +1181,7 @@ const FEAT={
  ferry:{t:'Bac',ic:'ship',c:'#2D6CB0'},
  toll:{t:'Péage',ic:'coin',c:'#6A6C5B'},
  border:{t:'Passage de frontière',ic:'world',c:'#3C4F62'},
+ fuel:{t:'Sans station (autonomie)',ic:'gas-station',c:'#E33024'},
 };
 const CUM=new WeakMap(),DETRUN=new WeakSet();
 function cum(v){let c=CUM.get(v);if(c&&c.length===v.pts.length)return c;c=[0];for(let i=1;i<v.pts.length;i++)c.push(c[i-1]+hav(v.pts[i-1],v.pts[i]));CUM.set(v,c);return c}
@@ -1141,6 +1194,7 @@ function detItems(v){
  (v.an?.feat||[]).forEach(f=>out.push({k:f.k,m0:c[f.b]||0,m1:c[f.e]||0}));
  (v.osm?.closed||[]).forEach(f=>out.push({k:'closed',...f}));
  (v.osm?.ford||[]).forEach(f=>out.push({k:'ford',...f}));
+ (fuelPlan(v)?.risk||[]).forEach(f=>out.push(f));
  return out.sort((a,b)=>a.m0-b.m0);
 }
 // altitudes : le tracé rééchantillonné (3000 points au plus) est envoyé au service d'altitude de Valhalla
@@ -1207,11 +1261,12 @@ const months=s=>s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b
 // lance les compléments manquants de la variante choisie (un à la fois, après le calcul)
 async function detLoad(){
  const v=variants[sel];if(!v||busy||!v.an||DETRUN.has(v))return;
- if(v.el&&v.osm)return;
+ if(v.el&&v.osm&&(v.fuel||!S.range))return;
  DETRUN.add(v);
  try{
   if(!v.el&&!v.elErr){try{await elev(v)}catch(e){v.elErr=e.message}if(v===variants[sel])renderDet();saveLast()}
   if(!v.osm&&!v.osmErr){try{await osmChecks(v)}catch(e){v.osmErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
+  if(S.range&&!v.fuel&&!v.fuelErr){try{await fuelLoad(v)}catch(e){v.fuelErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
  }finally{DETRUN.delete(v)}
 }
 const detCur=[];let detMk=null;
@@ -1229,6 +1284,7 @@ function renderDet(){
  o+=rows||(v.an?`<p class="note">${tx('Ni tunnel, ni péage, ni route non goudronnée sur ce tracé.')}</p>`:'');
  o+=wait;
  if(v.an&&!v.osm)o+=`<p class="note">${v.osmErr?tx('Fermetures possibles non vérifiées ({e}).',{e:esc(v.osmErr)}):tx('Recherche des fermetures possibles dans OpenStreetMap…')}</p>`;
+ o+=`<h3>${tx('Autonomie')}</h3>`+fuelHtml(v);
  // dénivelé
  o+=`<h3>${tx('Dénivelé')}</h3>`;
  if(v.el){
@@ -1244,6 +1300,8 @@ function renderDet(){
  }else o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):v.an?tx('Altitudes en cours…'):''}</p>`;
  o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
  box.innerHTML=o;
+ const rg=$('range');rg.onchange=()=>{const x=Math.round(+rg.value);S.range=x>=50?x:0;save();renderDet();drawDet();if(S.range)detLoad()};
+ box.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
  box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>{const k=b.dataset.k,xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;const n=(detCur[k]=((detCur[k]??-1)+1)%xs.length),x=xs[n];
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
   if(mob())setSheet('peek')});
@@ -1284,7 +1342,7 @@ async function reroute(i){
   deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);
   if(!v.name.endsWith(tx(' · modifiée')))v.name+=tx(' · modifiée');
   // les autres variantes ne passent plus par l'étape déplacée : on garde seulement celle-ci
-  variants=[v];sel=0;picked=true;v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=null;
+  variants=[v];sel=0;picked=true;v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
   scoreAll();renderVars();drawVars();renderGpxInfo();
   status(tx('Tracé mis à jour autour de l’étape. Analyse des villes en cours…'));
   await analyze(v);scoreAll();renderVars();drawTowns();
@@ -1623,7 +1681,7 @@ const AI_TOOLS=[
  {name:'find_places',description:"Cherche des lieux réels dans OpenStreetMap (Overpass) autour d'un point : cols, points de vue, cafés, restaurants, stations-service, hôtels, châteaux, lacs, bars à motards. Renvoie nom, coordonnées, altitude et distance au centre. Rayon max 60 km.",
   input_schema:{type:'object',properties:{kind:{type:'string',enum:Object.keys(KINDS)},lat:{type:'number'},lon:{type:'number'},radius_km:{type:'number',description:'Rayon de recherche en km (5 à 60)'}},required:['kind','lat','lon','radius_km'],additionalProperties:false}},
  {name:'set_waypoints',description:"Remplace toutes les étapes du parcours (2 à 25, dans l'ordre de passage). Pour une boucle, répétez le départ à la fin. Les étapes apparaissent sur la carte de l'utilisateur. departure_time (HH:MM) est l'heure de départ du premier jour ; pour une étape night, next_day_departure donne l'heure de départ du lendemain si l'utilisateur l'a précisée.",
-  input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'},kind:{type:'string',enum:['pause','col','poi','night','via'],description:"pause : arrêt café ou repas demandé ; night : arrêt pour dormir, fin d'une journée de route (hôtel, auberge, camping ou ville étape) ; col : col demandé ou choisi pour la demande ; poi : lieu à voir demandé ; via : étape de passage choisie par vous pour guider la route"},next_day_departure:{type:'string',description:'Pour une étape night seulement : heure de départ du lendemain HH:MM, si demandée'}},required:['name','lat','lon','kind'],additionalProperties:false}},departure_time:{type:'string',description:'Heure de départ du premier jour, HH:MM (24 h)'}},required:['waypoints','departure_time'],additionalProperties:false}},
+  input_schema:{type:'object',properties:{waypoints:{type:'array',minItems:2,maxItems:25,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'},kind:{type:'string',enum:['pause','col','poi','night','fuel','via'],description:"pause : arrêt café ou repas demandé ; fuel : plein d'essence demandé (station-service) ; night : arrêt pour dormir, fin d'une journée de route (hôtel, auberge, camping ou ville étape) ; col : col demandé ou choisi pour la demande ; poi : lieu à voir demandé ; via : étape de passage choisie par vous pour guider la route"},next_day_departure:{type:'string',description:'Pour une étape night seulement : heure de départ du lendemain HH:MM, si demandée'}},required:['name','lat','lon','kind'],additionalProperties:false}},departure_time:{type:'string',description:'Heure de départ du premier jour, HH:MM (24 h)'}},required:['waypoints','departure_time'],additionalProperties:false}},
  {name:'set_options',description:"Règle le calcul et l'heure de départ : critère de classement (curvy = sinueux, fast = rapide, small = petites routes), contournement des villes (0 non, 1 grandes villes, 2 villes, 3 villes et villages) et exclusions.",
   input_schema:{type:'object',properties:{criterion:{type:'string',enum:['curvy','fast','small']},avoid_towns:{type:'integer',enum:[0,1,2,3]},avoid_tolls:{type:'boolean'},avoid_highways:{type:'boolean'},avoid_ferries:{type:'boolean'},avoid_unpaved:{type:'boolean'},departure_time:{type:'string',description:'Heure de départ HH:MM (24 h), ex. 08:00'}},additionalProperties:false}},
  {name:'compute_routes',description:"Calcule les variantes moto pour les étapes et réglages actuels (Valhalla). mode quick : une seule variante en quelques secondes, sans analyse des villes, pour vérifier distance et tracé pendant que vous ajustez les étapes. mode full : 5 variantes analysées (km en ville, feux, carrefours, traversées pénibles, contournements, note sur 100), 30 secondes à 2 minutes : à lancer une seule fois, quand les étapes sont bonnes. Renvoie aussi les allers-retours supprimés (étape posée au bout d'une impasse).",
