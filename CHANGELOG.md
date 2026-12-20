@@ -13,6 +13,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page « Échanges des bêta-testeurs » (inscrits seulement) : idées, erreurs, améliorations, remarques, commentaires, statut géré par le gestionnaire.
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
+### Ajouté
+- Assistant IA en circuit court : la demande est d'abord traduite en paramètres (format JSON imposé), l'app construit elle-même la boucle ou le trajet (passages obligés compris), puis le modèle rédige le résumé à partir des seuls chiffres calculés. Environ 10 fois moins de texte envoyé au modèle. Modèle Mistral Small 3.1 ajouté au banc d'essai.
+
 ### Corrigé
 - Assistant IA : recherche de lieux par Photon quand les serveurs Overpass sont en panne ; arguments envoyés en texte par les modèles ouverts remis au bon type ; appels identiques répétés signalés au modèle ; géocodage avec distance au centre de la carte et conseil quand rien n'est trouvé.
 

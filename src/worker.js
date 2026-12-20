@@ -76,7 +76,7 @@ export default {
 };
 
 // ---------- modèles open source autorisés (Workers AI, offre gratuite)
-const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'qwen3-30b': '@cf/qwen/qwen3-30b-a3b-fp8' };
+const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'qwen3-30b': '@cf/qwen/qwen3-30b-a3b-fp8', 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct' };
 const AI_DEFAULT = 'glm-4.7-flash';
 
 // ---------- API
@@ -157,7 +157,7 @@ async function api(req, env, route, url) {
     if (size > 400000) throw new Http(413, 'Conversation trop longue : commencez-en une nouvelle');
     const model = admin && AI_MODELS[body.model] ? body.model : (AI_MODELS[env.AI_MODEL] ? env.AI_MODEL : AI_DEFAULT);
     const day = new Date().toISOString().slice(0, 10), last = msgs[msgs.length - 1];
-    const isQuestion = last && last.role === 'user';
+    const isQuestion = body.newq === true || (body.newq === undefined && last && last.role === 'user');
     const use = await db.prepare('SELECT questions, calls FROM ai_use WHERE user_id=? AND day=?').bind(u.id, day).first() || { questions: 0, calls: 0 };
     const lim = Number(env.AI_DAILY || 10);
     if (isQuestion && !admin && use.questions >= lim) throw new Http(429, `Limite de ${lim} demandes par jour atteinte : à demain !`);
@@ -165,7 +165,12 @@ async function api(req, env, route, url) {
     const t0 = Date.now();
     let out;
     try {
-      out = await env.AI.run(AI_MODELS[model], { messages: msgs, tools: Array.isArray(body.tools) ? body.tools : undefined, max_completion_tokens: 6000, temperature: 0.3 });
+      const inp = { messages: msgs, tools: Array.isArray(body.tools) ? body.tools : undefined, max_completion_tokens: Math.min(6000, Math.max(200, +body.max_tokens || 6000)), temperature: 0.3 };
+      // format JSON imposé quand le client le demande ; si le modèle ne le gère pas, on réessaie sans
+      if (body.response_format && typeof body.response_format === 'object') {
+        try { out = await env.AI.run(AI_MODELS[model], { ...inp, response_format: body.response_format }); }
+        catch (e) { if (/4006|daily free allocation|neurons/i.test(String(e && e.message || e))) throw e; out = await env.AI.run(AI_MODELS[model], inp); }
+      } else out = await env.AI.run(AI_MODELS[model], inp);
     } catch (e) {
       const m = String(e && e.message || e);
       if (/4006|daily free allocation|neurons/i.test(m)) throw new Http(429, 'Quota gratuit du jour épuisé pour l\'assistant : réessayez demain.');
