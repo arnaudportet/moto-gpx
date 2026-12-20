@@ -36,8 +36,8 @@ input,select{font:16px inherit;padding:10px 12px;border-radius:12px;border:1px s
 aside{position:fixed;left:0;top:0;bottom:0;width:400px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);z-index:5}
 #grab{display:none}
 #fold{position:fixed;z-index:6;left:400px;top:50%;transform:translateY(-50%);width:22px;height:56px;min-height:0;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--bg);color:var(--ink);font-size:16px;box-shadow:2px 0 8px #0002}
-body.fold aside{transform:translateX(-100%)}body.fold #map{left:0}body.fold #fold{left:0}body.fold #sbar,body.fold #legend{left:32px}
-aside,#fold,#sbar,#legend{transition:transform .2s,left .2s}
+body.fold aside{transform:translateX(-100%)}body.fold #map{left:0}body.fold #fold{left:0}body.fold #sbar,body.fold #mcards{left:32px}
+aside,#fold,#sbar,#mcards{transition:transform .2s,left .2s}
 #peek{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--navy);color:#fff;padding-top:calc(12px + env(safe-area-inset-top))}
 #peek .t{flex:1;line-height:1.25}
 #pk-logo{flex:none;width:40px;height:40px;display:block}
@@ -211,7 +211,11 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #lang-btn{position:relative;display:grid;place-items:center;width:29px;height:29px;font:700 11px system-ui;color:#1d2a36;cursor:pointer}#lang-btn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 .chip{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
 .badge.slow{background:#f3d9d6;color:var(--wine)}
-#legend{position:fixed;z-index:4;left:412px;bottom:28px;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;line-height:1.5;max-width:260px}
+#mcards{position:fixed;z-index:4;left:412px;bottom:28px;display:flex;align-items:flex-end;gap:8px;max-width:calc(100vw - 500px)}
+#elev{background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;width:320px;max-width:100%}#elev[hidden]{display:none}#elev:not([open]){width:auto}#elev:not([open]) summary small{margin-left:8px}
+#elev summary{cursor:pointer;font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);display:flex;align-items:center;gap:6px}#elev summary .ic{width:16px;height:16px}#elev summary small{margin-left:auto;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:3px}
+#elev .prof{height:90px;margin-top:6px}#elev .dnum span{padding:5px 6px;font-size:11px}#elev .dnum b{font-size:14px}#elev .cols{font-size:12px;margin:6px 0 0}#elev #prof-rng{min-height:22px}
+#legend{background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;line-height:1.5;max-width:260px}
 #legend[hidden]{display:none}
 #legend div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 #legend span{overflow:hidden;text-overflow:ellipsis}
@@ -282,7 +286,9 @@ nav button{font-size:13px;padding:10px 2px}
  .maplibregl-ctrl-top-right{top:calc(64px + env(safe-area-inset-top))}
  #fab{bottom:auto;right:auto;left:10px;top:calc(70px + env(safe-area-inset-top));flex-direction:row}
  #fab button{min-height:40px;padding:6px 10px;white-space:nowrap}#fab .t{display:none}
- #legend{left:10px;bottom:auto;top:calc(116px + env(safe-area-inset-top));font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
+ #mcards{left:10px;bottom:auto;top:calc(116px + env(safe-area-inset-top));flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 80px)}
+ #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
+ #elev{width:min(300px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
  #legend i{width:18px}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
@@ -299,7 +305,7 @@ nav button{font-size:13px;padding:10px 2px}
  <button data-ic="focus-centered" id="fit" aria-label="Cadrer"><span class="t">Cadrer</span></button>
  <button data-ic="current-location" id="me" aria-label="Ma position"><span class="t">Ma position</span></button>
 </div>
-<div id="legend" hidden></div>
+<div id="mcards"><div id="legend" hidden></div><details id="elev" hidden><summary id="elev-s"></summary><div id="elev-b"></div></details></div>
 <div id="toast" role="status" hidden></div>
 <button id="fold" aria-label="Replier le panneau" title="Replier ou ouvrir le panneau"></button>
 <div id="welcome" hidden>
@@ -378,6 +384,7 @@ nav button{font-size:13px;padding:10px 2px}
   <label class="chk"><input type="checkbox" id="o-hwy">Exclure les autoroutes</label>
   <label class="chk"><input type="checkbox" id="o-ferry" checked>Éviter les ferries</label>
   <label class="chk"><input type="checkbox" id="o-unpaved" checked>Éviter les routes non goudronnées</label>
+  <div id="fuelbox"></div>
   <div class="fuelrow"><label for="range" data-ic="gas-station">Autonomie de la moto</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km"><span>km</span></div>
   <button class="pri" data-ic="refresh" id="go2" style="width:100%;margin-top:8px">Recalculer</button>
   <div id="rt-status"></div>
@@ -731,8 +738,8 @@ function peek(){
  const n=S.wps.length,v=variants[sel],b=$('pk-btn');
  $('pk-t').textContent=v?`${v.dist.toFixed(0)} km · ${fmtT(v.dur)}`:n?tx(n>1?'{n} étapes':'{n} étape',{n}):'Bikap GPX';
  $('pk-s').textContent=busy?$('rt-status').textContent:v?`${v.name}`+(v.cali!=null?' · '+tx('indice virages {n}',{n:v.cali}):'')+(v.an?' · '+tx('{n} km en ville',{n:v.an.urbanKm.toFixed(1)}):''):n>=2?tx('Prêt pour le calcul.'):tx('Touchez la carte ou cherchez une adresse.');
- b.hidden=busy||(n<2&&!v);b.textContent=v?'GPX':tx('Calculer');
- b.onclick=()=>{if(v){tab('t-gpx')}else{tab('t-rt');route()}};
+ b.hidden=busy||n<2||!!v;b.textContent=tx('Calculer');
+ b.onclick=()=>{tab('t-rt');route()};
 }
 
 // ---------- recherche (Photon, numéros de rue compris ; Nominatim en secours)
@@ -1162,6 +1169,7 @@ $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pic
 $('vars').addEventListener('keydown',e=>{const d=e.target.closest('.var');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+d.dataset.i,true)}});
 function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();renderGpxInfo();saveLast();autoName()}
 let legOpen=!mob();
+$('elev').open=!mob();
 // liste « POI » : seulement les repères présents sur la carte (arrêts demandés, étapes de guidage) ; rien s'il n'y en a pas
 function poiLegend(){
  const mid=S.wps.slice(1,-1),kinds=Object.keys(KIND).filter(k=>mid.some(w=>w.kind===k)),guide=mid.some(w=>!KIND[w.kind]);
@@ -1209,7 +1217,9 @@ function fuelPlan(v){
 }
 function fuelHtml(v){
  let o='';
- if(!S.range)return o+`<p class="note">${tx('Indiquez l’autonomie de la moto (options, plus haut) pour repérer les tronçons sans station-service.')}</p>`;
+ if(!S.range)return`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
+ if(!v)return'';
+ if(!S.range)return o+`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
  if(!v.fuel)return o+`<p class="note">${v.fuelErr?tx('Stations non vérifiées ({e}).',{e:esc(v.fuelErr)}):v.an?tx('Recherche des stations-service…'):''}</p>`;
  const p=fuelPlan(v),km=m=>Math.round(m/1000);
  o+=`<p class="note">${tx(v.fuel.length===1?'1 station le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).':'{n} stations le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).',{n:v.fuel.length,l:km(p.lim)})}</p>`;
@@ -1330,7 +1340,7 @@ async function detLoad(){
 const detCur=[];let detMk=null,detMks=[];
 function renderDet(){
  const box=$('det'),h=$('det-h'),v=variants[sel];
- if(!v){box.innerHTML='';h.hidden=true;return}
+ if(!v){box.innerHTML='';h.hidden=true;$('fuelbox').innerHTML=fuelHtml(null);$('elev').hidden=true;return}
  h.hidden=false;
  const tot=cum(v)[v.pts.length-1]||1,it=detItems(v),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
  const pc=m=>(100*m/tot).toFixed(2)+'%';
@@ -1342,23 +1352,26 @@ function renderDet(){
  o+=rows||(v.an?`<p class="note">${tx('Ni tunnel, ni péage, ni route non goudronnée sur ce tracé.')}</p>`:'');
  o+=wait;
  if(v.an&&!v.osm)o+=`<p class="note">${v.osmErr?tx('Fermetures possibles non vérifiées ({e}).',{e:esc(v.osmErr)}):tx('Recherche des fermetures possibles dans OpenStreetMap…')}</p>`;
- o+=`<h3>${tx('Autonomie')}</h3>`+fuelHtml(v);
- // dénivelé
- o+=`<h3>${tx('Dénivelé')}</h3>`;
+ const fb=$('fuelbox');fb.innerHTML=fuelHtml(v);
+ // dénivelé : carte à côté de la légende, seulement quand les altitudes sont là
+ const ev=$('elev');ev.hidden=!v.el;let e='';
  if(v.el){
   const H=v.el.h,mx=Math.max(...H),mn=Math.min(...H),W=320,HH=110,top=Math.max(mx,mn+100),bot=Math.max(0,mn-(top-mn)*.15);
   const X=i=>(i/(H.length-1)*W).toFixed(1),Y=x=>(HH-(x-bot)/(top-bot)*HH).toFixed(1);
   const line=H.map((x,i)=>X(i)+','+Y(x)).join(' ');
   const passes=(v.osm?.pass||[]).filter(p=>p.m<=tot);
-  o+=`<div class="prof"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" id="prof-svg"><polygon points="0,${HH} ${line} ${W},${HH}" style="fill:var(--sky);fill-opacity:.55"/><polyline points="${line}" fill="none" stroke="#2D6CB0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${passes.map(p=>`<line x1="${(p.m/tot*W).toFixed(1)}" x2="${(p.m/tot*W).toFixed(1)}" y1="0" y2="${HH}" stroke="#1d2a36" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}<line id="prof-cur" x1="-5" x2="-5" y1="0" y2="${HH}" stroke="#E33024" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="pmax">${mx} m</span><span class="pmin">${mn} m</span><span class="ptip" id="prof-tip" hidden></span></div>`;
-  o+=`<input type="range" id="prof-rng" min="0" max="1000" value="0" aria-label="${tx('Position sur le parcours')}">`;
-  o+=`<div class="pax"><span>0 km</span><span>${Math.round(tot/2000)} km</span><span>${Math.round(tot/1000)} km</span></div>`;
-  o+=`<div class="dnum"><span>${ico('trending-up')}<b>${v.el.up.toLocaleString(LOC)} m</b>${tx('Dénivelé positif')}</span><span>${ico('trending-down')}<b>${v.el.down.toLocaleString(LOC)} m</b>${tx('Dénivelé négatif')}</span><span>${ico('mountain')}<b>${mx.toLocaleString(LOC)} m</b>${tx('Altitude max')}</span></div>`;
-  if(passes.length)o+=`<p class="cols">${ico('mountain')}<span>${passes.map(p=>`<b>${esc(p.name)}</b>${p.ele?' '+p.ele+' m':''} <small>(km ${Math.round(p.m/1000)})</small>`).join(' · ')}</span></p>`;
- }else o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):v.an?tx('Altitudes en cours…'):''}</p>`;
+  e+=`<div class="prof"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" id="prof-svg"><polygon points="0,${HH} ${line} ${W},${HH}" style="fill:var(--sky);fill-opacity:.55"/><polyline points="${line}" fill="none" stroke="#2D6CB0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${passes.map(p=>`<line x1="${(p.m/tot*W).toFixed(1)}" x2="${(p.m/tot*W).toFixed(1)}" y1="0" y2="${HH}" stroke="#1d2a36" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}<line id="prof-cur" x1="-5" x2="-5" y1="0" y2="${HH}" stroke="#E33024" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="pmax">${mx} m</span><span class="pmin">${mn} m</span><span class="ptip" id="prof-tip" hidden></span></div>`;
+  e+=`<input type="range" id="prof-rng" min="0" max="1000" value="0" aria-label="${tx('Position sur le parcours')}">`;
+  e+=`<div class="pax"><span>0 km</span><span>${Math.round(tot/2000)} km</span><span>${Math.round(tot/1000)} km</span></div>`;
+  e+=`<div class="dnum"><span>${ico('trending-up')}<b>${v.el.up.toLocaleString(LOC)} m</b>${tx('Dénivelé positif')}</span><span>${ico('trending-down')}<b>${v.el.down.toLocaleString(LOC)} m</b>${tx('Dénivelé négatif')}</span><span>${ico('mountain')}<b>${mx.toLocaleString(LOC)} m</b>${tx('Altitude max')}</span></div>`;
+  if(passes.length)e+=`<p class="cols">${ico('mountain')}<span>${passes.map(p=>`<b>${esc(p.name)}</b>${p.ele?' '+p.ele+' m':''} <small>(km ${Math.round(p.m/1000)})</small>`).join(' · ')}</span></p>`;
+ $('elev-s').innerHTML=`${ico('mountain')} ${tx('Dénivelé')} <small>${ico('trending-up')}${v.el.up.toLocaleString(LOC)} m</small>`;
+ }
+ else if(v.elErr)o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):''}</p>`;
+ $('elev-b').innerHTML=e;
  o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
  box.innerHTML=o;
- box.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
+ fb.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
  box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>{const k=b.dataset.k,xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;const n=(detCur[k]=((detCur[k]??-1)+1)%xs.length),x=xs[n];
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
   if(mob())setSheet('peek')});

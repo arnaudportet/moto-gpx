@@ -14,6 +14,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
 ### Modifié
+- Profil d'altitude affiché sur la carte, à côté de la légende, dès que les altitudes sont connues (repliable).
+- Les informations d'autonomie s'affichent juste au-dessus de la saisie de l'autonomie.
+- Barre du haut : le bouton GPX est retiré (« Calculer » reste quand un calcul est à faire).
 - Tunnels tracés en noir bordé de blanc, avec une icône sur la carte pour chaque point d'attention.
 - Autonomie de la moto déplacée dans les options du parcours, sous « Éviter les routes non goudronnées » ; cases à cocher rapprochées.
 - Page de présentation : bouton pour la fermer, « Retour à l'app » quand on est connecté, bouton d'accès plus bas.
