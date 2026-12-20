@@ -33,4 +33,6 @@ Adresse en ligne : https://portet.me/ap_bikegpx/ (base D1 `ap-bikegpx`).
 
 Déploiement automatique par `.github/workflows/deploy.yml` dès que les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` existent sur le dépôt. Test en local : `npm install`, `npx wrangler d1 migrations apply DB --local`, `npm run dev`, avec un fichier `.dev.vars` contenant `RP_ID=localhost` et `ORIGIN=http://localhost:8787`.
 
+Gestionnaire de la page d'échanges : secret GitHub facultatif `ADMIN_EMAILS` (un ou plusieurs emails séparés par des virgules), copié dans le Worker à chaque déploiement.
+
 Sur GitHub Pages, l'app fonctionne sans compte (favoris gardés dans le navigateur).
