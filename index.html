@@ -167,6 +167,8 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai) :is(button,
 body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.55}
 #shl-box{margin-top:8px}#shl-box input{width:100%;font-size:14px;margin:6px 0}#shl-box .btn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:10px;border-radius:12px;background:var(--soft);color:inherit;text-decoration:none;font-weight:600}
 #acct .fb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:12px;border-radius:12px;background:var(--lime);color:#1d2a36;text-decoration:none;font-weight:700}
+#ai-log .ai-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-2px 0 10px}#ai-log .ai-rate button{min-height:36px;padding:2px 10px;font-size:18px}#ai-log .ai-rate button[aria-pressed=true]{background:var(--lime)}#ai-log .ai-rate small{flex-basis:100%}
+#ai-model{font-size:16px;max-width:60%}
 #welcome{position:fixed;inset:0;z-index:50;overflow:auto;background:linear-gradient(160deg,#3C4F62,#2D6CB0);padding:calc(16px + env(safe-area-inset-top)) 14px 24px;-webkit-overflow-scrolling:touch}
 #welcome .wcard{max-width:640px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:20px;padding:20px 18px;box-shadow:0 10px 40px #0005}
 .whead{display:flex;align-items:center;gap:12px}.whead>div{flex:1}#wel-x{width:44px;height:44px;border-radius:50%;background:var(--soft);border:0}.whead b{display:block;font-size:22px}.whead small{color:var(--mute,#5b6876);font-weight:600}
@@ -323,7 +325,7 @@ nav button{font-size:13px;padding:10px 2px}
   <h2>Trois exemples à découvrir</h2>
   <div id="wel-ex"></div>
   <div class="row"><button class="pri" id="wel-go">Essayer sans compte</button><button id="wel-acct">Créer un compte</button><button class="pri" id="wel-back" hidden>Retour à l'app</button></div>
-  <p class="note">Gratuit pendant la bêta. L'assistant demande pour l'instant votre propre clé Claude ; tout le reste fonctionne sans clé et sans compte.</p>
+  <p class="note">Gratuit pendant la bêta. L'assistant IA est réservé aux inscrits ; tout le reste fonctionne sans compte.</p>
  </div>
 </div>
 <aside id="panel">
@@ -338,11 +340,10 @@ nav button{font-size:13px;padding:10px 2px}
  </nav>
  <div id="vobar" hidden><p><b id="vo-h">Parcours partagé</b> · <span id="vo-name"></span><br><small>Lecture seule : copiez-le pour le modifier.</small></p><div class="row"><button class="pri" data-ic="copy" id="vo-copy">Copier dans mes parcours</button><button data-ic="x" id="vo-close">Fermer</button></div></div>
  <section class="pane" id="t-ai" hidden>
-  <div id="ai-key" hidden>
-   <h2>Brancher l'assistant</h2>
-   <p class="note">L'assistant utilise Claude (Anthropic). Créez une clé API sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>, puis collez-la ici. Elle reste dans ce navigateur et sert seulement à appeler Claude. Coût indicatif : 10 à 40 centimes par parcours préparé. Fixez une limite de dépense mensuelle dans la console.</p>
-   <input id="ai-keyin" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Clé API Claude">
-   <button class="pri" id="ai-keysave" style="width:100%;margin-top:8px">Enregistrer la clé</button>
+  <div id="ai-gate" hidden>
+   <h2>Assistant IA</h2>
+   <p class="note" id="ai-gate-t"></p>
+   <button class="pri" id="ai-gate-b" style="width:100%;margin-top:8px">Se connecter ou créer un compte</button>
   </div>
   <div id="ai-chat" hidden>
    <div id="ai-log" aria-live="polite"></div>
@@ -350,7 +351,9 @@ nav button{font-size:13px;padding:10px 2px}
    <div id="ai-ex"></div>
    <form id="ai-form"><textarea id="ai-q" rows="3" placeholder="Ex. : boucle de 180 km au départ de Bergbieten, 2 cols des Vosges, pause café vers midi, pas d'autoroute" aria-label="Votre demande"></textarea>
     <div class="row"><button class="pri" data-ic="send" id="ai-send">Demander</button><button type="button" data-ic="plus" id="ai-new">Nouvelle demande</button></div></form>
-   <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <a href="#" id="ai-forget">Changer de clé</a></p>
+   <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <span id="ai-left"></span></p>
+   <label class="chk"><input type="checkbox" id="ai-consent">Enregistrer mes conversations avec l'assistant pour l'améliorer (relues seulement par le gestionnaire de Bikap GPX)</label>
+   <div class="fuelrow" id="ai-mrow" hidden><label for="ai-model" >Modèle (gestionnaire)</label><select id="ai-model"></select></div>
   </div>
  </section>
  <section class="pane" id="t-wp">
@@ -1842,7 +1845,8 @@ async function acctDo(kind){
   if(kind==='register'){if(!em)return toast('Saisissez votre email.');d=await call('register/options',{email:em});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('register/verify',{cid:d.cid,response:resp,device:devName()})}
   else if(kind==='login'){d=await call('login/options',{email:em});resp=await SW.startAuthentication({optionsJSON:d.options});r=await call('login/verify',{cid:d.cid,response:resp})}
   else{const code=($('ac-code')||{}).value||'';d=await call('link/options',{code});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('link/verify',{cid:d.cid,response:resp,device:devName()})}
-  acct=r.user;toast(kind==='register'?tx('Compte créé. Vos favoris sont maintenant synchronisés.'):tx('Connecté. Synchronisation…'),3500);
+  acct=r.user;try{const m=await call('me');if(m.user)acct=m.user}catch(e){}
+  toast(kind==='register'?tx('Compte créé. Vos favoris sont maintenant synchronisés.'):tx('Connecté. Synchronisation…'),3500);
   await syncAll();
  }catch(e){toast(kind==='login'&&e&&e.name==='NotAllowedError'?tx("Pas de passkey pour ce compte sur cet appareil (ou opération annulée). Sur un nouvel appareil : « Ajouter cet appareil avec un code »."):passErr(e),8000)}
 }
@@ -1867,7 +1871,7 @@ async function syncAll(){
  renderAcct();
 }
 function renderAcct(){
- const b=$('acct');clearInterval(linkT);
+ const b=$('acct');clearInterval(linkT);aiRender();
  if(!apiOK){b.innerHTML=`<p class="note">Les comptes (favoris synchronisés entre vos appareils) sont disponibles sur <a href="https://portet.me/ap_bikegpx/">portet.me/ap_bikegpx</a>.</p>`;txDom(b);return}
  if(acct){
   b.innerHTML=`<p class="status">${tx('Connecté :')} <b>${esc(acct.email)}</b><br>${tx('Favoris et parcours synchronisés sur vos appareils.')}</p><div class="row"><button id="ac-link">${tx('Ajouter un appareil')}</button><button id="ac-out">${tx('Se déconnecter')}</button></div><div id="ac-codebox"></div><a class="btn fb" href="echanges.html">${ico('messages')} ${tx('Échanges des bêta-testeurs')}</a>`;
@@ -1888,9 +1892,9 @@ async function acctInit(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)syncAll()});
 
-// ---------- assistant IA : Claude pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
-const AIKEY='motogpx.aikey',AI_MODEL='claude-opus-5-5',AI_SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
-let aiMsgs=[],aiBusy=false,aiClient=null;
+// ---------- assistant IA : un LLM open source (Workers AI, via le Worker) pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
+const AICONS='motogpx.aiconsent',AIMOD='motogpx.aimodel';
+let aiMsgs=[],aiBusy=false,aiConv=null,aiLeft=null;
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const KINDS={mountain_pass:'["mountain_pass"="yes"]',viewpoint:'["tourism"="viewpoint"]',cafe:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',fuel:'["amenity"="fuel"]',hotel:'["tourism"~"^(hotel|guest_house|motel|hostel|camp_site)$"]',castle:'["historic"="castle"]',lake:'["natural"="water"]["water"~"^(lake|reservoir)$"]',biker_spot:'["motorcycle"="designated"]["amenity"~"^(cafe|restaurant|pub)$"]'};
 const AI_TOOLS=[
@@ -1988,44 +1992,63 @@ async function aiStart(){aiT0=Date.now();aiCur=tx('Réflexion');aiShow();aiTick=
 document.querySelectorAll('.pane:not(#t-ai)').forEach(p=>{const e=document.createElement('p');e.className='ailock';e.textContent=tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.');p.prepend(e)});
 function aiStop(){clearInterval(aiTick);$('ai-run').hidden=true;document.body.classList.remove('ai-busy');peek();try{aiLock&&aiLock.release()}catch(e){}aiLock=null}
 function aiLine(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('ai-log').append(d);d.scrollIntoView({block:'nearest'});return d}
-function aiRender(){const k=localStorage.getItem(AIKEY);$('ai-key').hidden=!!k;$('ai-chat').hidden=!k;
+function aiRender(){
+ const ok=!!(acct&&acct.ai);$('ai-gate').hidden=ok;$('ai-chat').hidden=!ok;
+ $('ai-gate-t').textContent=!apiOK?tx('L’assistant IA est disponible sur portet.me/ap_bikegpx, avec un compte.'):!acct?tx('L’assistant IA est réservé aux inscrits : connectez-vous ou créez un compte (gratuit). Sans compte, les parcours exemples restent accessibles.'):tx('L’assistant IA ouvre bientôt aux bêta-testeurs.');
+ $('ai-gate-b').hidden=!apiOK||!!acct;
+ const ms=acct&&acct.admin&&acct.aiModels;$('ai-mrow').hidden=!ms;
+ if(ms&&!$('ai-model').options.length){$('ai-model').innerHTML=acct.aiModels.map(m=>`<option>${esc(m)}</option>`).join('');$('ai-model').value=localStorage.getItem(AIMOD)||acct.aiModels[0]}
+ $('ai-consent').checked=localStorage.getItem(AICONS)==='1';
+ $('ai-left').textContent=aiLeft!=null?tx('Demandes restantes aujourd’hui : {n}.',{n:aiLeft}):'';
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(tx(t))}</button>`).join('');}
 $('ai-ex').onclick=e=>{const b=e.target.closest('button');if(b){$('ai-q').value=b.textContent;$('ai-q').focus()}};
-$('ai-keysave').onclick=()=>{const k=$('ai-keyin').value.trim();if(!/^sk-ant-/.test(k))return toast(tx('Clé invalide : elle commence par sk-ant-.'));localStorage.setItem(AIKEY,k);$('ai-keyin').value='';aiClient=null;aiRender()};
-$('ai-forget').onclick=e=>{e.preventDefault();localStorage.removeItem(AIKEY);aiClient=null;aiRender()};
-$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];$('ai-log').innerHTML='';aiRender()};
+$('ai-gate-b').onclick=()=>tab('t-fav');
+$('ai-consent').onchange=()=>localStorage.setItem(AICONS,$('ai-consent').checked?'1':'0');
+$('ai-model').onchange=()=>localStorage.setItem(AIMOD,$('ai-model').value);
+// note de la réponse (👍/👎), enregistrée avec la conversation si le testeur a donné son accord
+$('ai-log').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const w=b.parentNode;
+ w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+ try{await call('ai/rate',{conv:w.dataset.conv,rating:+b.dataset.rate});toast(tx('Merci, c’est noté.'))}catch(err){toast(err.message)}});
+const AI_OAI=AI_TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}}));
+$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;$('ai-log').innerHTML='';aiRender()};
 $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
  aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';aiLine('u',q);
  aiStart();
  try{
-  if(!aiClient){const {default:Anthropic}=await import(AI_SDK);aiClient=new Anthropic({apiKey:localStorage.getItem(AIKEY),dangerouslyAllowBrowser:true})}
+  if(!aiConv)aiConv=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
+  const consent=localStorage.getItem(AICONS)==='1',model=acct&&acct.admin?$('ai-model').value:undefined;
   aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
+  let done=false;
   for(let turn=0;turn<20;turn++){
    aiStep(turn?'Réflexion sur les résultats':'Réflexion');
-   const r=await aiClient.beta.messages.create({model:AI_MODEL,max_tokens:16000,system:AI_SYSTEM,tools:AI_TOOLS,messages:aiMsgs,output_config:{effort:'medium'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',cache_control:{type:'ephemeral'}});
-   aiMsgs.push({role:'assistant',content:r.content});
-   // seule la réponse finale s'affiche ; les actions en cours passent par la barre de progression
-   if(!r.content.some(b=>b.type==='tool_use'))r.content.filter(b=>b.type==='text'&&b.text.trim()).forEach(b=>aiLine('a',b.text.trim()));
-   if(r.stop_reason==='refusal'){aiLine('e',tx("L'assistant a refusé cette demande. Reformulez-la."));break}
-   if(r.stop_reason==='max_tokens'){aiLine('e',tx('Réponse coupée (trop longue).'));break}
-   const uses=r.content.filter(b=>b.type==='tool_use');if(!uses.length)break;
+   const r=await call('ai',{messages:[{role:'system',content:AI_SYSTEM}].concat(aiMsgs),tools:AI_OAI,conv:aiConv,consent,model});
+   if(r.left!=null)aiLeft=r.left;
+   const m=r.message,calls=(m.tool_calls||[]).filter(c=>c&&c.function&&c.function.name);
+   aiMsgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls}:{role:'assistant',content:m.content||''});
+   if(!calls.length){const t=String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+    if(t){aiLine('a',t);const w=document.createElement('div');w.className='ai-rate';w.dataset.conv=aiConv;
+     w.innerHTML=`<span>${tx('Ce parcours vous convient ?')}</span><button type="button" data-rate="1" aria-label="${tx('Oui')}">👍</button><button type="button" data-rate="-1" aria-label="${tx('Non')}">👎</button>${consent?'':`<small>${tx('(note enregistrée seulement si vous acceptez d’enregistrer les conversations)')}</small>`}`;$('ai-log').append(w)}
+    if(r.finish==='length')aiLine('e',tx('Réponse coupée (trop longue).'));done=true;break}
    // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
-   const one=async u=>{const lbl=AI_LBL[u.name]?AI_LBL[u.name](u.input||{}):u.name;aiStep(lbl);
-    try{const out=await aiTool(u.name,u.input||{});return{type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out)}}
-    catch(err){return{type:'tool_result',tool_use_id:u.id,content:'Erreur : '+err.message,is_error:true}}};
+   const one=async c=>{let a={};try{a=typeof c.function.arguments==='string'?JSON.parse(c.function.arguments||'{}'):(c.function.arguments||{})}catch(e){return{role:'tool',tool_call_id:c.id,content:'Erreur : arguments JSON illisibles'}}
+    const lbl=AI_LBL[c.function.name]?AI_LBL[c.function.name](a):c.function.name;aiStep(lbl);
+    try{const out=await aiTool(c.function.name,a);return{role:'tool',tool_call_id:c.id,content:JSON.stringify(out)}}
+    catch(err){return{role:'tool',tool_call_id:c.id,content:'Erreur : '+err.message}}};
    const RO=['geocode','find_places','get_plan'];
-   const results=uses.every(u=>RO.includes(u.name))?await Promise.all(uses.map(one)):[];
-   if(!results.length)for(const u of uses)results.push(await one(u));
+   const results=calls.every(c=>RO.includes(c.function.name))?await Promise.all(calls.map(one)):[];
+   if(!results.length)for(const c of calls)results.push(await one(c));
    aiStep('Réflexion');
-   aiMsgs.push({role:'user',content:results});
+   aiMsgs.push(...results);
   }
+  if(!done)aiLine('e',tx('L’assistant n’a pas fini en 20 étapes : précisez la demande.'));
  }catch(err){
-  const st=err&&err.status;aiLine('e',st===401?tx('Clé API refusée : vérifiez-la (lien « Changer de clé »).'):st===429?tx('Trop de demandes pour le moment : réessayez dans une minute.'):st===400&&/credit/i.test(err.message||'')?tx('Crédit API épuisé : rechargez-le sur console.anthropic.com.'):tx('Assistant indisponible :')+' '+((err&&err.message)||err));
+  aiLine('e',tx('Assistant indisponible :')+' '+((err&&err.message)||err));
   // le dernier échange n'a pas abouti : on le retire pour pouvoir reposer la question
-  while(aiMsgs.length&&!(aiMsgs[aiMsgs.length-1].role==='assistant'&&!aiMsgs[aiMsgs.length-1].content.some(b=>b.type==='tool_use')))aiMsgs.pop();
+  while(aiMsgs.length&&!(aiMsgs[aiMsgs.length-1].role==='assistant'&&!aiMsgs[aiMsgs.length-1].tool_calls))aiMsgs.pop();
  }
+ aiRender();
  aiStop();aiBusy=false;$('ai-send').disabled=false;
 };
 aiRender();

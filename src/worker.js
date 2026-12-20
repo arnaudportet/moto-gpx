@@ -39,7 +39,7 @@ const APP_HEADERS = {
     "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net",
     "style-src 'self' 'unsafe-inline' https://unpkg.com",
     "img-src 'self' data: blob: https://tiles.openfreemap.org https://*.tile.opentopomap.org https://tiles.maps.eox.at https://sgx.geodatenzentrum.de",
-    "connect-src 'self' https://tiles.openfreemap.org https://*.tile.opentopomap.org https://tiles.maps.eox.at https://sgx.geodatenzentrum.de https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.anthropic.com https://cdn.jsdelivr.net",
+    "connect-src 'self' https://tiles.openfreemap.org https://*.tile.opentopomap.org https://tiles.maps.eox.at https://sgx.geodatenzentrum.de https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://cdn.jsdelivr.net",
     "worker-src blob:", "child-src blob:", "font-src 'self' data:",
     "base-uri 'self'", "form-action 'none'", "frame-ancestors 'self'",
   ].join('; '),
@@ -74,6 +74,10 @@ export default {
     return env.ASSETS.fetch(new Request(url.origin + path, req));
   },
 };
+
+// ---------- modèles open source autorisés (Workers AI, offre gratuite)
+const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'qwen3-30b': '@cf/qwen/qwen3-30b-a3b-fp8' };
+const AI_DEFAULT = 'glm-4.7-flash';
 
 // ---------- API
 async function api(req, env, route, url) {
@@ -141,6 +145,62 @@ async function api(req, env, route, url) {
     return json({ ok: true });
   }
 
+  // ---------- assistant IA : un LLM open source sur Workers AI, appelé par le Worker (aucune clé côté motard)
+  // La boucle d'outils tourne dans le navigateur ; chaque appel au modèle passe ici (quota, modèle, journal avec accord).
+  if (route === 'ai' && method === 'POST') {
+    const u = need(), admin = isAdmin(u);
+    if (!env.AI) throw new Http(503, 'Assistant non disponible');
+    if (!admin && env.AI_OPEN !== '1') throw new Http(403, 'Assistant bientôt ouvert aux bêta-testeurs');
+    const msgs = Array.isArray(body.messages) ? body.messages : null;
+    if (!msgs || !msgs.length || msgs.length > 120) throw new Http(400, 'Messages invalides');
+    const size = JSON.stringify(msgs).length;
+    if (size > 400000) throw new Http(413, 'Conversation trop longue : commencez-en une nouvelle');
+    const model = admin && AI_MODELS[body.model] ? body.model : (AI_MODELS[env.AI_MODEL] ? env.AI_MODEL : AI_DEFAULT);
+    const day = new Date().toISOString().slice(0, 10), last = msgs[msgs.length - 1];
+    const isQuestion = last && last.role === 'user';
+    const use = await db.prepare('SELECT questions, calls FROM ai_use WHERE user_id=? AND day=?').bind(u.id, day).first() || { questions: 0, calls: 0 };
+    const lim = Number(env.AI_DAILY || 10);
+    if (isQuestion && !admin && use.questions >= lim) throw new Http(429, `Limite de ${lim} demandes par jour atteinte : à demain !`);
+    if (!admin && use.calls >= lim * 25) throw new Http(429, 'Limite du jour atteinte : à demain !');
+    const t0 = Date.now();
+    let out;
+    try {
+      out = await env.AI.run(AI_MODELS[model], { messages: msgs, tools: Array.isArray(body.tools) ? body.tools : undefined, max_completion_tokens: 6000, temperature: 0.3 });
+    } catch (e) {
+      const m = String(e && e.message || e);
+      if (/4006|daily free allocation|neurons/i.test(m)) throw new Http(429, 'Quota gratuit du jour épuisé pour l\'assistant : réessayez demain.');
+      console.error('ai', model, m);
+      throw new Http(502, 'Le modèle n\'a pas répondu : réessayez.');
+    }
+    const ms = Date.now() - t0;
+    await db.prepare('INSERT INTO ai_use (user_id, day, questions, calls) VALUES (?,?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET questions=questions+?, calls=calls+1').bind(u.id, day, isQuestion ? 1 : 0, isQuestion ? 1 : 0).run();
+    const msg = out && out.choices && out.choices[0] && out.choices[0].message || (out && out.response != null ? { role: 'assistant', content: String(out.response), tool_calls: out.tool_calls } : null);
+    if (!msg) throw new Http(502, 'Réponse du modèle illisible');
+    const finish = out.choices && out.choices[0] && out.choices[0].finish_reason || null;
+    // journal : seulement si le testeur a donné son accord
+    const conv = /^[A-Za-z0-9_-]{8,40}$/.test(body.conv || '') ? body.conv : null;
+    if (conv && body.consent === true) {
+      const all = JSON.stringify(msgs.concat([{ role: 'assistant', content: msg.content ?? null, tool_calls: msg.tool_calls }])).slice(0, 900000), now = Date.now();
+      await db.prepare('INSERT INTO ai_conv (id, user_id, model, messages, calls, ms, created, updated) VALUES (?,?,?,?,1,?,?,?) ON CONFLICT(id) DO UPDATE SET messages=excluded.messages, calls=calls+1, ms=ms+excluded.ms, updated=excluded.updated WHERE user_id=excluded.user_id').bind(conv, u.id, model, all, ms, now, now).run();
+    }
+    return json({ message: { role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls || undefined }, finish, model, ms, usage: out.usage || null, left: admin ? null : Math.max(0, lim - use.questions - (isQuestion ? 1 : 0)) });
+  }
+  if (route === 'ai/rate' && method === 'POST') {
+    const u = need(), conv = String(body.conv || '');
+    const r = body.rating === 1 ? 1 : body.rating === -1 ? -1 : null;
+    await db.prepare('UPDATE ai_conv SET rating=?, note=? WHERE id=? AND user_id=?').bind(r, body.note ? String(body.note).slice(0, 1000) : null, conv, u.id).run();
+    return json({ ok: true });
+  }
+  // gestionnaire : relire les conversations et les notes pour améliorer l'assistant
+  if (route === 'ai/log' && method === 'GET') {
+    const u = need();
+    if (!isAdmin(u)) throw new Http(403, 'Réservé au gestionnaire');
+    const id = url.searchParams.get('id');
+    if (id) return json({ conv: await db.prepare('SELECT * FROM ai_conv WHERE id=?').bind(id).first() });
+    const r = await db.prepare('SELECT id, model, calls, ms, rating, note, created, updated, substr(messages, 1, 600) AS head FROM ai_conv ORDER BY updated DESC LIMIT 200').all();
+    return json({ convs: r.results });
+  }
+
   // ---------- parcours partagés : /api/share/<id> (données) et /api/share/<id>/gpx (fichier), lisibles sans compte
   const sm = route.match(/^share\/([A-Za-z0-9_-]{8,24})(\/gpx)?$/);
   if (sm) {
@@ -167,7 +227,7 @@ async function api(req, env, route, url) {
     case 'GET me': {
       if (!user) return json({ user: null });
       const devs = await db.prepare('SELECT device, created, used FROM creds WHERE user_id=? ORDER BY created').bind(user.id).all();
-      return json({ user: { email: user.email, devices: devs.results, admin: String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email) } });
+      return json({ user: { email: user.email, devices: devs.results, admin: String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email), ai: !!env.AI && (env.AI_OPEN === '1' || String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email)), aiModels: Object.keys(AI_MODELS) } });
     }
 
     // création de compte : email nouveau, puis passkey

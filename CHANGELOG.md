@@ -14,6 +14,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Page d'accueil au premier passage (rôle de l'assistant IA, points forts, « Essayer sans compte ») et 3 parcours exemples calculés en direct, en lecture seule : boucle de 120 km depuis Dangolsheim, Route des Crêtes jusqu'à Belfort, Grandes Alpes en 3 jours. Lien direct : ?ex=1, 2 ou 3.
 
 ### Modifié
+- Assistant IA : il tourne maintenant sur un LLM open source (GLM-4.7-Flash par défaut) hébergé par Cloudflare Workers AI et appelé par le serveur, sans clé API à fournir. Il est réservé aux inscrits, limité à 10 demandes par jour, et ouvert d'abord au gestionnaire (banc d'essai, choix du modèle). Les conversations sont enregistrées seulement avec l'accord du testeur, qui peut noter chaque parcours 👍/👎.
 - Profil d'altitude affiché sur la carte, à côté de la légende, dès que les altitudes sont connues (repliable).
 - Les informations d'autonomie s'affichent juste au-dessus de la saisie de l'autonomie.
 - Barre du haut : le bouton GPX est retiré (« Calculer » reste quand un calcul est à faire).
