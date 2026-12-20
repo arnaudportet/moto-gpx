@@ -29,6 +29,8 @@ La même app est servie par un Worker Cloudflare séparé du site portet.me (`sr
 - comptes sans mot de passe et sans email envoyé : l'email sert d'identifiant, une passkey (Face ID, Touch ID, Windows Hello, Android) prouve que c'est bien la personne ; un appareil connecté affiche un code à 6 chiffres pour en ajouter un autre ;
 - adresses favorites et parcours gardés dans une base D1 (`migrations/`), synchronisés entre appareils.
 
+Adresse en ligne : https://portet.me/ap_bikegpx/ (base D1 `ap-bikegpx`).
+
 Déploiement automatique par `.github/workflows/deploy.yml` dès que les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` existent sur le dépôt. Test en local : `npm install`, `npx wrangler d1 migrations apply DB --local`, `npm run dev`, avec un fichier `.dev.vars` contenant `RP_ID=localhost` et `ORIGIN=http://localhost:8787`.
 
 Sur GitHub Pages, l'app fonctionne sans compte (favoris gardés dans le navigateur).
