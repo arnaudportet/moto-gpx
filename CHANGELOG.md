@@ -37,6 +37,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Favoris : parcours et adresses dans une zone défilante avec recherche ; parcours triables (date, nom, distance) et rangeables dans des dossiers repliables (« Ranger dans un dossier »), synchronisés avec le compte.
 - Étapes : toucher l'icône d'une étape intermédiaire ouvre le choix de son type : passage sans arrêt (guide seulement le tracé), pause (+30 min), lieu à voir (+15 min), plein (+10 min), col, ou fin de journée (le jour suivant repart à l'heure de départ). Le tracé n'est pas recalculé, les horaires et les jours se mettent à jour.
 - Page d'échanges : « Mes messages », une copie personnelle de tout ce que le testeur a publié ou commenté (gardée même si le message est retiré de la page), téléchargeable en fichier texte.
 - Bloc POI de la carte : liste complète de ce qui est repéré sur le trajet en cours (étapes demandées, cols traversés avec altitude et km, tunnels, péages, frontières, routes non goudronnées…), avec leur nombre. Les cols traversés ont aussi un petit repère sur la carte.
