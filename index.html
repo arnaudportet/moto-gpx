@@ -83,6 +83,7 @@ ol#wps{list-style:none;margin:0;padding:0}
 .curmk .tlab{margin-top:4px}
 #wps li.day .dnext{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:600}
 #wps li.day .dnext input{min-height:34px;font-size:15px;padding:2px 6px;border-radius:8px;width:auto}
+#wps li.stale{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:0;border-radius:10px;background:light-dark(#FFF4D6,#3a3216);color:light-dark(#5a4300,#f3dc9a);font-size:14px}#wps li.stale span{flex:1}#wps li.stale button{flex:none}.stalen{background:light-dark(#FFF4D6,#3a3216);color:light-dark(#5a4300,#f3dc9a);border-radius:10px;padding:8px 10px}
 #wps li.day{display:block;padding:12px 0 4px;border-bottom:0;font-size:13px;font-weight:700;color:var(--mute)}
 #wps li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 #wps li.empty{display:block}
@@ -610,6 +611,9 @@ function addWp(lon,lat,name,city){
  const w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name:name||tx('Étape {n}',{n:S.wps.length+1})};
  if(city)w.city=city;else{if(!name)w.auto=1;place(w)}
  const W=S.wps,n=W.length;let at=n;
+ const ra=variants.length?insAt(wpp(w)):null;
+ if(ra!=null){W.splice(ra,0,w);return edited(insFix(ra,wpp(w),n))}
+ if(variants.length){W.splice(at,0,w);return edited(insFix(at,wpp(w),n))}
  if(S.ins&&n>=2){
   const p=wpp(w);let best=hav(wpp(W[n-1]),p);
   for(let k=1;k<n;k++){const c=hav(wpp(W[k-1]),p)+hav(p,wpp(W[k]))-hav(wpp(W[k-1]),wpp(W[k]));if(c<best){best=c;at=k}}
@@ -617,6 +621,22 @@ function addWp(lon,lat,name,city){
  W.splice(at,0,w);changed();
 }
 function changed(){save();renderWps();clearVars()}
+// étapes modifiées alors qu'un tracé est affiché : on garde le tracé tel quel (rien ne bouge avant « Recalculer »),
+// on recale seulement la position des étapes sur chaque variante pour garder heures et jours
+let stale=false;
+function projIdx(v,p){const P=v.pts,st=P.length>30000?2:1;let bi=0,bd=Infinity;for(let i=0;i<P.length;i+=st){const d=hav(P[i],p);if(d<bd){bd=d;bi=i}}return bi}
+function edited(fix){
+ save();
+ if(variants.length){variants.forEach(v=>{try{fix&&fix(v)}catch(e){v.legsEnd=[]}});stale=true;if(detMk){detMk.remove();detMk=null}}
+ renderWps();
+ if(variants.length){renderVars();drawVars();renderGpxInfo();saveLast();status(tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.'))}
+}
+// insère une étape à sa place le long du tracé choisi (sinon null)
+function insAt(p){const v=variants[sel],n=S.wps.length;if(!v||!v.legsEnd||v.legsEnd.length!==n-1||n<2)return null;
+ const c=cum(v),m=c[projIdx(v,p)];let at=1;while(at<n-1&&c[v.legsEnd[at-1]]<m)at++;return at}
+function insFix(at,p,n0){return v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1){v.legsEnd=[];return}
+ const L=v.legsEnd,lo=at>=2?L[at-2]:0,hi=at-1<L.length?L[at-1]:v.pts.length-1;let j=projIdx(v,p);j=Math.max(lo,Math.min(hi,j));
+ if(at===0)L.unshift(0);else L.splice(at-1,0,j)}}
 const lbl=(i,n)=>i===0?'D':i===n-1&&n>1?'A':String(i);
 // drapeaux Tabler pleins : départ = flag-3 (fanion) vert, mât à droite (en miroir) ; arrivée = flag-2 rouge, mât à gauche
 const FLAGP={s:'M19 4c.852 0 1.297 .986 .783 1.623l-.076 .084l-3.792 3.793l3.792 3.793c.603 .602 .22 1.614 -.593 1.701l-.114 .006h-13v6a1 1 0 0 1 -.883 .993l-.117 .007a1 1 0 0 1 -.993 -.883l-.007 -.117v-16a1 1 0 0 1 .883 -.993l.117 -.007h14z',e:'M19 4a1 1 0 0 1 .993 .883l.007 .117v9a1 1 0 0 1 -.883 .993l-.117 .007h-13v6a1 1 0 0 1 -.883 .993l-.117 .007a1 1 0 0 1 -.993 -.883l-.007 -.117v-16a1 1 0 0 1 .883 -.993l.117 -.007h14z'};
@@ -679,6 +699,7 @@ function renderWps(){
  const n=S.wps.length;
  const days=dayInfo();
  $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="up" data-i="${i}" aria-label="${tx('Monter')}" ${i?'':'disabled'}>${ico('arrow-up')}</button><button data-a="down" data-i="${i}" aria-label="${tx('Descendre')}" ${i<n-1?'':'disabled'}>${ico('arrow-down')}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
+ if(stale&&variants.length)$('wps').insertAdjacentHTML('afterbegin',`<li class="stale"><span>${tx('Étapes modifiées : le tracé n’est pas encore mis à jour.')}</span><button type="button" class="pri" data-a="recalc">${ico('refresh')} ${tx('Recalculer')}</button></li>`);
  markers.forEach(m=>m.remove());
  markers=!mapOK?[]:S.wps.map((w,i)=>{
   const kind=i===0?'s':i===n-1&&n>1?'e':'v';
@@ -703,7 +724,7 @@ function renderWps(){
    const d=document.createElement('div');d.innerHTML=`<b>${i+1}. ${esc(w.name)}</b>${w.city&&!w.name.includes(w.city)?'<br>'+esc(w.city):''}<br><button class="fv">${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}</button> ${i>0&&i<n-1?`<button class="nt">${w.kind==='night'?tx('Ce n’est plus une fin de journée'):tx('Fin de journée (nuit)')}</button>`:''}<button class="rm">${tx('Supprimer cette étape')}</button>`;
    const pop=new maplibregl.Popup({offset:18,closeButton:true}).setLngLat(wpp(w)).setDOMContent(d).addTo(map);
    d.querySelector('.fv').onclick=()=>{pop.remove();toggleFav(wFav(w))};
-   d.querySelector('.rm').onclick=()=>{pop.remove();S.wps.splice(i,1);changed()};
+   d.querySelector('.rm').onclick=()=>{pop.remove();const n0=S.wps.length;S.wps.splice(i,1);edited(v=>{if(v.legsEnd.length!==n0-1)return;if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})};
    const nb=d.querySelector('.nt');if(nb)nb.onclick=()=>{pop.remove();if(w.kind==='night')delete w.kind;else w.kind='night';save();renderWps();if(variants.length)legend();saveLast()}});
   return m;
  });
@@ -724,15 +745,17 @@ $('wps').addEventListener('click',e=>{
  if(!a||b.closest('.kmenu'))return;
  if(a==='kind'){if(aiBusy||viewOnly)return;return kindMenu(i,b)}
  if(a==='fav')return toggleFav(wFav(w[i]));
- if(a==='del')w.splice(i,1);
+ if(a==='recalc')return route();
+ const n0=w.length;
+ if(a==='del'){w.splice(i,1);return edited(v=>{if(v.legsEnd.length!==n0-1)return;if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})}
  if(a==='up')[w[i-1],w[i]]=[w[i],w[i-1]];
  if(a==='down')[w[i+1],w[i]]=[w[i],w[i+1]];
- changed();
+ edited(v=>{v.legsEnd=[]});
 });
 $('wps').addEventListener('change',e=>{if(e.target.dataset.night!=null){const w=S.wps[+e.target.dataset.night];if(w){if(e.target.value)w.dep=e.target.value;else delete w.dep;save();renderWps()}return}if(e.target.dataset.i!=null){const w=S.wps[+e.target.dataset.i];w.name=e.target.value.trim()||tx('Étape');delete w.auto;save()}});
 $('o-ins').checked=S.ins;$('o-ins').onchange=()=>{S.ins=$('o-ins').checked;save()};
-$('rev').onclick=()=>{S.wps.reverse();changed()};
-$('loop').onclick=()=>{if(S.wps.length){const f=S.wps[0];S.wps.push({...f,name:f.name+tx(' (retour)')});changed()}};
+$('rev').onclick=()=>{S.wps.reverse();edited(v=>{v.legsEnd=[]})};
+$('loop').onclick=()=>{if(S.wps.length){const f=S.wps[0];S.wps.push({...f,name:f.name+tx(' (retour)')});edited(v=>{v.legsEnd=[]})}};
 $('clear').onclick=()=>{const b=$('clear');if(b.dataset.c){S.wps=[];S.nameManual=false;changed();setLbl(b,tx('Tout effacer'));delete b.dataset.c}else{b.dataset.c=1;setLbl(b,tx('Confirmer ?'));setTimeout(()=>{setLbl(b,tx('Tout effacer'));delete b.dataset.c},3000)}};
 $('add-mode').onclick=()=>{addMode=!addMode;const b=$('add-mode');b.setAttribute('aria-pressed',addMode);setLbl(b,addMode?tx('Étape au toucher'):tx('Toucher : déplacer'))};
 $('fit').onclick=()=>fitAll();
@@ -856,7 +879,7 @@ seg('fmt','fmt',fmtUI);fmtUI();
 function avoidNote(){$('avoid-note').textContent=S.avoid?AVOID[S.avoid].txt+' '+PAIN:tx('Aucun contournement : les traversées de villes sont seulement mesurées.')}
 avoidNote();
 [['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>{$(id).checked=S.opts[k];$(id).onchange=()=>{S.opts[k]=$(id).checked;save()}});
-$('range').value=S.range||'';$('range').onchange=()=>{const x=Math.round(+$('range').value);S.range=x>=50?x:0;$('range').value=S.range||'';save();if(variants.length){renderDet();drawDet();if(S.range){const v=variants[sel];if(v&&!v.fuel)v.fuelErr=null;detLoad()}}};
+$('range').value=S.range||'';$('range').onchange=()=>{const x=Math.round(+$('range').value),nx=x>=50?x:0;if(nx===(S.range||0)){$('range').value=S.range||'';return}S.range=nx;$('range').value=S.range||'';save();if(variants.length){renderDet();drawDet();if(S.range){const v=variants[sel];if(v&&!v.fuel)v.fuelErr=null;detLoad()}}};
 $('g-name').value=S.name;$('g-name').oninput=()=>{S.name=$('g-name').value;S.nameManual=!!S.name.trim();save()};
 $('g-auto').onclick=()=>{S.nameManual=false;autoName()};
 
@@ -901,7 +924,7 @@ const QUICK={curvy:'country',fast:'fast',small:'small'};
 async function route(quick){
  if(S.wps.length<2||busy)return;
  const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
- busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
+ stale=false;renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
  const errs=[];
  // 1. variantes de base
  for(let k=0;k<PRE.length;k++){
@@ -1184,7 +1207,8 @@ function renderVars(){
  const box=$('vars');
  if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();renderDet();return}
  const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].score-variants[a].score);
- box.innerHTML=order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
+ const stl=stale?`<p class="note stalen">${ico('alert-triangle')} ${tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.')}</p>`:'';
+ box.innerHTML=stl+order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
   <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">'+tx('Meilleure')+'</span>':''}${v.avoided?.length?'<span class="badge av">'+tx(v.avoided.length>1?'{n} traversées évitées':'{n} traversée évitée',{n:v.avoided.length})+'</span>':''}${v.slow?'<span class="badge slow">'+tx('très lente')+'</span>':''}</b><span class="nums">${v.cali!=null?`<span class="ci" title="${tx('Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)')}" aria-label="${tx('Indice de virages')} ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:''}<span class="score" title="${tx('Note de la variante sur 100, selon le critère choisi')}">${v.score}<small>/100</small></span></span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>${tx('distance')}</span><span><b>${fmtT(v.dur)}</b>${tx('durée')}</span><span><b>${Math.round(v.hwy*100)} %</b>${tx('autoroute')}${v.toll?tx(', péage'):''}</span></div>
   <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':tx('Analyse des villes en attente…')}</div>
@@ -1294,12 +1318,10 @@ function fuelHtml(v){
 }
 // ajoute une station comme étape « plein » à sa place dans le parcours, puis recalcule seulement autour d'elle
 function fuelAdd(lon,lat,name,m){
- const v=variants[sel],W=S.wps,n=W.length;if(!v||aiBusy||viewOnly||busy||v.legsEnd.length!==n-1)return;
- const c=cum(v);let at=1;while(at<n-1&&c[v.legsEnd[at-1]]<m)at++;
- let j=0;while(j<v.pts.length-1&&c[j]<m)j++;
- const lo=at>1?v.legsEnd[at-2]+1:1,hi=v.legsEnd[at-1]-1;j=Math.max(lo,Math.min(hi,j));
- W.splice(at,0,{lon:+lon.toFixed(6),lat:+lat.toFixed(6),name,kind:'fuel'});v.legsEnd.splice(at-1,0,j);
- save();renderWps();reroute(at);
+ const v=variants[sel],W=S.wps,n=W.length;if(!v||aiBusy||viewOnly||busy)return;
+ const p=[+lon,+lat],w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name,kind:'fuel'};
+ let at=insAt(p);if(at==null)at=Math.max(1,n-1);
+ W.splice(at,0,w);edited(insFix(at,p,n));renderDet();drawDet();
 }
 // ---------- détails de la variante choisie : tronçons particuliers, dénivelé, fermetures possibles
 // Calculés seulement pour la variante choisie (altitudes Valhalla, puis une requête Overpass), gardés avec elle.
@@ -1489,7 +1511,7 @@ async function reroute(i){
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
-function clearVars(){if(detMk){detMk.remove();detMk=null}variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
+function clearVars(){stale=false;if(detMk){detMk.remove();detMk=null}variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
 // ---------- points de forme : carrefours d'abord, puis virages marqués, puis relais anti-trou
 function shaping(v){
