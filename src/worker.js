@@ -173,9 +173,11 @@ async function api(req, env, route, url) {
       } else out = await env.AI.run(AI_MODELS[model], inp);
     } catch (e) {
       const m = String(e && e.message || e);
-      if (/4006|daily free allocation|neurons/i.test(m)) throw new Http(429, 'Quota gratuit du jour épuisé pour l\'assistant : réessayez demain.');
       console.error('ai', model, m);
-      throw new Http(502, 'Le modèle n\'a pas répondu : réessayez.');
+      // le gestionnaire voit le message exact de Cloudflare pour diagnostiquer
+      const det = admin ? ` [Cloudflare (${model}) : ${m.slice(0, 400)}]` : '';
+      if (/4006|daily free allocation|neurons/i.test(m)) throw new Http(429, 'Quota gratuit du jour épuisé pour l\'assistant : réessayez demain.' + det);
+      throw new Http(502, 'Le modèle n\'a pas répondu : réessayez.' + det);
     }
     const ms = Date.now() - t0;
     await db.prepare('INSERT INTO ai_use (user_id, day, questions, calls) VALUES (?,?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET questions=questions+?, calls=calls+1').bind(u.id, day, isQuestion ? 1 : 0, isQuestion ? 1 : 0).run();
