@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Assistant IA ouvert aux bêta-testeurs inscrits (10 demandes par jour chacun).
+- Smartphone : la légende et le bloc POI tiennent dans une pastille « Légende · POI n » repliée, à côté de la pastille Dénivelé ; une seule des deux s'ouvre à la fois.
+- Recherche : les « Recherches récentes » ont une icône d'historique et un bouton Effacer, pour ne plus les confondre avec les favoris (étoile).
 - Modèle IA par défaut : Mistral Small 3.1 (retenu après le banc d'essai du 21 déc. ; GLM laissait le résumé vide).
 - Résumé de l'assistant en trois courts paragraphes (parcours, points d'attention, idée d'ajustement), heures reprises telles quelles.
 - Cols traversés : même pastille lime que les cols demandés, en plus petit, sur la carte et dans le bloc POI.
