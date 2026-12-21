@@ -856,7 +856,7 @@ seg('fmt','fmt',fmtUI);fmtUI();
 function avoidNote(){$('avoid-note').textContent=S.avoid?AVOID[S.avoid].txt+' '+PAIN:tx('Aucun contournement : les traversées de villes sont seulement mesurées.')}
 avoidNote();
 [['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>{$(id).checked=S.opts[k];$(id).onchange=()=>{S.opts[k]=$(id).checked;save()}});
-$('range').value=S.range||'';$('range').onchange=()=>{const x=Math.round(+$('range').value);S.range=x>=50?x:0;$('range').value=S.range||'';save();if(variants.length){renderDet();drawDet();if(S.range)detLoad()}};
+$('range').value=S.range||'';$('range').onchange=()=>{const x=Math.round(+$('range').value);S.range=x>=50?x:0;$('range').value=S.range||'';save();if(variants.length){renderDet();drawDet();if(S.range){const v=variants[sel];if(v&&!v.fuel)v.fuelErr=null;detLoad()}}};
 $('g-name').value=S.name;$('g-name').oninput=()=>{S.name=$('g-name').value;S.nameManual=!!S.name.trim();save()};
 $('g-auto').onclick=()=>{S.nameManual=false;autoName()};
 
@@ -1230,17 +1230,38 @@ function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variant
  map.getSource('twice')?.setData(fc(v&&v.twice?v.twice.map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]));s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
 // ---------- autonomie : stations-service le long du tracé (OpenStreetMap) et tronçons trop longs sans station
 const RES=.8; // on prévient à 80 % de l'autonomie (20 % de réserve)
-async function fuelLoad(v){
- let tol=10,sp=simplify(v.pts,tol);while(sp.length>1800){tol*=1.6;sp=simplify(v.pts,tol)}
- const L=sp.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',');
- const q=`[out:json][timeout:90];(node(around:400,${L})[amenity=fuel];way(around:400,${L})[amenity=fuel];);out center tags;`;
- const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(100000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('?');return d});
- let d;try{d=await Promise.any(OVERPASS.map(ask))}catch(e){throw new Error(tx('OpenStreetMap (Overpass) indisponible pour le moment'))}
- const near=nearIdx(v),st=[];
- d.elements.forEach(e=>{const lon=e.lon??e.center?.lon,lat=e.lat??e.center?.lat;if(lon==null)return;const r=near([lon,lat]);if(r.d>400)return;const t=e.tags||{};
-  st.push({lon,lat,m:r.m,d:Math.round(r.d),name:t.name||t.brand||t.operator||tx('Station-service'),h24:t.opening_hours==='24/7'})});
+// stations le long du tracé : recherche découpée en tronçons d'environ 150 km (une seule requête serait trop lourde
+// pour les serveurs publics sur un long voyage), tronçons gardés en mémoire, Photon en secours pour un tronçon refusé
+const FUELC=new Map();
+async function fuelChunk(pts,ctx){
+ let tol=10,sp=simplify(pts,tol);while(sp.length>350){tol*=1.6;sp=simplify(pts,tol)}
+ const L=sp.map(p=>p[1].toFixed(4)+','+p[0].toFixed(4)).join(',');
+ if(FUELC.has(L))return FUELC.get(L);
+ const q=`[out:json][timeout:60];(node(around:400,${L})[amenity=fuel];way(around:400,${L})[amenity=fuel];);out center tags;`;
+ const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(70000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('?');return d});
+ let els=null,src='ovp';
+ if(ctx.fail<2){try{els=(await Promise.any(OVERPASS.map(ask))).elements;ctx.fail=0}catch(e){ctx.fail++}}
+ if(!els){src='ph';els=[];const seen=new Set();let ok=0;
+  // secours : recherche Photon autour de points espacés d'environ 15 km
+  const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+hav(pts[i-1],pts[i]));
+  const at=[];for(let m=0,i=0;m<=c[c.length-1];m+=15000){while(i<pts.length-1&&c[i]<m)i++;at.push(pts[i])}
+  for(const p of at){try{(await photonNear('fuel',p[1],p[0],9)).forEach(e=>{const k=e.lon.toFixed(5)+e.lat.toFixed(5);if(!seen.has(k)){seen.add(k);els.push(e)}});ok++}catch(e){}}
+  if(!ok)throw new Error(tx('OpenStreetMap (Overpass) indisponible pour le moment'));
+ }
+ const r={els,src};FUELC.set(L,r);return r;
+}
+async function fuelLoad(v,onProg){
+ const c=cum(v),tot=c[v.pts.length-1],CH=150000,parts=[];
+ for(let i=0,s=0;i<v.pts.length-1;){let j=i;while(j<v.pts.length-1&&c[j]-c[i]<CH)j++;parts.push([i,Math.min(v.pts.length-1,j+1)]);i=j;if(++s>200)break}
+ const near=nearIdx(v),st=[],gaps=[],ctx={fail:Date.now()<ovpDown?1:0};let ph=false;
+ for(let k=0;k<parts.length;k++){const[i,j]=parts[k];onProg&&onProg(k+1,parts.length);
+  try{const r=await fuelChunk(v.pts.slice(i,j+1),ctx);if(r.src==='ph')ph=true;
+   r.els.forEach(e=>{const lon=e.lon??e.center?.lon,lat=e.lat??e.center?.lat;if(lon==null)return;const n=near([lon,lat]);if(n.d>400)return;const t=e.tags||{};
+    st.push({lon,lat,m:n.m,d:Math.round(n.d),name:t.name||t.brand||t.operator||tx('Station-service'),h24:t.opening_hours==='24/7'})})}
+  catch(e){gaps.push([c[i],c[j]])}}
+ if(gaps.length===parts.length)throw new Error(tx('OpenStreetMap (Overpass) indisponible pour le moment'));
  st.sort((a,b)=>a.m-b.m);
- v.fuel=st.filter((s,i)=>!i||s.m-st[i-1].m>150||s.name!==st[i-1].name);
+ v.fuel=st.filter((s,i)=>!i||s.m-st[i-1].m>150||s.name!==st[i-1].name);v.fuelGaps=gaps;v.fuelPh=ph;
 }
 // plan de ravitaillement : on part avec le plein, on s'arrête à la station la plus lointaine encore dans la limite ;
 // sans station dans la limite, le tronçon jusqu'à la suivante est à risque
@@ -1260,9 +1281,11 @@ function fuelHtml(v){
  if(!S.range)return`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
  if(!v)return'';
  if(!S.range)return o+`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
- if(!v.fuel)return o+`<p class="note">${v.fuelErr?tx('Stations non vérifiées ({e}).',{e:esc(v.fuelErr)}):v.an?tx('Recherche des stations-service…'):''}</p>`;
+ if(!v.fuel)return o+`<p class="note">${v.fuelErr?tx('Stations non vérifiées ({e}).',{e:esc(v.fuelErr)}):v.an?tx('Recherche des stations-service…')+(v.fuelProg?' ('+v.fuelProg+')':''):''}</p>`;
  const p=fuelPlan(v),km=m=>Math.round(m/1000);
  o+=`<p class="note">${tx(v.fuel.length===1?'1 station le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).':'{n} stations le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).',{n:v.fuel.length,l:km(p.lim)})}</p>`;
+ if(v.fuelGaps&&v.fuelGaps.length)o+=`<p class="note">${ico('alert-triangle')} ${v.fuelGaps.map(g=>tx('Km {a} à {b} : stations non vérifiées (service indisponible).',{a:km(g[0]),b:km(g[1])})).join(' ')}</p>`;
+ if(v.fuelPh)o+=`<p class="note">${tx('Une partie des stations vient de la recherche de secours : la liste peut être incomplète.')}</p>`;
  if(p.risk.length)o+=`<ul class="fuelrisk">${p.risk.map(r=>`<li>${ico('alert-triangle')} ${tx('Km {a} à {b} : {d} km sans station',{a:km(r.from),b:km(r.to),d:km(r.to-r.from)})}</li>`).join('')}</ul>`;
  else o+=`<p class="note ok">${tx('Aucun tronçon à risque avec cette autonomie.')}</p>`;
  if(p.stops.length){const have=new Set(S.wps.filter(w=>w.kind==='fuel').map(w=>w.lon.toFixed(4)+w.lat.toFixed(4)));
@@ -1374,7 +1397,7 @@ async function detLoad(){
  try{
   if(!v.el&&!v.elErr){try{await elev(v)}catch(e){v.elErr=e.message}if(v===variants[sel])renderDet();saveLast()}
   if(!v.osm&&!v.osmErr){try{await osmChecks(v)}catch(e){v.osmErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
-  if(S.range&&!v.fuel&&!v.fuelErr){try{await fuelLoad(v)}catch(e){v.fuelErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
+  if(S.range&&!v.fuel&&!v.fuelErr){try{await fuelLoad(v,(k,n)=>{if(n>1){v.fuelProg=k+'/'+n;if(v===variants[sel])renderDet()}})}catch(e){v.fuelErr=e.message}v.fuelProg=null;if(v===variants[sel]){renderDet();drawDet()}saveLast()}
  }finally{DETRUN.delete(v)}
 }
 const detCur=[];let detMk=null,detMks=[];

@@ -3,6 +3,7 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/) : 1.0.1 pour une correction, 1.1.0 pour une nouveauté, 2.0.0 pour un changement qui casse les données enregistrées.
 
 ## [Non publié]
+- Stations-service : sur les longs parcours, la recherche est découpée en tronçons d'environ 150 km et gardée en mémoire ; si OpenStreetMap (Overpass) ne répond pas pour un tronçon, recherche de secours par Photon ; les tronçons non vérifiés sont signalés.
 
 ### Modifié
 - Import : bouton « Importer un GPX » aussi dans l'onglet GPX ; dans Favoris, « Importer » devient « Importer une sauvegarde » et accepte aussi un GPX (importé comme depuis « Importer un GPX »).
