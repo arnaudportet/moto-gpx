@@ -408,6 +408,7 @@ nav button{font-size:13px;padding:10px 2px}
   <div class="row nm"><input id="g-name" value="Balade moto" aria-label="Nom du parcours"><button id="g-auto" title="Nom automatique : date, départ, arrivée, distance">Auto</button></div>
   <p class="note">Nom automatique : AAMMJJ-XY_Départ-Arrivée_XXkm. Modifiez-le librement, le bouton Auto le recalcule.</p>
   <button data-ic="device-floppy" id="save-rt2" style="width:100%">Enregistrer ce parcours dans les favoris</button>
+  <button data-ic="file-import" id="imp-btn2" style="width:100%;margin-top:6px">Importer un GPX</button>
   <h2>Format du fichier</h2>
   <div class="seg" id="fmt" style="--n:4">
    <button data-v="gps" aria-pressed="true">GPS moto</button>
@@ -450,10 +451,10 @@ nav button{font-size:13px;padding:10px 2px}
   <ul class="lst" id="favs"></ul>
   <p class="note">Ajoutez une adresse avec l'étoile : dans les résultats de recherche, dans la liste des étapes ou en touchant un repère sur la carte. Touchez une adresse favorite pour l'ajouter comme étape.</p>
   <h2>Sauvegarde</h2>
-  <div class="row"><button data-ic="download" id="bk-out">Exporter les favoris</button><button data-ic="file-import" id="bk-in">Importer</button></div>
+  <div class="row"><button data-ic="download" id="bk-out">Exporter les favoris</button><button data-ic="file-import" id="bk-in">Importer une sauvegarde</button></div>
   <button data-ic="info-circle" id="wel-open" style="width:100%;margin-top:18px">Présentation et exemples</button>
   <p class="note" id="ver"></p>
-  <input id="bk-file" type="file" accept=".json,application/json" hidden>
+  <input id="bk-file" type="file" accept=".json,application/json,.gpx,application/gpx+xml" hidden>
   <p class="note">Sans compte, les favoris restent dans ce navigateur. Avec un compte, ils sont synchronisés entre vos appareils. L'export crée aussi une copie de secours.</p>
  </section>
 </aside>
@@ -1836,8 +1837,10 @@ function openRoute(x){
 
 // ---------- sauvegarde des favoris dans un fichier
 $('bk-out').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'moto-gpx',favs:favs(),routes:routes()})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='moto-gpx-favoris.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-$('bk-in').onclick=()=>$('bk-file').click();
-$('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
+$('bk-in').onclick=()=>$('bk-file').click();$('imp-btn2').onclick=()=>$('imp').click();
+// un GPX donné à « Importer une sauvegarde » est importé comme depuis « Importer un GPX »
+function toGpx(f){try{const dt=new DataTransfer();dt.items.add(f);$('imp').files=dt.files;$('imp').dispatchEvent(new Event('change'));return true}catch(e){return false}}
+$('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.gpx$/i.test(f.name)||/^\s*</.test(await f.slice(0,200).text())){if(!toGpx(f))toast(tx('Pour un GPX, utilisez « Importer un GPX ».'));e.target.value='';return}try{const d=JSON.parse(await f.text());
  const fv=favs();(d.favs||[]).forEach(p=>{if(!fv.some(x=>near(x,p)))fv.push(p)});writeFavs(fv);
  const r=routes();(d.routes||[]).forEach(x=>{if(!r.some(y=>y.name===x.name))r.push(x)});putRoutes(r);
  renderFavs();renderRoutes();renderWpsStars();toast(tx('Favoris importés.'),2500)}catch(x){toast(tx('Fichier illisible.'))}e.target.value=''};

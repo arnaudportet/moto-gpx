@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Import : bouton « Importer un GPX » aussi dans l'onglet GPX ; dans Favoris, « Importer » devient « Importer une sauvegarde » et accepte aussi un GPX (importé comme depuis « Importer un GPX »).
 - Nom automatique du parcours : un code de 2 caractères tiré du tracé suit la date (ex. 261221-9T_Dangolsheim-Dangolsheim_130km), pour distinguer deux tracés différents avec les mêmes étapes.
 - Assistant IA ouvert aux bêta-testeurs inscrits (10 demandes par jour chacun).
 - Smartphone : la légende et le bloc POI tiennent dans une pastille « Légende · POI n » repliée, à côté de la pastille Dénivelé ; une seule des deux s'ouvre à la fois.
