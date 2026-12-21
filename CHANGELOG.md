@@ -19,6 +19,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Smartphone : trait gris au-dessus de la pastille « Légende » repliée.
 - Les bêta-testeurs voyaient le menu « Modèle (gestionnaire) » et le bouton de téléchargement des conversations.
 - Le curseur du dénivelé suit maintenant le survol du profil.
 - Le point horaire du profil restait sur la carte après une nouvelle demande ou un changement de variante.
