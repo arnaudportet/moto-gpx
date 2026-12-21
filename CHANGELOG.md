@@ -28,6 +28,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Page d'échanges : « Mes messages », une copie personnelle de tout ce que le testeur a publié ou commenté (gardée même si le message est retiré de la page), téléchargeable en fichier texte.
 - Bloc POI de la carte : liste complète de ce qui est repéré sur le trajet en cours (étapes demandées, cols traversés avec altitude et km, tunnels, péages, frontières, routes non goudronnées…), avec leur nombre. Les cols traversés ont aussi un petit repère sur la carte.
 - Plafond global de l'assistant IA : au-delà de 50 000 neurons estimés par jour (environ 0,45 $), l'assistant se met en pause pour tout le site jusqu'au lendemain (variable AI_CAP). Le gestionnaire voit le message exact de Cloudflare en cas d'erreur.
 - Roadbook à imprimer (PDF) depuis l'onglet GPX, façon roadbook de rallye : page de synthèse (carte, profil, étapes jour par jour, points d'attention), puis une ligne par carrefour avec distance totale et partielle, vignette du carrefour, indication, heure estimée et cap.
