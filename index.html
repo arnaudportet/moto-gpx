@@ -109,7 +109,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .drow .dic{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--c)}
 .drow .dic .ic{width:20px;height:20px}
 .drow .dl{flex:1}
-.drow[data-k=tunnel]{--c:light-dark(#14181C,#E6EBF0)!important}
+.drow[data-k=tunnel]{--c:light-dark(#14181C,#E6EBF0)!important}.drow[data-k=toll]{--c:light-dark(#6A6C5B,#C9CBB8)!important}.drow[data-k=border]{--c:light-dark(#3C4F62,#9FC2E6)!important}.drow[data-k=ford],.drow[data-k=ferry]{--c:light-dark(#2D6CB0,#7EB0E2)!important}
 .drow .dl ul{margin:4px 0 0;padding-left:16px;font-size:12px;color:var(--mute);font-weight:400}
 .drow b{color:var(--c);white-space:nowrap}
 .drow b small{font-weight:500;color:var(--mute)}
@@ -208,6 +208,8 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #fab button[aria-pressed=true]{background:var(--blue);color:#fff}
 .mk.req{background:var(--lime);color:#1d2a36;font-size:16px;width:34px;height:34px;border-color:#1d2a36;border-width:2px}
 #wps .num.req{background:var(--lime);color:#1d2a36;font-size:15px;border:2px solid #1d2a36}
+#wps .kbtn{border:0;padding:0;min-height:0;cursor:pointer;flex:none}#wps .kbtn:not(.flag):not(.req){box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px light-dark(#2D6CB0,#7EB0E2)}
+.kmenu{list-style:none;margin:4px 0 8px 34px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 4px 16px #0003;display:grid;gap:2px}.kmenu p{margin:2px 6px 4px;font-size:12px;color:var(--mute);font-weight:600}.kmenu button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;min-height:44px;color:var(--ink)}.kmenu button:hover,.kmenu button[aria-checked=true]{background:var(--soft)}.kmenu button[aria-checked=true] b::after{content:' ✓'}.kmenu b{display:block;font-size:14px}.kmenu small{display:block;font-size:12px;color:var(--mute)}.kmenu .num{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}.kmenu .num.req{background:var(--lime);color:#1d2a36;border:2px solid #1d2a36}.kmenu .num.flag{background:none}.kmenu .num .ic{width:16px;height:16px}
 .mk{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px system-ui;box-shadow:0 2px 6px #0006;cursor:grab}
 .flagmk{width:38px;height:38px;cursor:grab;filter:drop-shadow(0 2px 3px #0007)}
 .flagmk svg{display:block}
@@ -676,7 +678,7 @@ function updDays(){
 function renderWps(){
  const n=S.wps.length;
  const days=dayInfo();
- $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}<li><span class="num${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}" title="${KIND[w.kind]?KIND[w.kind].t:''}">${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}</span><input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="up" data-i="${i}" aria-label="${tx('Monter')}" ${i?'':'disabled'}>${ico('arrow-up')}</button><button data-a="down" data-i="${i}" aria-label="${tx('Descendre')}" ${i<n-1?'':'disabled'}>${ico('arrow-down')}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
+ $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="up" data-i="${i}" aria-label="${tx('Monter')}" ${i?'':'disabled'}>${ico('arrow-up')}</button><button data-a="down" data-i="${i}" aria-label="${tx('Descendre')}" ${i<n-1?'':'disabled'}>${ico('arrow-down')}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
  markers.forEach(m=>m.remove());
  markers=!mapOK?[]:S.wps.map((w,i)=>{
   const kind=i===0?'s':i===n-1&&n>1?'e':'v';
@@ -708,8 +710,19 @@ function renderWps(){
  $('go').disabled=$('go2').disabled=n<2||busy;
  peek();updDays();
 }
+// type d'étape : un passage (sans arrêt, guide seulement le tracé) ou un arrêt avec sa durée
+const KOPT=[['',()=>tx('Passage (sans arrêt)'),'Le GPS passe par là, sans arrêt.'],['pause',()=>KIND.pause.t,'+30 min'],['poi',()=>KIND.poi.t,'+15 min'],['fuel',()=>KIND.fuel.t,'+10 min'],['col',()=>KIND.col.t,'Passage, sans arrêt'],['night',()=>KIND.night.t,'Le jour suivant repart à l’heure de départ']];
+function kindMenu(i,btn){document.querySelectorAll('.kmenu').forEach(x=>x.remove());const w=S.wps[i];if(!w)return;
+ const m=document.createElement('div');m.className='kmenu';m.setAttribute('role','menu');
+ m.innerHTML=`<p>${tx('Type d’étape')}</p>`+KOPT.map(([k,t,h])=>`<button type="button" role="menuitemradio" aria-checked="${(w.kind||'')===k}" data-k="${k}"><span class="num${k==='night'?' flag':k?' req':''}">${k==='night'?nightSvg(24):k?ico(KIND[k].ic):'•'}</span><span><b>${esc(t())}</b><small>${esc(tx(h))}</small></span></button>`).join('');
+ btn.closest('li').after(m);
+ m.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;const k=o.dataset.k;if(k)w.kind=k;else delete w.kind;m.remove();save();renderWps();if(variants.length){legend();drawDet();renderVars()}saveLast()};
+ setTimeout(()=>document.addEventListener('pointerdown',function f(ev){if(!m.contains(ev.target)&&ev.target!==btn){m.remove();document.removeEventListener('pointerdown',f)}}),0);
+}
 $('wps').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,w=S.wps;
+ if(!a||b.closest('.kmenu'))return;
+ if(a==='kind'){if(aiBusy||viewOnly)return;return kindMenu(i,b)}
  if(a==='fav')return toggleFav(wFav(w[i]));
  if(a==='del')w.splice(i,1);
  if(a==='up')[w[i-1],w[i]]=[w[i],w[i-1]];

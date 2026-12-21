@@ -20,6 +20,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Mode sombre : péages, frontières, gués et bacs lisibles dans « Détails de la variante choisie ».
 - Smartphone : trait gris au-dessus de la pastille « Légende » repliée.
 - Les bêta-testeurs voyaient le menu « Modèle (gestionnaire) » et le bouton de téléchargement des conversations.
 - Le curseur du dénivelé suit maintenant le survol du profil.
@@ -29,6 +30,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Étapes : toucher l'icône d'une étape intermédiaire ouvre le choix de son type : passage sans arrêt (guide seulement le tracé), pause (+30 min), lieu à voir (+15 min), plein (+10 min), col, ou fin de journée (le jour suivant repart à l'heure de départ). Le tracé n'est pas recalculé, les horaires et les jours se mettent à jour.
 - Page d'échanges : « Mes messages », une copie personnelle de tout ce que le testeur a publié ou commenté (gardée même si le message est retiré de la page), téléchargeable en fichier texte.
 - Bloc POI de la carte : liste complète de ce qui est repéré sur le trajet en cours (étapes demandées, cols traversés avec altitude et km, tunnels, péages, frontières, routes non goudronnées…), avec leur nombre. Les cols traversés ont aussi un petit repère sur la carte.
 - Plafond global de l'assistant IA : au-delà de 50 000 neurons estimés par jour (environ 0,45 $), l'assistant se met en pause pour tout le site jusqu'au lendemain (variable AI_CAP). Le gestionnaire voit le message exact de Cloudflare en cas d'erreur.
