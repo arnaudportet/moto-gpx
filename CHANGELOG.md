@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Mémoire du navigateur : les parcours sont enregistrés en version légère (trace, étapes, notes ; villes et dénivelé recalculés à l'ouverture), la dernière session ne garde que la variante choisie, les anciens parcours sont allégés une fois ; place utilisée affichée dans Favoris.
 - Tracé importé : après ajout ou déplacement d'étapes, « Recalculer » ne refait que les tronçons autour des étapes qui ne sont plus sur le tracé et garde le reste (indice de virages conservé) ; le nom n'affiche plus le logiciel d'origine.
 - Mode Sinueux : l'indice de virages pèse davantage dans la note /100 ; nouvelle variante « Sinueux + » qui essaie, tronçon par tronçon, des détours de part et d'autre et garde le plus tournant (au plus +40 % de distance).
 - Étapes : déplacer une étape sur la carte ne recalcule plus rien ; le tracé reste tel quel jusqu'à « Recalculer ».
