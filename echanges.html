@@ -40,6 +40,7 @@ form.card label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .x{background:none;color:var(--mute);font-size:13px;min-height:auto;padding:2px 6px}
 .empty{color:var(--mute);text-align:center;padding:24px}
 .err{color:#B42318}
+#mine summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px}#mine .com h4{margin:2px 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -57,6 +58,11 @@ form.card label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
  <label class="row" style="font-weight:400"><input type="checkbox" id="dev" checked style="width:auto"> Joindre les infos de l'appareil (utile pour une erreur)</label>
  <div class="row" style="margin-top:10px"><button class="pri" type="submit">Publier</button><span id="nf-st" class="meta"></span></div>
 </form>
+<details id="mine" class="card" hidden><summary><b>Mes messages</b> <span class="meta" id="mine-n"></span></summary>
+ <p class="meta">Une copie de tout ce que vous avez publié ou commenté, gardée même si un message est retiré de la page.</p>
+ <div class="row"><button type="button" id="mine-dl">Télécharger mes messages</button></div>
+ <div id="mine-l"></div>
+</details>
 <div class="chips" id="chips"></div>
 <div id="list"></div>
 </div>
@@ -96,9 +102,17 @@ function render(){chips();
  if(open)show(open);
 }
 async function load(){
- try{const d=await call('posts');posts=d.posts;admin=d.admin;$('zone').hidden=false;$('gate').hidden=true;render()}
+ try{const d=await call('posts');posts=d.posts;admin=d.admin;$('zone').hidden=false;$('gate').hidden=true;render();loadMine()}
  catch(e){if(e.status===401){$('gate').hidden=false;$('zone').hidden=true}else $('list').innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
+// copie personnelle : liste repliable et téléchargement en texte
+let mine=[];
+async function loadMine(){try{mine=(await call('my/messages')).messages||[]}catch(e){return}
+ $('mine').hidden=false;$('mine-n').textContent='('+mine.length+')';$('mine-dl').disabled=!mine.length;
+ $('mine-l').innerHTML=mine.length?mine.map(m=>`<div class="com"><div class="meta">${dt(m.created)} · ${m.kind==='post'?esc(T('Message')):esc(T('Commentaire'))}${m.cat?` · <span class="b c-${m.cat}">${esc(T(CAT[m.cat]||''))}</span>`:''}${m.status?`<span class="b s-${m.status}">${esc(T(ST[m.status]))}</span>`:` <i>${esc(T('retiré de la page'))}</i>`}</div><h4>${m.kind==='post'?'':esc(T('Sur'))+' : '}${esc(m.title||'')}</h4><p>${esc(m.body)}</p></div>`).join(''):`<p class="meta">${T('Aucun message pour le moment.')}</p>`}
+$('mine-dl').onclick=()=>{
+ const t=[T('Bikap GPX : mes messages sur la page d’échanges'),new Date().toLocaleString(LOC),''].concat(mine.slice().reverse().map(m=>['— '+new Date(m.created).toLocaleString(LOC)+' · '+(m.kind==='post'?T('Message'):T('Commentaire'))+(m.cat?' · '+T(CAT[m.cat]||''):'')+' · '+(m.status?T(ST[m.status]):T('retiré de la page')),(m.kind==='post'?'':T('Sur')+' : ')+(m.title||''),m.body,''].join('\n'))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='bikap-mes-messages-'+new Date().toISOString().slice(0,10)+'.txt';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 async function show(id){
  const box=$('d-'+id);if(!box)return;open=id;
  let d;try{d=await call('posts/'+id)}catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
@@ -121,7 +135,7 @@ $('list').addEventListener('click',async e=>{
 });
 $('list').addEventListener('submit',async e=>{const f=e.target.closest('form.cf');if(!f)return;e.preventDefault();
  const nick=$('nick').value.trim();if(!nick){$('nick').focus();alert(T('Indiquez votre pseudo en haut de la page.'));return}
- try{await call('posts/'+f.dataset.id+'/comments',{nick,body:f.querySelector('textarea').value});localStorage.setItem('motogpx.nick',nick);const q=posts.find(x=>x.id===f.dataset.id);if(q)q.n++;show(f.dataset.id);chips()}catch(x){alert(x.message)}});
+ try{await call('posts/'+f.dataset.id+'/comments',{nick,body:f.querySelector('textarea').value});localStorage.setItem('motogpx.nick',nick);const q=posts.find(x=>x.id===f.dataset.id);if(q)q.n++;show(f.dataset.id);chips();loadMine()}catch(x){alert(x.message)}});
 $('nf').onsubmit=async e=>{e.preventDefault();
  const nick=$('nick').value.trim();let body=$('bd').value.trim();
  if($('dev').checked)body+='\n\n— '+T('Appareil')+' : '+navigator.userAgent+' · '+screen.width+'×'+screen.height+' · '+L;

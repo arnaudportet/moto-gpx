@@ -97,6 +97,12 @@ async function api(req, env, route, url) {
   // ---------- échanges des bêta-testeurs (inscrits seulement) ; le gestionnaire est désigné par le secret ADMIN_EMAILS
   const isAdmin = u => !!u && String(env.ADMIN_EMAILS || '').split(',').map(normEmail).filter(Boolean).includes(u.email);
   const txt = (x, max) => { const t = String(x ?? '').trim(); if (!t) throw new Http(400, 'Texte manquant'); return t.slice(0, max); };
+  // copie personnelle de tous mes messages (posts et commentaires), à relire ou télécharger
+  if (route === 'my/messages' && method === 'GET') {
+    const u = need();
+    const r = await db.prepare('SELECT m.kind, m.post_id, m.cat, m.title, m.body, m.created, p.status FROM mymsg m LEFT JOIN posts p ON p.id = m.post_id WHERE m.user_id=? ORDER BY m.created DESC LIMIT 1000').bind(u.id).all();
+    return json({ messages: r.results });
+  }
   const fm = route.match(/^posts(?:\/([A-Za-z0-9_-]{8,24}))?(\/comments)?$/);
   if (fm) {
     const u = need(), id = fm[1];
@@ -109,15 +115,20 @@ async function api(req, env, route, url) {
       const n = await db.prepare('SELECT COUNT(*) AS n FROM posts WHERE user_id=? AND created>?').bind(u.id, now() - DAY).first();
       if (n && n.n >= 30) throw new Http(429, 'Trop de messages aujourd\'hui');
       const pid = rand(9), t = now();
-      await db.prepare('INSERT INTO posts (id, user_id, nick, cat, title, body, created, updated) VALUES (?,?,?,?,?,?,?,?)').bind(pid, u.id, txt(body.nick, 40), body.cat, txt(body.title, 140), txt(body.body, 5000), t, t).run();
+      const ti = txt(body.title, 140), bo = txt(body.body, 5000);
+      await db.batch([
+        db.prepare('INSERT INTO posts (id, user_id, nick, cat, title, body, created, updated) VALUES (?,?,?,?,?,?,?,?)').bind(pid, u.id, txt(body.nick, 40), body.cat, ti, bo, t, t),
+        db.prepare('INSERT INTO mymsg (id, user_id, kind, post_id, cat, title, body, created) VALUES (?,?,?,?,?,?,?,?)').bind('p' + pid, u.id, 'post', pid, body.cat, ti, bo, t),
+      ]);
       return json({ id: pid });
     }
     const p = id && await db.prepare('SELECT * FROM posts WHERE id=?').bind(id).first();
     if (!p) throw new Http(404, 'Message introuvable');
     if (fm[2] && method === 'POST') {
-      const t = now();
+      const t = now(), cid = rand(9), cb = txt(body.body, 3000);
       await db.batch([
-        db.prepare('INSERT INTO comments (id, post_id, user_id, nick, body, created) VALUES (?,?,?,?,?,?)').bind(rand(9), id, u.id, txt(body.nick, 40), txt(body.body, 3000), t),
+        db.prepare('INSERT INTO comments (id, post_id, user_id, nick, body, created) VALUES (?,?,?,?,?,?)').bind(cid, id, u.id, txt(body.nick, 40), cb, t),
+        db.prepare('INSERT INTO mymsg (id, user_id, kind, post_id, cat, title, body, created) VALUES (?,?,?,?,?,?,?,?)').bind('c' + cid, u.id, 'comment', id, p.cat, p.title, cb, t),
         db.prepare('UPDATE posts SET updated=? WHERE id=?').bind(t, id),
       ]);
       return json({ ok: true });
