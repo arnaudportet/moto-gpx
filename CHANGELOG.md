@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Ajouté
+- Plafond global de l'assistant IA : au-delà de 50 000 neurons estimés par jour (environ 0,45 $), l'assistant se met en pause pour tout le site jusqu'au lendemain (variable AI_CAP). Le gestionnaire voit le message exact de Cloudflare en cas d'erreur.
 - Roadbook à imprimer (PDF) depuis l'onglet GPX, façon roadbook de rallye : page de synthèse (carte, profil, étapes jour par jour, points d'attention), puis une ligne par carrefour avec distance totale et partielle, vignette du carrefour, indication, heure estimée et cap.
 - Feuille de route (CSV) : symbole, description, distances et durées, partielles et totales.
 - Autonomie de la moto : stations-service le long du tracé (OpenStreetMap), tronçons à risque en rouge (au-delà de 80 % de l'autonomie), pleins conseillés à ajouter comme étape.

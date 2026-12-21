@@ -78,6 +78,8 @@ export default {
 // ---------- modèles open source autorisés (Workers AI, offre gratuite)
 const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'qwen3-30b': '@cf/qwen/qwen3-30b-a3b-fp8', 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct' };
 const AI_DEFAULT = 'glm-4.7-flash';
+// neurons par million de jetons [lus, écrits] (grille Workers AI, déc. 2026) : sert au plafond global du jour
+const AI_RATE = { 'glm-4.7-flash': [5500, 36400], 'gpt-oss-120b': [31818, 68182], 'gpt-oss-20b': [18182, 27273], 'llama-3.3-70b': [26668, 204805], 'gemma-4-26b': [9091, 27273], 'qwen3-30b': [4625, 30475], 'mistral-small-3.1': [31876, 50488] };
 
 // ---------- API
 async function api(req, env, route, url) {
@@ -162,6 +164,9 @@ async function api(req, env, route, url) {
     const lim = Number(env.AI_DAILY || 10);
     if (isQuestion && !admin && use.questions >= lim) throw new Http(429, `Limite de ${lim} demandes par jour atteinte : à demain !`);
     if (!admin && use.calls >= lim * 25) throw new Http(429, 'Limite du jour atteinte : à demain !');
+    const cap = Number(env.AI_CAP || 50000);
+    const tot = await db.prepare('SELECT neurons FROM ai_day WHERE day=?').bind(day).first();
+    if (tot && tot.neurons >= cap) throw new Http(429, 'L\'assistant a atteint sa limite du jour pour tout le site : réessayez demain.');
     const t0 = Date.now();
     let out;
     try {
@@ -181,6 +186,11 @@ async function api(req, env, route, url) {
     }
     const ms = Date.now() - t0;
     await db.prepare('INSERT INTO ai_use (user_id, day, questions, calls) VALUES (?,?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET questions=questions+?, calls=calls+1').bind(u.id, day, isQuestion ? 1 : 0, isQuestion ? 1 : 0).run();
+    // plafond global : on additionne les neurons estimés à partir des jetons consommés
+    const us = out && out.usage || {}, rt = AI_RATE[model] || [32000, 210000];
+    const pin = +us.prompt_tokens || JSON.stringify(msgs).length / 4, pout = +us.completion_tokens || 1000;
+    const nrn = (pin * rt[0] + pout * rt[1]) / 1e6;
+    await db.prepare('INSERT INTO ai_day (day, neurons, calls) VALUES (?,?,1) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons, calls=calls+1').bind(day, nrn).run();
     const msg = out && out.choices && out.choices[0] && out.choices[0].message || (out && out.response != null ? { role: 'assistant', content: String(out.response), tool_calls: out.tool_calls } : null);
     if (!msg) throw new Http(502, 'Réponse du modèle illisible');
     const finish = out.choices && out.choices[0] && out.choices[0].finish_reason || null;

@@ -12,6 +12,6 @@
     { "binding": "DB", "database_name": "ap-bikegpx", "database_id": "56c55533-0ed9-42ee-b18f-25122135e613", "migrations_dir": "migrations" }
   ],
   "ai": { "binding": "AI" },
-  "vars": { "RP_ID": "portet.me", "ORIGIN": "https://portet.me", "BASE": "/ap_bikegpx", "AI_MODEL": "glm-4.7-flash", "AI_DAILY": "10", "AI_OPEN": "0" },
+  "vars": { "RP_ID": "portet.me", "ORIGIN": "https://portet.me", "BASE": "/ap_bikegpx", "AI_MODEL": "glm-4.7-flash", "AI_DAILY": "10", "AI_OPEN": "0", "AI_CAP": "50000" },
   "observability": { "enabled": true }
 }
