@@ -5,6 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Tracé importé : après ajout ou déplacement d'étapes, « Recalculer » ne refait que les tronçons autour des étapes qui ne sont plus sur le tracé et garde le reste (indice de virages conservé) ; le nom n'affiche plus le logiciel d'origine.
+- Mode Sinueux : l'indice de virages pèse davantage dans la note /100 ; nouvelle variante « Sinueux + » qui essaie, tronçon par tronçon, des détours de part et d'autre et garde le plus tournant (au plus +40 % de distance).
 - Étapes : déplacer une étape sur la carte ne recalcule plus rien ; le tracé reste tel quel jusqu'à « Recalculer ».
 - Stations-service : recherche mise en pause pendant la bêta (trop lente sur les serveurs publics) ; le réglage d'autonomie est masqué.
 - Étapes : ajouter une étape (toucher la carte, recherche, station-service) ou en supprimer une n'efface plus le tracé affiché ; il reste tel quel, avec un rappel « Recalculer », jusqu'au nouveau calcul. Une station ajoutée passe à « Ajoutée » et les autres restent disponibles. Avec un tracé affiché, la nouvelle étape se place à son endroit le long du tracé.

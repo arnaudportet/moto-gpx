@@ -850,7 +850,7 @@ $('imp').addEventListener('change',async e=>{
  if(trk.length>1&&S.wps.length>=2){
   let d=0;for(let i=1;i<trk.length;i++)d+=hav(trk[i-1],trk[i]);d/=1000;
   const cr=x.documentElement.getAttribute('creator')||'';
-  const v={name:tx('Tracé importé')+(cr&&cr.length<30?' ('+cr+')':''),preset:PRESETS[1],pts:trk,dist:d,dur:d/55*3600,hwy:0,toll:false,mans:[],legsEnd:[],col:VCOL[0],imported:true};
+  const v={name:tx('Tracé importé'),preset:PRESETS[1],pts:trk,dist:d,dur:d/55*3600,hwy:0,toll:false,mans:[],legsEnd:[],col:VCOL[0],imported:true};
   v.legsEnd=vIdx(v).slice(1);v.curv=curviness(trk);cali(v);
   imported=v;variants=[v];sel=0;picked=true;scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
   status(tx('Tracé importé gardé tel quel. Analyse des villes et carrefours en cours…'));
@@ -928,8 +928,9 @@ const QUICK={curvy:'country',fast:'fast',small:'small'};
 async function route(quick){
  if(S.wps.length<2||busy)return;
  const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
- stale=false;renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
+ const wasStale=stale;stale=false;renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
  const errs=[];
+ if(imported&&wasStale){try{if(await adjustImported(imported)){renderVars();drawVars()}}catch(e){errs.push(tx('Tracé importé')+' : '+e.message)}}
  // 1. variantes de base
  for(let k=0;k<PRE.length;k++){
   const p=PRE[k];status(tx('Variante {i} sur {n} : {name}…',{i:k+1,n:PRE.length,name:p.name}));
@@ -938,6 +939,7 @@ async function route(quick){
   }catch(e){errs.push(p.name+' : '+e.message)}
   scoreAll();renderVars();drawVars();
  }
+ if(S.crit==='curvy'&&quick!==true&&S.wps.length<=30){try{const p=PRESETS.find(x=>x.id===QUICK.curvy);addVariant(await curvyPlus(p),tx('Sinueux +'),p);scoreAll();renderVars();drawVars()}catch(e){errs.push(tx('Sinueux +')+' : '+e.message)}}
  // 2. analyse fine : densité urbaine, feux, carrefours
  for(let i=0;i<variants.length&&quick!==true;i++){if(variants[i].an)continue;status(tx('Analyse des villes, feux et carrefours : variante {i} sur {n}…',{i:i+1,n:variants.length}));await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
  // 3. contournement des villes
@@ -1196,7 +1198,7 @@ function scoreAll(){
  variants.forEach(v=>{
   const c=cv(v)/maxC,t=minT/v.dur,h=1-v.hwy,u=v.an?1-((v.an.sig*3+v.an.inter)/Math.max(v.dist,1))/maxP:.5;
   const wu=S.avoid?.2:.1;
-  v.score=Math.round(100*(S.crit==='curvy'?(.6-wu/2)*c+.2*h+(.2-wu/2)*t+wu*u:S.crit==='fast'?(.85-wu)*t+.15*c+wu*u:(.45-wu/2)*h+.3*c+(.25-wu/2)*t+wu*u));
+  v.score=Math.round(100*(S.crit==='curvy'?(.72-wu/2)*c+.13*h+(.15-wu/2)*t+wu*u:S.crit==='fast'?(.85-wu)*t+.15*c+wu*u:(.45-wu/2)*h+.3*c+(.25-wu/2)*t+wu*u));
  });
  // une variante beaucoup plus lente que la plus rapide (chemins forestiers, détours) est pénalisée
  // route reprise deux fois : pénalité proportionnelle (10 km sur 120 km font perdre 25 %)
@@ -1515,6 +1517,56 @@ async function reroute(i){
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
+
+// tracé importé : après modification des étapes, « Recalculer » ne refait que les tronçons autour des étapes
+// qui ne sont plus sur le tracé (station, étape ajoutée ou déplacée) ; le reste du tracé importé est gardé tel quel
+async function adjustImported(v){
+ const W=S.wps,n=W.length;if(!v.legsEnd||v.legsEnd.length!==n-1)return 0;
+ const pos=k=>k?v.legsEnd[k-1]:0,off=[];
+ for(let k=0;k<n;k++){const i=k===n-1?Math.max(pos(k),v.pts.length-1):pos(k);if(hav(v.pts[k===n-1?v.pts.length-1:i],wpp(W[k]))>30)off.push(k)}
+ const p=PRESETS.find(x=>x.id===QUICK.curvy)||PRESETS[3];let done=0;
+ for(const k of off.reverse()){
+  const C=cum(v),last=v.pts.length-1,i=k===n-1?last:pos(k),d=hav(v.pts[i],wpp(W[k])),win=Math.max(4000,2.5*d);
+  const lo=k?C[pos(k-1)]:0,hi=k<n-1?C[pos(k+1)]:C[last];
+  let ia=0,ib=last;
+  if(k>0){const ma=Math.max(lo,C[i]-win);while(ia<last&&C[ia]<ma)ia++}
+  if(k<n-1){const mb=Math.min(hi,C[i]+win);ib=ia;while(ib<last&&C[ib+1]<=mb)ib++}
+  if(k>0&&k<n-1&&ib<=ia)continue;
+  const locs=(k===0?[]:[{lon:v.pts[ia][0],lat:v.pts[ia][1]}]).concat([W[k]],k===n-1?[]:[{lon:v.pts[ib][0],lat:v.pts[ib][1]}]);
+  status(tx('Ajustement du tracé importé autour de « {name} »…',{name:W[k].name}));
+  const dd=await api('route',routeBody(p,{},locs));
+  let np=[],nm=[],ends=[];
+  dd.trip.legs.forEach((l,li)=>{const o=np.length-(li?1:0);const q=decode(l.shape);np=np.concat(li?q.slice(1):q);ends.push(np.length-1);
+   l.maneuvers.forEach(m=>{if(![1,2,3,4,5,6].includes(m.type))nm.push(manOf(m,ia+o+m.begin_shape_index))})});
+  const oldKm=(C[ib]-C[ia])/1000,delta=(np.length-1)-(ib-ia),oldT=v.dur*oldKm/Math.max(v.dist,.1);
+  v.pts=v.pts.slice(0,ia).concat(np,v.pts.slice(ib+1));
+  v.mans=(v.mans||[]).filter(m=>m.i<=ia).concat(nm,(v.mans||[]).filter(m=>m.i>=ib).map(m=>({...m,i:m.i+delta}))).sort((x,y)=>x.i-y.i);
+  v.legsEnd=v.legsEnd.map((e,j)=>j===k-1?ia+ends[0]:e<=ia?e:e>=ib?e+delta:e);
+  if(k===n-1)v.legsEnd[n-2]=v.pts.length-1;
+  v.dist+=dd.trip.summary.length-oldKm;v.dur+=dd.trip.summary.time-oldT;done++;
+ }
+ if(done){CUM.delete(v);v.curv=curviness(v.pts);cali(v);v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
+  if(!v.name.endsWith(tx(' · ajusté')))v.name+=tx(' · ajusté')}
+ return done;
+}
+// mode Sinueux : pour chaque tronçon entre deux étapes, on essaie aussi deux détours (à gauche et à droite de la ligne droite)
+// et on garde, tronçon par tronçon, celui qui a le meilleur indice de virages sans rallonger de plus de 40 %
+async function curvyPlus(p){
+ const W=S.wps,legs=[];let tl=0,tt=0,toll=false;
+ const ev=l=>{const pts=decode(l.shape),x={pts,dist:l.summary.length,dur:l.summary.time};cali(x);return x.cali||0};
+ for(let k=0;k<W.length-1;k++){
+  const a=W[k],b=W[k+1],L=hav(wpp(a),wpp(b));
+  status(tx('Sinueux + : tronçon {i} sur {n}…',{i:k+1,n:W.length-1}));
+  const base=(await api('route',routeBody(p,{},[a,b]))).trip;let best=base.legs[0],bc=ev(best),bl=base.summary.length,bs=base.summary;
+  if(L>8000){
+   const mid=[(a.lon+b.lon)/2,(a.lat+b.lat)/2],h=bearing(wpp(a),wpp(b)),o=Math.min(25000,Math.max(3000,.2*L));
+   for(const side of[90,-90]){try{const c=destPt(mid,h+side,o/1000),t=(await api('route',{...routeBody(p,{},[a,b]),locations:[{lat:a.lat,lon:a.lon,type:'break'},{lat:c[1],lon:c[0],type:'through'},{lat:b.lat,lon:b.lon,type:'break'}]})).trip;
+     if(t.legs.length!==1||t.summary.length>bl*1.4)continue;const cc=ev(t.legs[0]);if(cc>bc*1.08){best=t.legs[0];bc=cc;bs=t.summary}}catch(e){}}
+  }
+  legs.push(best);tl+=bs.length;tt+=bs.time;toll=toll||!!bs.has_toll;
+ }
+ return{legs,summary:{length:tl,time:tt,has_toll:toll}};
+}
 function clearVars(){stale=false;if(detMk){detMk.remove();detMk=null}variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
 // ---------- points de forme : carrefours d'abord, puis virages marqués, puis relais anti-trou
