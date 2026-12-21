@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Modèle IA par défaut : Mistral Small 3.1 (retenu après le banc d'essai du 21 déc. ; GLM laissait le résumé vide).
+- Résumé de l'assistant en trois courts paragraphes (parcours, points d'attention, idée d'ajustement), heures reprises telles quelles.
+- Cols traversés : même pastille lime que les cols demandés, en plus petit, sur la carte et dans le bloc POI.
 - Assistant : le bouton « Demander » devient « Envoyer » ; « Nouvelle demande » efface aussi les étapes et le tracé.
 - Assistant : si un modèle ne renvoie pas la demande structurée du premier coup, l'app réessaie avant de basculer en mode agent (GLM échouait ici et partait sur 17 appels). Le résumé est rédigé à partir de faits lisibles (durée « 3 h 00 », pas de noms techniques).
 - Modèle qwen3-30b retiré (abandonné par Cloudflare le 20 nov. 2026).
@@ -12,6 +15,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Le point horaire du profil restait sur la carte après une nouvelle demande ou un changement de variante.
+- Changer de variante pouvait laisser la carte, la légende et le dénivelé de l'ancienne variante.
+- Mode sombre : l'icône et la longueur des tunnels étaient noires, donc invisibles.
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté

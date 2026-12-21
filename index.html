@@ -109,6 +109,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .drow .dic{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--c)}
 .drow .dic .ic{width:20px;height:20px}
 .drow .dl{flex:1}
+.drow[data-k=tunnel]{--c:light-dark(#14181C,#E6EBF0)!important}
 .drow .dl ul{margin:4px 0 0;padding-left:16px;font-size:12px;color:var(--mute);font-weight:400}
 .drow b{color:var(--c);white-space:nowrap}
 .drow b small{font-weight:500;color:var(--mute)}
@@ -141,7 +142,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .mk .ic{width:20px;height:20px}#wps .num .ic{width:16px;height:16px}
 #legend details{margin-top:2px;border-top:1px solid var(--line);padding-top:2px}#legend summary{cursor:pointer;font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);list-style-position:inside}
 #legend .dot{width:20px;height:20px;border-radius:50%;background:var(--lime);color:#1d2a36;display:inline-grid;place-items:center;flex:none;margin:0 3px}#legend .dot .ic{width:13px;height:13px}
-#legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}#legend .dot.c{background:#fff;color:#1d2a36;border:1.5px solid #1d2a36}#legend details{max-height:40vh;overflow:auto}#legend small{color:var(--mute)}
+#legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}#legend .dot.c{width:16px;height:16px;margin:0 5px}#legend .dot.c .ic{width:11px;height:11px}#legend .dot{border:1.5px solid #1d2a36}#legend details{max-height:40vh;overflow:auto}#legend small{color:var(--mute)}
 #pk-help{flex:none;background:none;border:0;color:#fff;min-height:40px;padding:6px}#pk-help .ic{width:24px;height:24px;margin:0}
 .var .top b{font-size:16px;flex:1}
 .var .score{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--sky);color:#14273a;font-size:26px;font-weight:800;line-height:1}
@@ -168,6 +169,7 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.
 #shl-box{margin-top:8px}#shl-box input{width:100%;font-size:14px;margin:6px 0}#shl-box .btn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:10px;border-radius:12px;background:var(--soft);color:inherit;text-decoration:none;font-weight:600}
 #acct .fb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:12px;border-radius:12px;background:var(--lime);color:#1d2a36;text-decoration:none;font-weight:700}
 #ai-log .msg.f{align-self:flex-start;font-size:13px;font-weight:600;background:var(--soft);border-left:4px solid var(--lime);margin-top:-4px}
+#ai-log .msg.a{white-space:pre-line}
 #ai-log .ai-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-2px 0 10px}#ai-log .ai-rate button{min-height:36px;padding:2px 10px;font-size:18px}#ai-log .ai-rate button[aria-pressed=true]{background:var(--lime)}#ai-log .ai-rate small{flex-basis:100%}
 #ai-model{font-size:16px;max-width:60%}
 #welcome{position:fixed;inset:0;z-index:50;overflow:auto;background:linear-gradient(160deg,#3C4F62,#2D6CB0);padding:calc(16px + env(safe-area-inset-top)) 14px 24px;-webkit-overflow-scrolling:touch}
@@ -181,7 +183,7 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.
 body.wel-on{overflow:hidden}
 label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 .fuelrow{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.fuelrow label{flex:1;display:flex;align-items:center;gap:8px}.fuelrow input{width:96px;font-size:16px;text-align:right}
-.detmk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#fff;box-shadow:0 1px 4px #0004}.detmk .ic{width:15px;height:15px}.detmk.pass{width:20px;height:20px;background:#fff;color:#1d2a36;border-width:1.5px}.detmk.pass .ic{width:12px;height:12px}
+.detmk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#fff;box-shadow:0 1px 4px #0004}.detmk .ic{width:15px;height:15px}.detmk.pass{width:20px;height:20px;background:var(--lime)!important;color:#1d2a36;border-width:1.5px}.detmk.pass .ic{width:12px;height:12px}
 #rb{display:none}
 @media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}
  body.rb-on #rb{display:block;font:10.5pt/1.3 system-ui,sans-serif;color:#111}
@@ -1174,7 +1176,7 @@ function renderVars(){
 }
 $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pick(+d.dataset.i,true)});
 $('vars').addEventListener('keydown',e=>{const d=e.target.closest('.var');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+d.dataset.i,true)}});
-function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();renderGpxInfo();saveLast();autoName()}
+function pick(i,fit){sel=i;picked=true;if(detMk){detMk.remove();detMk=null}try{renderVars()}catch(e){console.error('renderVars',e)}drawVars();if(fit)fitAll();renderGpxInfo();saveLast();autoName()}
 let legOpen=!mob();
 $('elev').open=!mob();
 // liste « POI » : seulement les repères présents sur la carte (arrêts demandés, étapes de guidage) ; rien s'il n'y en a pas
@@ -1353,10 +1355,11 @@ async function detLoad(){
 }
 const detCur=[];let detMk=null,detMks=[];
 function renderDet(){
+ if(detMk){detMk.remove();detMk=null}
  const box=$('det'),h=$('det-h'),v=variants[sel];
  if(!v){box.innerHTML='';h.hidden=true;$('fuelbox').innerHTML=fuelHtml(null);$('elev').hidden=true;return}
  h.hidden=false;
- const tot=cum(v)[v.pts.length-1]||1,it=detItems(v),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
+ const tot=cum(v)[v.pts.length-1]||1,it=detItems(v).filter(x=>FEAT[x.k]),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
  const pc=m=>(100*m/tot).toFixed(2)+'%';
  let o=`<div class="dbar">${it.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
@@ -1401,11 +1404,12 @@ function renderDet(){
 }
 // sur la carte : tronçons particuliers de la variante choisie
 function drawDet(){
+ if(detMk&&!variants[sel]){detMk.remove();detMk=null}
  const s=mapOK&&map.getSource('det');if(!s)return;if(variants.length)legend();const v=variants[sel];
  detMks.forEach(m=>m.remove());detMks=[];
  if(v)detItems(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=tx(f.t);el.innerHTML=ico(f.ic);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
  if(v)passOn(v).slice(0,40).forEach(p=>{const el=document.createElement('div');el.className='detmk pass';el.title=p.name+(p.ele?' '+p.ele+' m':'');el.innerHTML=ico('mountain');detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,p.m)).addTo(map))});
- s.setData(fc(v?detItems(v).filter(x=>x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
+ s.setData(fc(v?detItems(v).filter(x=>FEAT[x.k]&&x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
 }
 // étape déplacée : seuls les deux tronçons qui la touchent sont recalculés (préférence de la variante choisie) ; le reste du tracé ne bouge pas
 async function reroute(i){
@@ -1438,7 +1442,7 @@ async function reroute(i){
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
-function clearVars(){variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
+function clearVars(){if(detMk){detMk.remove();detMk=null}variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
 // ---------- points de forme : carrefours d'abord, puis virages marqués, puis relais anti-trou
 function shaping(v){
@@ -2110,8 +2114,8 @@ async function aiPipeline(q,consent,model){
  const facts=x.intent==='loop'?await buildLoop({...x,allow_highways:x.avoid_highways===false}):await buildRoute(x);
  aiStep('Rédaction du résumé');
  const lang={fr:'français',en:'anglais',de:'allemand',es:'espagnol',it:'italien'}[LANG]||'français';
- const r2=await call('ai',{messages:[{role:'system',content:`Tu es le copilote moto de Bikap GPX. Écris en ${lang}, en 80 mots au plus, sans titre ni liste, un résumé chaleureux du parcours calculé par l'app, puis une idée d'ajustement. Utilise UNIQUEMENT les faits donnés, avec les chiffres et les durées tels qu'ils sont écrits (par exemple « 3 h 00 », jamais en minutes). Si une ligne commence par « Attention », dis-le franchement. N'invente aucun lieu ni chiffre, et n'écris jamais de nom technique ou de variable.`},{role:'user',content:`Demande du motard : ${q}\nFaits calculés par l'app :\n${aiBrief(facts,x)}`}],max_tokens:1200,conv:aiConv,consent,model,newq:false});
- const t=String(r2.message&&r2.message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim()||tx('Parcours calculé.');
+ const r2=await call('ai',{messages:[{role:'system',content:`Tu es le copilote moto de Bikap GPX. Écris en ${lang}, en 90 mots au plus, sans titre ni liste, en trois paragraphes courts séparés par une ligne vide : 1) le parcours (distance, durée, cols, pause, heures de passage telles qu'elles sont données) ; 2) les points d'attention, s'il y en a ; 3) une idée d'ajustement. Ton chaleureux. Utilise UNIQUEMENT les faits donnés, avec les chiffres, durées et heures tels qu'ils sont écrits (par exemple « 3 h 00 » ou « 09:58 ») : ne calcule aucun écart de temps. Si une ligne commence par « Attention », dis-le franchement. N'invente aucun lieu ni chiffre, et n'écris jamais de nom technique ou de variable.`},{role:'user',content:`Demande du motard : ${q}\nFaits calculés par l'app :\n${aiBrief(facts,x)}`}],max_tokens:1200,conv:aiConv,consent,model,newq:false});
+ const t=String(r2.message&&r2.message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\n{3,}/g,'\n\n').trim()||tx('Parcours calculé.');
  aiMsgs.push({role:'user',content:q},{role:'assistant',content:t});aiFinal(t,consent);return true;
 }
 // réponse finale : texte du modèle, ligne factuelle écrite par l'app, puis la note 👍/👎
