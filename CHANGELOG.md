@@ -5,6 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Étapes : déplacer une étape sur la carte ne recalcule plus rien ; le tracé reste tel quel jusqu'à « Recalculer ».
+- Stations-service : recherche mise en pause pendant la bêta (trop lente sur les serveurs publics) ; le réglage d'autonomie est masqué.
 - Étapes : ajouter une étape (toucher la carte, recherche, station-service) ou en supprimer une n'efface plus le tracé affiché ; il reste tel quel, avec un rappel « Recalculer », jusqu'au nouveau calcul. Une station ajoutée passe à « Ajoutée » et les autres restent disponibles. Avec un tracé affiché, la nouvelle étape se place à son endroit le long du tracé.
 - Stations-service : sur les longs parcours, la recherche est découpée en tronçons d'environ 150 km et gardée en mémoire ; si OpenStreetMap (Overpass) ne répond pas pour un tronçon, recherche de secours par Photon ; les tronçons non vérifiés sont signalés.
 - Import : bouton « Importer un GPX » aussi dans l'onglet GPX ; dans Favoris, « Importer » devient « Importer une sauvegarde » et accepte aussi un GPX (importé comme depuis « Importer un GPX »).

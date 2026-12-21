@@ -160,6 +160,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .kpis div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
 .kpis b{display:block;font-size:20px;color:var(--ink)}
 /* carte */
+.fuelpause[hidden]{display:none!important}
 .fuelrow{display:flex;align-items:center;gap:8px;margin:4px 0}.fuelrow label{flex:1;display:flex;align-items:center;gap:6px}.fuelrow input{width:96px;font-size:16px;text-align:right}
 .fuelrisk,.fuelst{list-style:none;padding:0;margin:6px 0}.fuelrisk li{color:#B42318;display:flex;gap:6px;align-items:center;padding:3px 0}
 .fuelst li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,#0001)}.fuelst small{opacity:.75}.fuelst button{padding:4px 10px;font-size:13px;white-space:nowrap}.fuelst em{font-size:13px;opacity:.7}
@@ -396,8 +397,8 @@ nav button{font-size:13px;padding:10px 2px}
   <label class="chk"><input type="checkbox" id="o-hwy">Exclure les autoroutes</label>
   <label class="chk"><input type="checkbox" id="o-ferry" checked>Éviter les ferries</label>
   <label class="chk"><input type="checkbox" id="o-unpaved" checked>Éviter les routes non goudronnées</label>
-  <div id="fuelbox"></div>
-  <div class="fuelrow"><label for="range" data-ic="gas-station">Autonomie de la moto</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km"><span>km</span></div>
+  <div id="fuelbox" class="fuelpause"></div>
+  <div class="fuelrow fuelpause"><label for="range" data-ic="gas-station">Autonomie de la moto</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km"><span>km</span></div>
   <button class="pri" data-ic="refresh" id="go2" style="width:100%;margin-top:8px">Recalculer</button>
   <div id="rt-status"></div>
   <h2>Variantes notées</h2>
@@ -516,6 +517,8 @@ let viewOnly=false;
 let S={wps:[],dep:'',range:0,crit:'curvy',avoid:2,dens:2,fmt:'gps',base:'road',ins:true,opts:{toll:true,hwy:false,ferry:true,unpaved:true},name:tx('Balade moto'),theme:'auto',lang:'auto'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={...S,...s,opts:{...S.opts,...s.opts}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||tx('Étape {n}',{n:i+1})}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
+// recherche des stations en pause pendant la bêta (trop lente sur les serveurs publics) : remettre FUEL_ON à true pour la réactiver
+const FUEL_ON=false,fuelR=()=>FUEL_ON?(+S.range||0):0;
 let imported=null,variants=[],sel=-1,picked=false,addMode=true,markers=[],busy=false,lastMk=0;
 const VCOL=['#2D6CB0','#C0841A','#4E8A3A','#7E57C2','#1F9AA8','#6A6C5B','#B04A8C','#3C4F62','#8A6D3B','#5C7CFA'];
 const save=()=>{if(viewOnly)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -719,7 +722,7 @@ function renderWps(){
   const m=new maplibregl.Marker({element:el,draggable:!aiBusy&&!viewOnly,anchor:kind==='v'&&!nt?'center':'bottom',offset:off}).setLngLat(wpp(w)).addTo(map);
   let dragged=false;
   m.on('dragstart',()=>dragged=true);
-  m.on('dragend',()=>{lastMk=Date.now();const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);save();renderWps();reroute(i);setTimeout(()=>dragged=false,50)});
+  m.on('dragend',()=>{lastMk=Date.now();const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);if(!variants.length){save();renderWps()}else{const n0=S.wps.length;edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1||i===0||i===n0-1)return;const L=v.legsEnd,lo=i>=2?L[i-2]:0,hi=i<L.length?L[i]:v.pts.length-1;L[i-1]=Math.max(lo,Math.min(hi,projIdx(v,[w.lon,w.lat])))})}setTimeout(()=>dragged=false,50)});
   el.addEventListener('click',ev=>{ev.stopPropagation();lastMk=Date.now();if(dragged)return;
    const d=document.createElement('div');d.innerHTML=`<b>${i+1}. ${esc(w.name)}</b>${w.city&&!w.name.includes(w.city)?'<br>'+esc(w.city):''}<br><button class="fv">${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}</button> ${i>0&&i<n-1?`<button class="nt">${w.kind==='night'?tx('Ce n’est plus une fin de journée'):tx('Fin de journée (nuit)')}</button>`:''}<button class="rm">${tx('Supprimer cette étape')}</button>`;
    const pop=new maplibregl.Popup({offset:18,closeButton:true}).setLngLat(wpp(w)).setDOMContent(d).addTo(map);
@@ -879,6 +882,7 @@ seg('fmt','fmt',fmtUI);fmtUI();
 function avoidNote(){$('avoid-note').textContent=S.avoid?AVOID[S.avoid].txt+' '+PAIN:tx('Aucun contournement : les traversées de villes sont seulement mesurées.')}
 avoidNote();
 [['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>{$(id).checked=S.opts[k];$(id).onchange=()=>{S.opts[k]=$(id).checked;save()}});
+if(!FUEL_ON)document.querySelectorAll('.fuelpause').forEach(e=>e.hidden=true);
 $('range').value=S.range||'';$('range').onchange=()=>{const x=Math.round(+$('range').value),nx=x>=50?x:0;if(nx===(S.range||0)){$('range').value=S.range||'';return}S.range=nx;$('range').value=S.range||'';save();if(variants.length){renderDet();drawDet();if(S.range){const v=variants[sel];if(v&&!v.fuel)v.fuelErr=null;detLoad()}}};
 $('g-name').value=S.name;$('g-name').oninput=()=>{S.name=$('g-name').value;S.nameManual=!!S.name.trim();save()};
 $('g-auto').onclick=()=>{S.nameManual=false;autoName()};
@@ -1290,7 +1294,7 @@ async function fuelLoad(v,onProg){
 // plan de ravitaillement : on part avec le plein, on s'arrête à la station la plus lointaine encore dans la limite ;
 // sans station dans la limite, le tronçon jusqu'à la suivante est à risque
 function fuelPlan(v){
- const R=+S.range;if(!R||!v.fuel)return null;
+ const R=+fuelR();if(!R||!v.fuel)return null;
  const tot=cum(v)[v.pts.length-1],lim=R*1000*RES,stops=[],risk=[];let at=0;
  while(tot-at>lim){
   const c=v.fuel.filter(s=>s.m>at+100&&s.m<=at+lim);
@@ -1302,9 +1306,9 @@ function fuelPlan(v){
 }
 function fuelHtml(v){
  let o='';
- if(!S.range)return`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
+ if(!fuelR())return`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
  if(!v)return'';
- if(!S.range)return o+`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
+ if(!fuelR())return o+`<p class="note">${tx('Indiquez l’autonomie de la moto pour repérer les tronçons sans station-service.')}</p>`;
  if(!v.fuel)return o+`<p class="note">${v.fuelErr?tx('Stations non vérifiées ({e}).',{e:esc(v.fuelErr)}):v.an?tx('Recherche des stations-service…')+(v.fuelProg?' ('+v.fuelProg+')':''):''}</p>`;
  const p=fuelPlan(v),km=m=>Math.round(m/1000);
  o+=`<p class="note">${tx(v.fuel.length===1?'1 station le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).':'{n} stations le long du tracé. Départ avec le plein, alerte au-delà de {l} km sans station (20 % de réserve).',{n:v.fuel.length,l:km(p.lim)})}</p>`;
@@ -1414,12 +1418,12 @@ const months=s=>s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b
 // lance les compléments manquants de la variante choisie (un à la fois, après le calcul)
 async function detLoad(){
  const v=variants[sel];if(!v||busy||!v.an||DETRUN.has(v))return;
- if(v.el&&v.osm&&(v.fuel||!S.range))return;
+ if(v.el&&v.osm&&(v.fuel||!fuelR()))return;
  DETRUN.add(v);
  try{
   if(!v.el&&!v.elErr){try{await elev(v)}catch(e){v.elErr=e.message}if(v===variants[sel])renderDet();saveLast()}
   if(!v.osm&&!v.osmErr){try{await osmChecks(v)}catch(e){v.osmErr=e.message}if(v===variants[sel]){renderDet();drawDet()}saveLast()}
-  if(S.range&&!v.fuel&&!v.fuelErr){try{await fuelLoad(v,(k,n)=>{if(n>1){v.fuelProg=k+'/'+n;if(v===variants[sel])renderDet()}})}catch(e){v.fuelErr=e.message}v.fuelProg=null;if(v===variants[sel]){renderDet();drawDet()}saveLast()}
+  if(fuelR()&&!v.fuel&&!v.fuelErr){try{await fuelLoad(v,(k,n)=>{if(n>1){v.fuelProg=k+'/'+n;if(v===variants[sel])renderDet()}})}catch(e){v.fuelErr=e.message}v.fuelProg=null;if(v===variants[sel]){renderDet();drawDet()}saveLast()}
  }finally{DETRUN.delete(v)}
 }
 const detCur=[];let detMk=null,detMks=[];
