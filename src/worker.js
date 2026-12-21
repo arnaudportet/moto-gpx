@@ -76,10 +76,10 @@ export default {
 };
 
 // ---------- modèles open source autorisés (Workers AI, offre gratuite)
-const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'qwen3-30b': '@cf/qwen/qwen3-30b-a3b-fp8', 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct' };
+const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct' };
 const AI_DEFAULT = 'glm-4.7-flash';
 // neurons par million de jetons [lus, écrits] (grille Workers AI, déc. 2026) : sert au plafond global du jour
-const AI_RATE = { 'glm-4.7-flash': [5500, 36400], 'gpt-oss-120b': [31818, 68182], 'gpt-oss-20b': [18182, 27273], 'llama-3.3-70b': [26668, 204805], 'gemma-4-26b': [9091, 27273], 'qwen3-30b': [4625, 30475], 'mistral-small-3.1': [31876, 50488] };
+const AI_RATE = { 'glm-4.7-flash': [5500, 36400], 'gpt-oss-120b': [31818, 68182], 'gpt-oss-20b': [18182, 27273], 'llama-3.3-70b': [26668, 204805], 'gemma-4-26b': [9091, 27273], 'mistral-small-3.1': [31876, 50488] };
 
 // ---------- API
 async function api(req, env, route, url) {

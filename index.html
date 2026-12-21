@@ -141,7 +141,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 .mk .ic{width:20px;height:20px}#wps .num .ic{width:16px;height:16px}
 #legend details{margin-top:2px;border-top:1px solid var(--line);padding-top:2px}#legend summary{cursor:pointer;font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);list-style-position:inside}
 #legend .dot{width:20px;height:20px;border-radius:50%;background:var(--lime);color:#1d2a36;display:inline-grid;place-items:center;flex:none;margin:0 3px}#legend .dot .ic{width:13px;height:13px}
-#legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}
+#legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}#legend .dot.c{background:#fff;color:#1d2a36;border:1.5px solid #1d2a36}#legend details{max-height:40vh;overflow:auto}#legend small{color:var(--mute)}
 #pk-help{flex:none;background:none;border:0;color:#fff;min-height:40px;padding:6px}#pk-help .ic{width:24px;height:24px;margin:0}
 .var .top b{font-size:16px;flex:1}
 .var .score{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--sky);color:#14273a;font-size:26px;font-weight:800;line-height:1}
@@ -181,7 +181,7 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.
 body.wel-on{overflow:hidden}
 label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 .fuelrow{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.fuelrow label{flex:1;display:flex;align-items:center;gap:8px}.fuelrow input{width:96px;font-size:16px;text-align:right}
-.detmk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#fff;box-shadow:0 1px 4px #0004}.detmk .ic{width:15px;height:15px}
+.detmk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#fff;box-shadow:0 1px 4px #0004}.detmk .ic{width:15px;height:15px}.detmk.pass{width:20px;height:20px;background:#fff;color:#1d2a36;border-width:1.5px}.detmk.pass .ic{width:12px;height:12px}
 #rb{display:none}
 @media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}
  body.rb-on #rb{display:block;font:10.5pt/1.3 system-ui,sans-serif;color:#111}
@@ -215,9 +215,9 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 .chip{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
 .badge.slow{background:#f3d9d6;color:var(--wine)}
 #mcards{position:fixed;z-index:4;left:412px;bottom:28px;display:flex;align-items:flex-end;gap:8px;max-width:calc(100vw - 500px)}
-#elev{background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;width:320px;max-width:100%}#elev[hidden]{display:none}#elev:not([open]){width:auto}#elev:not([open]) summary small{margin-left:8px}
+#elev{background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;width:250px;max-width:100%}#elev[hidden]{display:none}#elev:not([open]){width:auto}#elev:not([open]) summary small{margin-left:8px}
 #elev summary{cursor:pointer;font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);display:flex;align-items:center;gap:6px}#elev summary .ic{width:16px;height:16px}#elev summary small{margin-left:auto;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:3px}
-#elev .prof{height:90px;margin-top:6px}#elev .dnum span{padding:5px 6px;font-size:11px}#elev .dnum b{font-size:14px}#elev .cols{font-size:12px;margin:6px 0 0}#elev #prof-rng{min-height:22px}
+#elev .prof{height:58px;margin-top:6px}#elev .pax{margin:0 2px 4px}#elev .dline{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute)}#elev .dline b{color:var(--ink);font-weight:700}#elev .dline .ic{width:14px;height:14px;vertical-align:-2px}#elev #prof-rng{min-height:18px;margin:2px 0 0}
 #legend{background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;line-height:1.5;max-width:260px}
 #legend[hidden]{display:none}
 #legend div{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -291,7 +291,7 @@ nav button{font-size:13px;padding:10px 2px}
  #fab button{min-height:40px;padding:6px 10px;white-space:nowrap}#fab .t{display:none}
  #mcards{left:10px;bottom:auto;top:calc(116px + env(safe-area-inset-top));flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 80px)}
  #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
- #elev{width:min(300px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
+ #elev{width:min(230px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
  #legend i{width:18px}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
@@ -351,7 +351,7 @@ nav button{font-size:13px;padding:10px 2px}
    <div id="ai-run" hidden><i></i><span>Réflexion…</span></div>
    <div id="ai-ex"></div>
    <form id="ai-form"><textarea id="ai-q" rows="3" placeholder="Ex. : boucle de 180 km au départ de Bergbieten, 2 cols des Vosges, pause café vers midi, pas d'autoroute" aria-label="Votre demande"></textarea>
-    <div class="row"><button class="pri" data-ic="send" id="ai-send">Demander</button><button type="button" data-ic="plus" id="ai-new">Nouvelle demande</button></div></form>
+    <div class="row"><button class="pri" data-ic="send" id="ai-send">Envoyer</button><button type="button" data-ic="plus" id="ai-new">Nouvelle demande</button></div></form>
    <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <span id="ai-left"></span></p>
    <label class="chk"><input type="checkbox" id="ai-consent">Enregistrer mes conversations avec l'assistant pour l'améliorer (relues seulement par le gestionnaire de Bikap GPX)</label>
    <div class="fuelrow" id="ai-mrow" hidden><label for="ai-model">Modèle (gestionnaire)</label><select id="ai-model"></select></div>
@@ -663,7 +663,9 @@ const dayNo=i=>1+S.wps.slice(1,i).filter(w=>w.kind==='night').length;
 function updDays(){
  const d=dayInfo();if(d){const t=Object.values(d);document.querySelectorAll('#wps li.day .dtx').forEach((e,k)=>{if(t[k])e.textContent=t[k]})}
  const s=sched(),n=S.wps.length;
- document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.textContent=!w?'':i===0?clock(w.dep):clock(w.arr)+dayTag(w.day)});
+ // boucle : départ et arrivée au même endroit, une seule étiquette « 09:00 → 12:31 » pour ne pas superposer les heures
+ const loop=n>2&&hav(wpp(S.wps[0]),wpp(S.wps[n-1]))<300;
+ document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.textContent=!w?'':i===0?clock(w.dep)+(loop&&s.wp[n-1]?' → '+clock(s.wp[n-1].arr)+dayTag(s.wp[n-1].day):''):loop&&i===n-1?'':clock(w.arr)+dayTag(w.day)});
  $('deprow').classList.toggle('need',!S.dep&&n>=2);$('dep-hint').hidden=!!S.dep;
 }
 function renderWps(){
@@ -1158,7 +1160,7 @@ function scoreAll(){
  variants.forEach((v,i)=>v.best=i===best);
  if(!picked||sel<0)sel=best;
 }
-const fmtT=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
+const fmtT=s=>{s=Math.round(s/60)*60;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
 function renderVars(){
  const box=$('vars');
  if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();renderDet();return}
@@ -1176,15 +1178,22 @@ function pick(i,fit){sel=i;picked=true;renderVars();drawVars();if(fit)fitAll();r
 let legOpen=!mob();
 $('elev').open=!mob();
 // liste « POI » : seulement les repères présents sur la carte (arrêts demandés, étapes de guidage) ; rien s'il n'y en a pas
-function poiLegend(){
+// cols traversés qui ne sont pas déjà une étape du parcours
+function passOn(v){const wn=new Set(S.wps.map(w=>String(w.name||'').toLowerCase()));return(v?.osm?.pass||[]).filter(p=>p.m<=(v.dist*1000+50)&&!wn.has(String(p.name).toLowerCase()))}
+// bloc POI : tout ce qui est repéré sur le trajet en cours (étapes demandées, cols traversés, repères de la carte)
+function poiLegend(v){
  const mid=S.wps.slice(1,-1),kinds=Object.keys(KIND).filter(k=>mid.some(w=>w.kind===k)),guide=mid.some(w=>!KIND[w.kind]);
- if(!kinds.length&&!guide)return'';
- return`<details${legOpen?' open':''}><summary>${tx('POI')}</summary>`+kinds.map(k=>`<div>${k==='night'?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot">${ico(KIND[k].ic)}</span>`}<span>${KIND[k].t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')+'</details>';
+ const ps=v?passOn(v):[],dk=v?[...new Set(detItems(v).map(x=>x.k))].filter(k=>FEAT[k]):[];
+ if(!kinds.length&&!guide&&!ps.length&&!dk.length)return'';
+ const n=kinds.length+(guide?1:0)+ps.length+dk.length;
+ return`<details${legOpen?' open':''}><summary>${tx('POI')} (${n})</summary>`+kinds.map(k=>`<div>${k==='night'?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot">${ico(KIND[k].ic)}</span>`}<span>${KIND[k].t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')
+  +ps.map(p=>`<div><span class="dot c">${ico('mountain')}</span><span>${esc(p.name)}${p.ele?' '+p.ele+' m':''} <small>· km ${Math.round(p.m/1000)}</small></span></div>`).join('')
+  +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${tx(FEAT[k].t)}</span></div>`).join('')+'</details>';
 }
 function legend(){
  const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
  L.hidden=false;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+poiLegend();
+ L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+poiLegend(v);
  const dt=L.querySelector('details');if(dt)dt.ontoggle=e=>legOpen=e.target.open;
 }
 function drawVars(){legend();
@@ -1368,8 +1377,7 @@ function renderDet(){
   e+=`<div class="prof"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" id="prof-svg"><polygon points="0,${HH} ${line} ${W},${HH}" style="fill:var(--sky);fill-opacity:.55"/><polyline points="${line}" fill="none" stroke="#2D6CB0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${passes.map(p=>`<line x1="${(p.m/tot*W).toFixed(1)}" x2="${(p.m/tot*W).toFixed(1)}" y1="0" y2="${HH}" stroke="#1d2a36" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}<line id="prof-cur" x1="-5" x2="-5" y1="0" y2="${HH}" stroke="#E33024" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="pmax">${mx} m</span><span class="pmin">${mn} m</span><span class="ptip" id="prof-tip" hidden></span></div>`;
   e+=`<input type="range" id="prof-rng" min="0" max="1000" value="0" aria-label="${tx('Position sur le parcours')}">`;
   e+=`<div class="pax"><span>0 km</span><span>${Math.round(tot/2000)} km</span><span>${Math.round(tot/1000)} km</span></div>`;
-  e+=`<div class="dnum"><span>${ico('trending-up')}<b>${v.el.up.toLocaleString(LOC)} m</b>${tx('Dénivelé positif')}</span><span>${ico('trending-down')}<b>${v.el.down.toLocaleString(LOC)} m</b>${tx('Dénivelé négatif')}</span><span>${ico('mountain')}<b>${mx.toLocaleString(LOC)} m</b>${tx('Altitude max')}</span></div>`;
-  if(passes.length)e+=`<p class="cols">${ico('mountain')}<span>${passes.map(p=>`<b>${esc(p.name)}</b>${p.ele?' '+p.ele+' m':''} <small>(km ${Math.round(p.m/1000)})</small>`).join(' · ')}</span></p>`;
+  e+=`<div class="dline"><span title="${tx('Dénivelé positif')}">${ico('trending-up')} <b>${v.el.up.toLocaleString(LOC)} m</b></span><span title="${tx('Dénivelé négatif')}">${ico('trending-down')} <b>${v.el.down.toLocaleString(LOC)} m</b></span><span title="${tx('Altitude max')}">${ico('mountain')} <b>${mx.toLocaleString(LOC)} m</b></span></div>`;
  $('elev-s').innerHTML=`${ico('mountain')} ${tx('Dénivelé')} <small>${ico('trending-up')}${v.el.up.toLocaleString(LOC)} m</small>`;
  }
  else if(v.elErr)o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):''}</p>`;
@@ -1396,6 +1404,7 @@ function drawDet(){
  const s=mapOK&&map.getSource('det');if(!s)return;if(variants.length)legend();const v=variants[sel];
  detMks.forEach(m=>m.remove());detMks=[];
  if(v)detItems(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=tx(f.t);el.innerHTML=ico(f.ic);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
+ if(v)passOn(v).slice(0,40).forEach(p=>{const el=document.createElement('div');el.className='detmk pass';el.title=p.name+(p.ele?' '+p.ele+' m':'');el.innerHTML=ico('mountain');detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,p.m)).addTo(map))});
  s.setData(fc(v?detItems(v).filter(x=>x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
 }
 // étape déplacée : seuls les deux tronçons qui la touchent sont recalculés (préférence de la variante choisie) ; le reste du tracé ne bouge pas
@@ -2070,12 +2079,29 @@ Champs :
 - question : pour intent "ask" seulement, une question courte dans la langue du motard.
 Une boucle sans longueur → intent "ask". Si un parcours précédent est donné, la nouvelle demande le modifie : renvoie tous les champs, mis à jour.`;
 function aiJson(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'');const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<i)return null;try{return JSON.parse(t.slice(i,j+1))}catch(e){return null}}
+// faits lisibles pour la rédaction : pas de noms de champs, durées en « h »
+function aiBrief(f,x){const v=f.variant||{},L=[],nb=n=>String(n).replace('.',','),K={col:'col',pause:'pause café',poi:'lieu à voir',night:'nuit',fuel:'plein'};
+ L.push(`Départ : ${f.start}`+(f.destination?` ; arrivée : ${f.destination}`:' ; boucle avec retour au départ'));
+ if(f.requested_km){const ok=f.within_15_percent;L.push(`Longueur demandée : ${f.requested_km} km ; longueur calculée : ${f.dist_km} km`);if(!ok)L.push(`Attention : la longueur s'écarte de plus de 15 % de la demande`)}else L.push(`Longueur : ${f.dist_km} km`);
+ L.push(`Durée de roulage : ${fmtT(f.duration_min*60)}`);
+ const et=v.estimated_times||[];if(et.length)L.push('Horaires estimés : '+et.map(e=>`${e.waypoint} ${e.arrival}`).join(', '));
+ L.push('Étapes : '+((f.stops||[]).map(s=>`${s.name} (${K[s.kind]||'passage'})`).join(', ')||'aucune'));
+ if(f.cols_requested)L.push(`Cols : ${f.cols_found} sur ${f.cols_requested} demandés`+(f.cols_found<f.cols_requested?' (Attention : il en manque)':''));
+ if(x&&x.cafe&&f.cafe_found===false)L.push('Attention : aucune pause café trouvée sur ce parcours');
+ if(f.must_pass_not_found>0)L.push(`Attention : ${f.must_pass_not_found} lieu(x) demandé(s) introuvable(s)`);
+ if(v.curve_index_0_200!=null)L.push(`Indice de virages : ${v.curve_index_0_200} sur 200`);
+ if(v.highway_pct)L.push(`Part d'autoroute : ${v.highway_pct} %`);
+ if(v.ridden_twice_km>2)L.push(`Attention : ${nb(v.ridden_twice_km)} km de route empruntés deux fois (aller-retour)`+((v.ridden_twice_sections||[]).length?' près de '+[...new Set(v.ridden_twice_sections.map(r=>r.near_waypoint))].join(', '):''));
+ return L.join('\n')}
 async function aiPipeline(q,consent,model){
  aiStep('Lecture de la demande');
  const ctx=`Position connue : ${S.wps[0]?S.wps[0].name:(favs().find(f=>/position/i.test(f.title))||{}).city||'inconnue'}. Heure de départ enregistrée : ${S.dep||'aucune'}.`+(aiParams?`\nParcours précédent (JSON) : ${JSON.stringify(aiParams)}`:'');
- const r1=await call('ai',{messages:[{role:'system',content:AI_X_SYS},{role:'user',content:ctx+'\n\nDemande : '+q}],response_format:{type:'json_schema',json_schema:{name:'demande',schema:AI_X_SCHEMA}},max_tokens:700,conv:aiConv,consent,model,newq:true});
+ const m1=[{role:'system',content:AI_X_SYS},{role:'user',content:ctx+'\n\nDemande : '+q}];
+ let r1=await call('ai',{messages:m1,response_format:{type:'json_schema',json_schema:{name:'demande',schema:AI_X_SCHEMA}},max_tokens:2000,conv:aiConv,consent,model,newq:true});
  if(r1.left!=null)aiLeft=r1.left;
- const x=aiJson(r1.message&&r1.message.content);if(!x||!x.intent)return false;
+ let x=aiJson(r1.message&&r1.message.content);
+ if(!x||!x.intent){r1=await call('ai',{messages:m1.concat([{role:'user',content:'Réponds uniquement par l’objet JSON demandé, sans autre texte.'}]),max_tokens:2500,conv:aiConv,consent,model,newq:false});x=aiJson(r1.message&&r1.message.content)}
+ if(!x||!x.intent)return false;
  if(x.intent==='other')return false;
  if(x.intent==='loop'&&!(+x.length_km>0))x.intent='ask',x.question=x.question||tx('Quelle longueur de boucle veux-tu, en km ?');
  if(x.intent!=='ask'&&!x.departure_time&&!S.dep){x.intent='ask';x.question=tx('À quelle heure veux-tu partir ?')}
@@ -2084,7 +2110,7 @@ async function aiPipeline(q,consent,model){
  const facts=x.intent==='loop'?await buildLoop({...x,allow_highways:x.avoid_highways===false}):await buildRoute(x);
  aiStep('Rédaction du résumé');
  const lang={fr:'français',en:'anglais',de:'allemand',es:'espagnol',it:'italien'}[LANG]||'français';
- const r2=await call('ai',{messages:[{role:'system',content:`Tu es le copilote moto de Bikap GPX. Écris en ${lang}, en 80 mots au plus, sans titre ni liste, un résumé chaleureux du parcours calculé par l'app, puis une idée d'ajustement. Utilise UNIQUEMENT les faits donnés (distance, durée, étapes, indice de virages de 0 à 200). Si within_15_percent vaut false, si un col ou la pause manque, ou si ridden_twice_km dépasse 2, dis-le franchement. N'invente aucun lieu ni chiffre.`},{role:'user',content:`Demande du motard : ${q}\nFaits calculés par l'app : ${JSON.stringify(facts)}`}],max_tokens:600,conv:aiConv,consent,model,newq:false});
+ const r2=await call('ai',{messages:[{role:'system',content:`Tu es le copilote moto de Bikap GPX. Écris en ${lang}, en 80 mots au plus, sans titre ni liste, un résumé chaleureux du parcours calculé par l'app, puis une idée d'ajustement. Utilise UNIQUEMENT les faits donnés, avec les chiffres et les durées tels qu'ils sont écrits (par exemple « 3 h 00 », jamais en minutes). Si une ligne commence par « Attention », dis-le franchement. N'invente aucun lieu ni chiffre, et n'écris jamais de nom technique ou de variable.`},{role:'user',content:`Demande du motard : ${q}\nFaits calculés par l'app :\n${aiBrief(facts,x)}`}],max_tokens:1200,conv:aiConv,consent,model,newq:false});
  const t=String(r2.message&&r2.message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim()||tx('Parcours calculé.');
  aiMsgs.push({role:'user',content:q},{role:'assistant',content:t});aiFinal(t,consent);return true;
 }
@@ -2175,7 +2201,7 @@ $('ai-log').addEventListener('click',async e=>{const b=e.target.closest('[data-r
  w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
  try{await call('ai/rate',{conv:w.dataset.conv,rating:+b.dataset.rate});toast(tx('Merci, c’est noté.'))}catch(err){toast(err.message)}});
 const AI_OAI=AI_TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}}));
-$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiParams=null;$('ai-log').innerHTML='';aiRender()};
+$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiParams=null;$('ai-log').innerHTML='';if(S.wps.length){S.wps=[];S.nameManual=false;changed()}aiRender()};
 $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
