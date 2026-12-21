@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Nom automatique du parcours : un code de 2 caractères tiré du tracé suit la date (ex. 261221-9T_Dangolsheim-Dangolsheim_130km), pour distinguer deux tracés différents avec les mêmes étapes.
 - Assistant IA ouvert aux bêta-testeurs inscrits (10 demandes par jour chacun).
 - Smartphone : la légende et le bloc POI tiennent dans une pastille « Légende · POI n » repliée, à côté de la pastille Dénivelé ; une seule des deux s'ouvre à la fois.
 - Recherche : les « Recherches récentes » ont une icône d'historique et un bouton Effacer, pour ne plus les confondre avec les favoris (étoile).
@@ -18,6 +19,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Les bêta-testeurs voyaient le menu « Modèle (gestionnaire) » et le bouton de téléchargement des conversations.
+- Le curseur du dénivelé suit maintenant le survol du profil.
 - Le point horaire du profil restait sur la carte après une nouvelle demande ou un changement de variante.
 - Changer de variante pouvait laisser la carte, la légende et le dénivelé de l'ancienne variante.
 - Mode sombre : l'icône et la longueur des tunnels étaient noires, donc invisibles.

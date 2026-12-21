@@ -170,6 +170,7 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.
 #acct .fb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:12px;border-radius:12px;background:var(--lime);color:#1d2a36;text-decoration:none;font-weight:700}
 #ai-log .msg.f{align-self:flex-start;font-size:13px;font-weight:600;background:var(--soft);border-left:4px solid var(--lime);margin-top:-4px}
 #ai-log .msg.a{white-space:pre-line}
+#ai-mrow[hidden],#ai-dl[hidden]{display:none!important}
 #ai-log .ai-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-2px 0 10px}#ai-log .ai-rate button{min-height:36px;padding:2px 10px;font-size:18px}#ai-log .ai-rate button[aria-pressed=true]{background:var(--lime)}#ai-log .ai-rate small{flex-basis:100%}
 #ai-model{font-size:16px;max-width:60%}
 #welcome{position:fixed;inset:0;z-index:50;overflow:auto;background:linear-gradient(160deg,#3C4F62,#2D6CB0);padding:calc(16px + env(safe-area-inset-top)) 14px 24px;-webkit-overflow-scrolling:touch}
@@ -405,7 +406,7 @@ nav button{font-size:13px;padding:10px 2px}
  <section class="pane" id="t-gpx" hidden>
   <h2>Nom du parcours</h2>
   <div class="row nm"><input id="g-name" value="Balade moto" aria-label="Nom du parcours"><button id="g-auto" title="Nom automatique : date, départ, arrivée, distance">Auto</button></div>
-  <p class="note">Nom automatique : AAMMJJ_Départ-Arrivée_XXkm. Modifiez-le librement, le bouton Auto le recalcule.</p>
+  <p class="note">Nom automatique : AAMMJJ-XY_Départ-Arrivée_XXkm. Modifiez-le librement, le bouton Auto le recalcule.</p>
   <button data-ic="device-floppy" id="save-rt2" style="width:100%">Enregistrer ce parcours dans les favoris</button>
   <h2>Format du fichier</h2>
   <div class="seg" id="fmt" style="--n:4">
@@ -1401,14 +1402,14 @@ function renderDet(){
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
   if(mob())setSheet('peek')});
  const svg=$('prof-svg');
- if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),H=v.el.h,i=Math.round(f*(H.length-1)),m=f*tot;
+ if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),H=v.el.h,i=Math.round(f*(H.length-1)),m=f*tot;if(!e.fromRange){const g=$('prof-rng');if(g)g.value=Math.round(f*1000)}
    $('prof-cur').setAttribute('x1',f*320);$('prof-cur').setAttribute('x2',f*320);
    const tip=$('prof-tip');const sc=sched(),tt=sc?sc.at(m):null;tip.textContent=`km ${(m/1000).toFixed(0)} · ${H[i]} m`+(tt?` · ${clock(tt.t)}${dayTag(tt.day)}`:'');tip.style.left=Math.min(r.width-70,Math.max(0,f*r.width-35))+'px';tip.hidden=false;
    if(mapOK){const p=ptAt(v,m);if(!detMk){const el=document.createElement('div');el.className='curmk';el.innerHTML='<span class="tlab"></span>';detMk=new maplibregl.Marker({element:el}).setLngLat(p).addTo(map)}else detMk.setLngLat(p);detMk.getElement().firstChild.textContent=tt?clock(tt.t)+dayTag(tt.day):''}};
   const out=()=>{$('prof-tip').hidden=true;$('prof-cur').setAttribute('x1',-5);$('prof-cur').setAttribute('x2',-5);if(detMk){detMk.remove();detMk=null}};
   svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=e=>{if(!rngOn)out()};
   // curseur : même suivi, pratique à la souris ou au clavier ; le point reste affiché tant que le curseur a été utilisé
-  const rg=$('prof-rng');let rngOn=false;rg.oninput=()=>{rngOn=true;const r=svg.getBoundingClientRect();mv({clientX:r.left+r.width*rg.value/1000})};svg.onpointerup=e=>{if(e.pointerType!=='mouse')setTimeout(out,1500)};svg.style.touchAction='none'}
+  const rg=$('prof-rng');let rngOn=false;rg.oninput=()=>{rngOn=true;const r=svg.getBoundingClientRect();mv({clientX:r.left+r.width*rg.value/1000,fromRange:true})};svg.onpointerup=e=>{if(e.pointerType!=='mouse')setTimeout(out,1500)};svg.style.touchAction='none'}
  detLoad();
 }
 // sur la carte : tronçons particuliers de la variante choisie
@@ -1580,13 +1581,15 @@ async function geoRun(){
 function renderWpsList(){S.wps.forEach((w,i)=>{const e=$('wp-n-'+i);if(e&&document.activeElement!==e)e.value=w.name})}
 // lieu pour le nom auto : le nom donné à l'étape s'il désigne un lieu (« Bergbieten »), sinon la commune trouvée
 const pl=w=>{const n=(w.name||'').trim(),own=n&&!w.auto&&!/[,\d]|^(Étape|Ma position)/.test(n)&&n.length<=30;return(own?n:w.city||n.split(',').pop()||'').trim().replace(/\s+/g,'')};
+// code de 2 caractères tiré du tracé lui-même : même tracé → même code, tracé différent → code différent (1 296 combinaisons)
+function trCode(v){let h=2166136261;const st=Math.max(1,Math.floor(v.pts.length/400));for(let i=0;i<v.pts.length;i+=st){const k=Math.round(v.pts[i][0]*1e4)+'|'+Math.round(v.pts[i][1]*1e4);for(let j=0;j<k.length;j++){h^=k.charCodeAt(j);h=Math.imul(h,16777619)>>>0}}return(h%1296).toString(36).toUpperCase().padStart(2,'0')}
 async function autoName(){
  const v=variants[sel];if(S.nameManual||!v||S.wps.length<2)return;
  const a=S.wps[0],b=S.wps[S.wps.length-1];
  await Promise.all([a,b].filter(w=>!w.city).map(place));
  if(S.nameManual||variants[sel]!==v)return;
  const d=new Date(),p2=x=>String(x).padStart(2,'0');
- S.name=`${p2(d.getFullYear()%100)}${p2(d.getMonth()+1)}${p2(d.getDate())}_${pl(a)}-${pl(b)}_${Math.round(v.dist)}km`;
+ S.name=`${p2(d.getFullYear()%100)}${p2(d.getMonth()+1)}${p2(d.getDate())}-${trCode(v)}_${pl(a)}-${pl(b)}_${Math.round(v.dist)}km`;
  $('g-name').value=S.name;save();
 }
 
