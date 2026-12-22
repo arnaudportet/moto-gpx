@@ -27,6 +27,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Boucles de l'assistant : la part de trajet en agglomération est mesurée avant de choisir la direction ; si la première direction dépasse 5 %, d'autres sont comparées et la moins urbaine est gardée.
+- Contournement des villes : une étape (souvent le départ) en ville n'exempte plus toute la traversée, seulement ses abords (1,5 km). La note /100 tient compte des km en agglomération quand le contournement est actif.
+- Résumé de l'assistant : un bon indice de virages est présenté comme un point fort, plus comme un avertissement ; les longs passages en ville et les cols introuvables sont signalés.
 - Assistant, boucles : les points de passage qui guident la boucle étaient posés géométriquement sur un cercle, parfois en mer. Ils sont maintenant accrochés à une vraie route proche, et la direction de la boucle est choisie pour rester sur terre (8 points du cercle vérifiés). Ils prennent le nom du lieu et ne sont plus annoncés comme des étapes dans le résumé.
 - Assistant : « ma position » (toutes langues) utilise la position GPS de l'appareil ; une simple réponse (heure, lieu) ne transforme plus une boucle en trajet A→B ; les champs déjà donnés (longueur, cols) sont gardés d'un tour à l'autre ; trajet de plus de 900 km à vol d'oiseau refusé avec un message clair ; messages d'erreur traduits.
 - Consignes (péages, autoroutes, bacs, routes non goudronnées) : les étapes sont accrochées à une route conforme (une étape posée sur un chemin de terre ne fait plus passer par ce chemin) ; une variante qui ne respecte pas une consigne est signalée sur sa carte et pénalisée dans la note.
