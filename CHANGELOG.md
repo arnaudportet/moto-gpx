@@ -27,6 +27,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Consignes (péages, autoroutes, bacs, routes non goudronnées) : les étapes sont accrochées à une route conforme (une étape posée sur un chemin de terre ne fait plus passer par ce chemin) ; une variante qui ne respecte pas une consigne est signalée sur sa carte et pénalisée dans la note.
+- Supprimer une étape tout juste ajoutée, avant « Recalculer », ne demande plus de recalcul : le trajet affiché est déjà à jour.
 - Changer de langue pendant un calcul rechargeait la page et perdait le calcul : le choix de langue est bloqué pendant le calcul (le fond de carte et le thème restent libres, ils n'interrompent rien).
 - Blocage quand le trajet restait affiché sans étapes (plus de recalcul possible) : on ne garde plus un trajet avec moins de deux étapes, et au chargement les étapes sont retrouvées depuis le dernier trajet.
 - Mode sombre : péages, frontières, gués et bacs lisibles dans « Détails de la variante choisie ».
