@@ -623,6 +623,7 @@ function addWp(lon,lat,name,city){
  if(city)w.city=city;else{if(!name)w.auto=1;place(w)}
  const W=S.wps,n=W.length;let at=n;
  const ra=variants.length?insAt(wpp(w)):null;
+ if(variants.length)w.dirty=1;
  if(ra!=null){W.splice(ra,0,w);return edited(insFix(ra,wpp(w),n))}
  if(variants.length){W.splice(at,0,w);return edited(insFix(at,wpp(w),n))}
  if(S.ins&&n>=2){
@@ -636,6 +637,8 @@ function changed(){save();renderWps();clearVars()}
 // on recale seulement la position des étapes sur chaque variante pour garder heures et jours
 let stale=false;
 function projIdx(v,p){const P=v.pts,st=P.length>30000?2:1;let bi=0,bd=Infinity;for(let i=0;i<P.length;i+=st){const d=hav(P[i],p);if(d<bd){bd=d;bi=i}}return bi}
+function delFix(i,n0){if(i===0&&S.wps[0])S.wps[0].dirty=1;else if(i===n0-1&&S.wps[i-1])S.wps[i-1].dirty=1;
+ return edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1)return;if(i>0&&i<n0-1)v.redo=(v.redo||[]).concat(v.legsEnd[i-1]);if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})}
 function edited(fix){
  save();
  if(variants.length){variants.forEach(v=>{try{fix&&fix(v)}catch(e){v.legsEnd=[]}});stale=true;if(detMk){detMk.remove();detMk=null}}
@@ -730,12 +733,12 @@ function renderWps(){
   const m=new maplibregl.Marker({element:el,draggable:!aiBusy&&!viewOnly,anchor:kind==='v'&&!nt?'center':'bottom',offset:off}).setLngLat(wpp(w)).addTo(map);
   let dragged=false;
   m.on('dragstart',()=>dragged=true);
-  m.on('dragend',()=>{lastMk=Date.now();const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);if(!variants.length){save();renderWps()}else{const n0=S.wps.length;edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1||i===0||i===n0-1)return;const L=v.legsEnd,lo=i>=2?L[i-2]:0,hi=i<L.length?L[i]:v.pts.length-1;L[i-1]=Math.max(lo,Math.min(hi,projIdx(v,[w.lon,w.lat])))})}setTimeout(()=>dragged=false,50)});
+  m.on('dragend',()=>{lastMk=Date.now();const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);if(!variants.length){save();renderWps()}else{w.dirty=1;const n0=S.wps.length;edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1||i===0||i===n0-1)return;const L=v.legsEnd,lo=i>=2?L[i-2]:0,hi=i<L.length?L[i]:v.pts.length-1;L[i-1]=Math.max(lo,Math.min(hi,projIdx(v,[w.lon,w.lat])))})}setTimeout(()=>dragged=false,50)});
   el.addEventListener('click',ev=>{ev.stopPropagation();lastMk=Date.now();if(dragged)return;
    const d=document.createElement('div');d.innerHTML=`<b>${i+1}. ${esc(w.name)}</b>${w.city&&!w.name.includes(w.city)?'<br>'+esc(w.city):''}<br><button class="fv">${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}</button> ${i>0&&i<n-1?`<button class="nt">${w.kind==='night'?tx('Ce n’est plus une fin de journée'):tx('Fin de journée (nuit)')}</button>`:''}<button class="rm">${tx('Supprimer cette étape')}</button>`;
    const pop=new maplibregl.Popup({offset:18,closeButton:true}).setLngLat(wpp(w)).setDOMContent(d).addTo(map);
    d.querySelector('.fv').onclick=()=>{pop.remove();toggleFav(wFav(w))};
-   d.querySelector('.rm').onclick=()=>{pop.remove();const n0=S.wps.length;S.wps.splice(i,1);edited(v=>{if(v.legsEnd.length!==n0-1)return;if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})};
+   d.querySelector('.rm').onclick=()=>{pop.remove();const n0=S.wps.length;S.wps.splice(i,1);delFix(i,n0)};
    const nb=d.querySelector('.nt');if(nb)nb.onclick=()=>{pop.remove();if(w.kind==='night')delete w.kind;else w.kind='night';save();renderWps();if(variants.length)legend();saveLast()}});
   return m;
  });
@@ -758,7 +761,7 @@ $('wps').addEventListener('click',e=>{
  if(a==='fav')return toggleFav(wFav(w[i]));
  if(a==='recalc')return route();
  const n0=w.length;
- if(a==='del'){w.splice(i,1);return edited(v=>{if(v.legsEnd.length!==n0-1)return;if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})}
+ if(a==='del'){w.splice(i,1);return delFix(i,n0)}
  if(a==='up')[w[i-1],w[i]]=[w[i],w[i-1]];
  if(a==='down')[w[i+1],w[i]]=[w[i],w[i+1]];
  edited(v=>{v.legsEnd=[]});
@@ -936,9 +939,14 @@ const QUICK={curvy:'country',fast:'fast',small:'small'};
 async function route(quick){
  if(S.wps.length<2||busy)return;
  const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
- const wasStale=stale;stale=false;renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=imported?[imported]:[];sel=imported?0:-1;picked=!!imported;renderVars();drawVars();
+ const wasStale=stale;stale=false;
+ // après modification des étapes, le trajet choisi sert de base : il est ajusté localement et reste choisi ; les autres variantes sont recalculées
+ let base=imported;const cur=variants[sel];
+ if(wasStale&&cur&&cur.legsEnd&&cur.legsEnd.length===S.wps.length-1)base=cur;
+ renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=base?[base]:[];sel=base?0:-1;picked=!!base;renderVars();drawVars();
  const errs=[];
- if(imported&&wasStale){try{if(await adjustImported(imported)){renderVars();drawVars()}}catch(e){errs.push(tx('Tracé importé')+' : '+e.message)}}
+ if(base&&wasStale){try{if(await adjustSel(base)){renderVars();drawVars()}}catch(e){errs.push(tx('Trajet choisi')+' : '+e.message);if(!base.imported){variants=[];sel=-1;picked=false}}}
+ S.wps.forEach(w=>delete w.dirty);save();
  // 1. variantes de base
  for(let k=0;k<PRE.length;k++){
   const p=PRE[k];status(tx('Variante {i} sur {n} : {name}…',{i:k+1,n:PRE.length,name:p.name}));
@@ -973,6 +981,8 @@ async function route(quick){
  else{status(tx('{n} variantes analysées.',{n:variants.length})+(errs.length?' '+tx('Incidents :')+' '+errs.join(' · '):''));fitAll()}
  peek();renderGpxInfo();saveLast();autoName();
 }
+// garde-fou : un tracé routier n'a jamais de ligne droite de plusieurs kilomètres entre deux points
+const MAXGAP=4000,gap=P=>{let m=0;for(let i=1;i<P.length;i++){const d=hav(P[i-1],P[i]);if(d>m)m=d}return m};
 function addVariant(t,name,preset){
  let pts=[],hwyKm=0,mans=[],legsEnd=[];
  t.legs.forEach((l,li)=>{
@@ -983,6 +993,7 @@ function addVariant(t,name,preset){
   });
  });
  const dist=t.summary.length,dur=t.summary.time;
+ if(gap(pts)>MAXGAP)return null;
  if(variants.some(v=>{const d0=v.rawDist??v.dist,t0=v.rawDur??v.dur;return Math.abs(d0-dist)/dist<.004&&Math.abs(t0-dur)/dur<.01}))return null;
  const v={name,preset,pts,dist,dur,rawDist:dist,rawDur:dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL[variants.length%VCOL.length]};
  deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);
@@ -1034,7 +1045,7 @@ function deSpur(v){
   }
   if(!found)break;
   const{a,b,L}=found,rm=b-a;
-  if(rm<=0)break;
+  if(rm<=0||hav(P[a],P[b])>120)break;
   P=P.slice(0,a+1).concat(P.slice(b+1));
   const fix=i=>i<=a?i:i>=b?i-rm:a;
   v.mans=v.mans.filter(m=>m.i<=a||m.i>=b).map(m=>({...m,i:fix(m.i)}));
@@ -1335,7 +1346,7 @@ function fuelHtml(v){
 // ajoute une station comme étape « plein » à sa place dans le parcours, puis recalcule seulement autour d'elle
 function fuelAdd(lon,lat,name,m){
  const v=variants[sel],W=S.wps,n=W.length;if(!v||aiBusy||viewOnly||busy)return;
- const p=[+lon,+lat],w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name,kind:'fuel'};
+ const p=[+lon,+lat],w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name,kind:'fuel',dirty:1};
  let at=insAt(p);if(at==null)at=Math.max(1,n-1);
  W.splice(at,0,w);edited(insFix(at,p,n));renderDet();drawDet();
 }
@@ -1528,13 +1539,32 @@ async function reroute(i){
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
 
-// tracé importé : après modification des étapes, « Recalculer » ne refait que les tronçons autour des étapes
-// qui ne sont plus sur le tracé (station, étape ajoutée ou déplacée) ; le reste du tracé importé est gardé tel quel
-async function adjustImported(v){
+// « Recalculer » après modification des étapes : le trajet choisi (ou le tracé importé) est gardé et seulement ajusté
+// sur la plus petite partie possible : autour des étapes ajoutées ou déplacées (marquées dirty), et sur le tronçon
+// d'une étape supprimée (v.redo). Le reste du trajet ne bouge pas.
+async function spliceRoute(v,ia,ib,locs,p,inner){
+ const dd=await api('route',routeBody(p,{},locs)),C=cum(v);
+ let np=[],nm=[],ends=[];
+ dd.trip.legs.forEach((l,li)=>{const o=np.length-(li?1:0);const q=decode(l.shape);np=np.concat(li?q.slice(1):q);ends.push(np.length-1);
+  l.maneuvers.forEach(m=>{if(![1,2,3,4,5,6].includes(m.type))nm.push(manOf(m,ia+o+m.begin_shape_index))})});
+ if(gap(np)>MAXGAP)throw new Error(tx('tracé incohérent'));
+ const oldKm=(C[ib]-C[ia])/1000,delta=(np.length-1)-(ib-ia),oldT=v.dur*oldKm/Math.max(v.dist,.1);
+ v.pts=v.pts.slice(0,ia).concat(np,v.pts.slice(ib+1));
+ v.mans=(v.mans||[]).filter(m=>m.i<=ia).concat(nm,(v.mans||[]).filter(m=>m.i>=ib).map(m=>({...m,i:m.i+delta}))).sort((x,y)=>x.i-y.i);
+ v.legsEnd=v.legsEnd.map((e,j)=>j===inner?ia+ends[0]:e<=ia?e:e>=ib?e+delta:e);
+ v.dist+=dd.trip.summary.length-oldKm;v.dur+=dd.trip.summary.time-oldT;CUM.delete(v);
+}
+async function adjustSel(v){
  const W=S.wps,n=W.length;if(!v.legsEnd||v.legsEnd.length!==n-1)return 0;
- const pos=k=>k?v.legsEnd[k-1]:0,off=[];
- for(let k=0;k<n;k++){const i=k===n-1?Math.max(pos(k),v.pts.length-1):pos(k);if(hav(v.pts[k===n-1?v.pts.length-1:i],wpp(W[k]))>30)off.push(k)}
- const p=PRESETS.find(x=>x.id===QUICK.curvy)||PRESETS[3];let done=0;
+ const pos=k=>k?v.legsEnd[k-1]:0,p=v.preset||PRESETS.find(x=>x.id===QUICK.curvy)||PRESETS[3];let done=0;
+ // 1. étape supprimée : on refait seulement le tronçon qui passait par elle, entre ses deux voisines
+ const legs=[...new Set((v.redo||[]).map(c=>{let k=0;while(k<n-2&&pos(k+1)<=c)k++;return k}))].sort((a,b)=>b-a);
+ for(const k of legs){status(tx('Ajustement du trajet choisi entre « {a} » et « {b} »…',{a:W[k].name,b:W[k+1].name}));
+  await spliceRoute(v,pos(k),k+1===n-1?v.pts.length-1:pos(k+1),[W[k],W[k+1]],p,-1);if(k+1===n-1)v.legsEnd[n-2]=v.pts.length-1;done++}
+ v.redo=null;
+ // 2. étape ajoutée ou déplacée (et, sur un tracé importé, toute étape à plus de 30 m du tracé) : fenêtre autour d'elle
+ const off=[];
+ for(let k=0;k<n;k++){const i=k===n-1?v.pts.length-1:pos(k);if(W[k].dirty||v.imported&&hav(v.pts[i],wpp(W[k]))>30)off.push(k)}
  for(const k of off.reverse()){
   const C=cum(v),last=v.pts.length-1,i=k===n-1?last:pos(k),d=hav(v.pts[i],wpp(W[k])),win=Math.max(4000,2.5*d);
   const lo=k?C[pos(k-1)]:0,hi=k<n-1?C[pos(k+1)]:C[last];
@@ -1543,20 +1573,12 @@ async function adjustImported(v){
   if(k<n-1){const mb=Math.min(hi,C[i]+win);ib=ia;while(ib<last&&C[ib+1]<=mb)ib++}
   if(k>0&&k<n-1&&ib<=ia)continue;
   const locs=(k===0?[]:[{lon:v.pts[ia][0],lat:v.pts[ia][1]}]).concat([W[k]],k===n-1?[]:[{lon:v.pts[ib][0],lat:v.pts[ib][1]}]);
-  status(tx('Ajustement du tracé importé autour de « {name} »…',{name:W[k].name}));
-  const dd=await api('route',routeBody(p,{},locs));
-  let np=[],nm=[],ends=[];
-  dd.trip.legs.forEach((l,li)=>{const o=np.length-(li?1:0);const q=decode(l.shape);np=np.concat(li?q.slice(1):q);ends.push(np.length-1);
-   l.maneuvers.forEach(m=>{if(![1,2,3,4,5,6].includes(m.type))nm.push(manOf(m,ia+o+m.begin_shape_index))})});
-  const oldKm=(C[ib]-C[ia])/1000,delta=(np.length-1)-(ib-ia),oldT=v.dur*oldKm/Math.max(v.dist,.1);
-  v.pts=v.pts.slice(0,ia).concat(np,v.pts.slice(ib+1));
-  v.mans=(v.mans||[]).filter(m=>m.i<=ia).concat(nm,(v.mans||[]).filter(m=>m.i>=ib).map(m=>({...m,i:m.i+delta}))).sort((x,y)=>x.i-y.i);
-  v.legsEnd=v.legsEnd.map((e,j)=>j===k-1?ia+ends[0]:e<=ia?e:e>=ib?e+delta:e);
-  if(k===n-1)v.legsEnd[n-2]=v.pts.length-1;
-  v.dist+=dd.trip.summary.length-oldKm;v.dur+=dd.trip.summary.time-oldT;done++;
+  status(tx('Ajustement du trajet choisi autour de « {name} »…',{name:W[k].name}));
+  await spliceRoute(v,ia,ib,locs,p,k-1);
+  if(k===n-1)v.legsEnd[n-2]=v.pts.length-1;done++;
  }
- if(done){CUM.delete(v);v.curv=curviness(v.pts);cali(v);v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
-  if(!v.name.endsWith(tx(' · ajusté')))v.name+=tx(' · ajusté')}
+ if(done){if(!v.imported)deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
+  const t=v.imported?tx(' · ajusté'):tx(' · modifiée');if(!v.name.endsWith(t))v.name+=t}
  return done;
 }
 // mode Sinueux : pour chaque tronçon entre deux étapes, on essaie aussi deux détours (à gauche et à droite de la ligne droite)
@@ -1571,7 +1593,7 @@ async function curvyPlus(p){
   if(L>8000){
    const mid=[(a.lon+b.lon)/2,(a.lat+b.lat)/2],h=bearing(wpp(a),wpp(b)),o=Math.min(25000,Math.max(3000,.2*L));
    for(const side of[90,-90]){try{const c=destPt(mid,h+side,o/1000),t=(await api('route',{...routeBody(p,{},[a,b]),locations:[{lat:a.lat,lon:a.lon,type:'break'},{lat:c[1],lon:c[0],type:'through'},{lat:b.lat,lon:b.lon,type:'break'}]})).trip;
-     if(t.legs.length!==1||t.summary.length>bl*1.4)continue;const cc=ev(t.legs[0]);if(cc>bc*1.08){best=t.legs[0];bc=cc;bs=t.summary}}catch(e){}}
+     if(t.legs.length!==1||t.summary.length>bl*1.4)continue;const x={pts:decode(t.legs[0].shape)};twice(x);if(x.twiceKm>.3||gap(x.pts)>MAXGAP)continue;const cc=ev(t.legs[0]);if(cc>bc*1.08){best=t.legs[0];bc=cc;bs=t.summary}}catch(e){}}
   }
   legs.push(best);tl+=bs.length;tt+=bs.time;toll=toll||!!bs.has_toll;
  }
@@ -2434,7 +2456,7 @@ aiRender();
 loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
 {const q=new URLSearchParams(location.search),p=q.get('p'),ex=q.get('ex');if(p)openShare(p);else if(ex)openExample(+ex-1);else{let seen=null;try{seen=localStorage.getItem(WELC)}catch(e){}if(!seen&&S.wps.length<2)welcome(true)}}
-window.__moto={S,variants:()=>variants,rbRows,tulip,buildLoop:a=>buildLoop(a),cali,reroute,gpx,shaping,route,pick,deSpur,twice,autoName,openRoute,routes,favs};
+window.__moto={S,variants:()=>variants,sel:()=>sel,addWp,rbRows,tulip,buildLoop:a=>buildLoop(a),cali,reroute,gpx,shaping,route,pick,deSpur,twice,autoName,openRoute,routes,favs};
 }
 </script>
 </body>

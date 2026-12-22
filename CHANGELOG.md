@@ -37,6 +37,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- « Recalculer » après ajout, déplacement ou suppression d'étapes : le trajet choisi reste la base et n'est recalculé que sur la plus petite partie concernée (autour de l'étape, ou le seul tronçon d'une étape supprimée) ; il reste choisi, les autres variantes sont refaites à côté.
+- Garde-fous contre les tracés aberrants : « Sinueux + » refuse les détours en cul-de-sac (aller-retour), toute variante avec un saut en ligne droite de plus de 4 km est écartée.
 - Gestionnaire : tableau « Statistiques bêta » dans Favoris (comptes, dernière visite, appareils, parcours, demandes IA et notes, messages, partages), visible par le gestionnaire seul ; dernière visite enregistrée (migration 0007).
 - Favoris : parcours et adresses dans une zone défilante avec recherche ; parcours triables (date, nom, distance) et rangeables dans des dossiers repliables (« Ranger dans un dossier »), synchronisés avec le compte.
 - Étapes : toucher l'icône d'une étape intermédiaire ouvre le choix de son type : passage sans arrêt (guide seulement le tracé), pause (+30 min), lieu à voir (+15 min), plein (+10 min), col, ou fin de journée (le jour suivant repart à l'heure de départ). Le tracé n'est pas recalculé, les horaires et les jours se mettent à jour.
