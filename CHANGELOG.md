@@ -27,6 +27,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- « Au plus court » ignorait les consignes (péages, autoroutes, bacs, non goudronné) : corrigé. L'assistant choisit d'abord une variante qui respecte toutes les consignes et signale celles qui ne le sont pas.
+- Résumé de l'assistant : cols introuvables annoncés clairement ; l'idée d'ajustement est fournie par l'app, en rapport avec le parcours.
 - Boucles de l'assistant : la part de trajet en agglomération est mesurée avant de choisir la direction ; si la première direction dépasse 5 %, d'autres sont comparées et la moins urbaine est gardée.
 - Contournement des villes : une étape (souvent le départ) en ville n'exempte plus toute la traversée, seulement ses abords (1,5 km). La note /100 tient compte des km en agglomération quand le contournement est actif.
 - Résumé de l'assistant : un bon indice de virages est présenté comme un point fort, plus comme un avertissement ; les longs passages en ville et les cols introuvables sont signalés.
