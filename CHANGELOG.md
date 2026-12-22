@@ -27,6 +27,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Assistant : recherche de lieux plus solide (requêtes espacées, gardées en mémoire, réessayées, second service en secours).
+- Banc d'essai : s'arrête si la recherche de lieux est en panne et reprend là où il en était ; appels d'outils mal formés de certains modèles acceptés ; boucles plus rapides.
 - Voyages de plus de 1 500 km à vol d'oiseau : calculés par tronçons au lieu d'être refusés par le serveur de calcul.
 - « Au plus court » ignorait les consignes (péages, autoroutes, bacs, non goudronné) : corrigé. L'assistant choisit d'abord une variante qui respecte toutes les consignes et signale celles qui ne le sont pas.
 - Résumé de l'assistant : cols introuvables annoncés clairement ; l'idée d'ajustement est fournie par l'app, en rapport avec le parcours.

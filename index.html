@@ -1795,10 +1795,10 @@ async function geoRun(){
  if(geoBusy)return;geoBusy=true;
  while(geoQ.length){const[w,res]=geoQ.shift();if(w.city){res();continue}
   let city='',label='';
-  try{const r=await fetch(`https://photon.komoot.io/reverse?lang=fr&lon=${w.lon}&lat=${w.lat}`);if(!r.ok)throw 0;const p=((await r.json()).features[0]||{}).properties||{};
+  try{const p=((await photon(`reverse?lang=fr&lon=${w.lon}&lat=${w.lat}`)).features[0]||{}).properties||{};
    city=p.city||p.town||p.village||(p.osm_key==='place'?p.name:'')||p.locality||p.district||p.county||'';
    const road=p.street?(p.housenumber?p.housenumber+' ':'')+p.street:'';label=road||(p.osm_key!=='place'&&p.name)||'';}
-  catch(e){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=fr&lat=${w.lat}&lon=${w.lon}`);const a=(await r.json()).address||{};
+  catch(e){try{const a=(await nomin(`reverse?format=jsonv2&zoom=16&accept-language=fr&lat=${w.lat}&lon=${w.lon}`)).address||{};
    city=a.city||a.town||a.village||a.municipality||a.hamlet||'';label=a.road?(a.house_number?a.house_number+' ':'')+a.road:''}catch(e2){}}
   if(city){w.city=city;if(w.auto){w.name=[label,city].filter(Boolean).join(', ');delete w.auto}save();if(S.wps.includes(w))renderWpsList()}
   res();
@@ -2245,10 +2245,30 @@ function aiFix(a){
 }
 // lieux par type autour d'un point via Photon (secours quand les serveurs Overpass sont en panne)
 const PH_TAG={mountain_pass:['mountain_pass'],viewpoint:['tourism:viewpoint'],cafe:['amenity:cafe'],restaurant:['amenity:restaurant'],fuel:['amenity:fuel'],hotel:['tourism:hotel','tourism:guest_house','tourism:motel','tourism:camp_site'],castle:['historic:castle'],lake:['natural:water'],biker_spot:['amenity:cafe']};
+// services publics de recherche : une requête à la fois, espacées, gardées en mémoire et réessayées une fois ; sans cela, ils finissent par nous refuser
+const geoMem=new Map(),geoLane={};let geoFails=0;
+function geoGet(url,gap){
+ if(geoMem.has(url))return geoMem.get(url);
+ const host=new URL(url).host,prev=geoLane[host]||Promise.resolve();
+ const p=prev.catch(()=>{}).then(async()=>{for(let k=0;;k++){try{const r=await fetch(url,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('code '+r.status);return await r.json()}catch(e){if(k)throw e;await sleep(1500)}}});
+ geoLane[host]=p.catch(()=>{}).then(()=>sleep(gap));
+ geoMem.set(url,p);p.catch(()=>geoMem.delete(url));if(geoMem.size>400)geoMem.delete(geoMem.keys().next().value);
+ return p;
+}
+let phDown=0; // Photon en panne : on passe directement par Nominatim pendant 5 min
+const photon=async path=>{if(Date.now()<phDown)throw new Error('en panne');try{return await geoGet('https://photon.komoot.io/'+path,250)}catch(e){phDown=Date.now()+3e5;throw e}};
+const nomin=path=>geoGet('https://nominatim.openstreetmap.org/'+path,1100);
+// lieux portant un nom : Photon, sinon Nominatim ; coordonnées écrites en clair acceptées telles quelles
+async function geoFind(q,n){
+ const xy=/^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/.exec(q);if(xy)return[{name:String(q).trim(),city:'',region:'',type:'point',lat:+xy[1],lon:+xy[2]}];
+ const c=mapOK?map.getCenter():{lat:46,lng:6};
+ try{return(await photon(`api/?limit=${n}&lang=fr&lat=${c.lat.toFixed(1)}&lon=${c.lng.toFixed(1)}&location_bias_scale=0.2&q=`+encodeURIComponent(q))).features.map(f=>{const p=f.properties;return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' ')||String(q),city:p.city||p.town||p.village||'',region:[p.county,p.state,p.country].filter(Boolean).join(', '),type:p.osm_value,lat:+f.geometry.coordinates[1].toFixed(6),lon:+f.geometry.coordinates[0].toFixed(6)}})}
+ catch(e){try{return(await nomin(`search?format=jsonv2&addressdetails=1&limit=${n}&accept-language=fr&q=`+encodeURIComponent(q))).map(p=>{const a=p.address||{};return{name:p.name||String(p.display_name||q).split(',')[0],city:a.city||a.town||a.village||'',region:[a.county,a.state,a.country].filter(Boolean).join(', '),type:p.type,lat:+(+p.lat).toFixed(6),lon:+(+p.lon).toFixed(6)}})}
+  catch(e2){geoFails++;throw new Error('recherche de lieux indisponible pour le moment (deux services essayés) : ce n’est pas ta requête, inutile de la reformuler')}}
+}
 async function photonNear(kind,lat,lon,km){
- const tags=PH_TAG[kind]||[];const r=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&radius=${Math.min(60,km)}&limit=40&lang=fr&`+tags.map(t=>'osm_tag='+encodeURIComponent(t)).join('&'),{signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw new Error('code '+r.status);
- return(await r.json()).features.map(f=>({tags:{name:f.properties.name},lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
+ const tags=PH_TAG[kind]||[];const d=await photon(`reverse?lat=${lat}&lon=${lon}&radius=${Math.min(60,km)}&limit=40&lang=fr&`+tags.map(t=>'osm_tag='+encodeURIComponent(t)).join('&'));
+ return d.features.map(f=>({tags:{name:f.properties.name},lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
 }
 // lieux d'un type autour d'un point : Overpass (plusieurs serveurs), sinon Photon
 let ovpDown=0; // serveurs Overpass en panne : on passe directement par Photon pendant 10 min
@@ -2257,7 +2277,7 @@ async function placesNear(kind,lat,lon,km){
  const q=`[out:json][timeout:20];(node${sel_}(around:${m},${lat},${lon});way${sel_}(around:${m},${lat},${lon}););out center 80;`;
  // le premier serveur qui répond gagne ; une page d'erreur compte comme un échec de ce serveur
  const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)throw new Error('code '+r.status);const d=JSON.parse(await r.text());if(!Array.isArray(d.elements))throw new Error('réponse illisible');return d});
- let els;try{if(Date.now()<ovpDown)throw new Error('en panne');els=(await Promise.any(OVERPASS.map(ask))).elements}catch(e){if(Date.now()>=ovpDown)ovpDown=Date.now()+6e5;try{els=await photonNear(kind,lat,lon,km)}catch(e2){throw new Error('OpenStreetMap (Overpass et Photon) indisponible pour le moment')}}
+ let els;try{if(Date.now()<ovpDown)throw new Error('en panne');els=(await Promise.any(OVERPASS.map(ask))).elements}catch(e){if(Date.now()>=ovpDown)ovpDown=Date.now()+6e5;try{els=await photonNear(kind,lat,lon,km)}catch(e2){geoFails++;throw new Error('OpenStreetMap (Overpass et Photon) indisponible pour le moment')}}
  return els.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return la==null?null:{name:t.name||t['name:fr']||'',ele:t.ele?+t.ele:undefined,lat:+la.toFixed(5),lon:+lo.toFixed(5)}}).filter(x=>x&&x.name);
 }
 // ---------- boucle construite par l'app : le modèle transmet la demande, le code choisit cols et pause et règle la taille de la boucle
@@ -2272,20 +2292,20 @@ async function roadCheck(list){
  return list.filter(x=>onRoad[x.lon.toFixed(4)+x.lat.toFixed(4)]);
 }
 // un lieu nommé, cherché près du centre de la carte (Photon)
-async function geoOne(q){const c=mapOK?map.getCenter():{lat:46,lng:6};const r=await fetch(`https://photon.komoot.io/api/?limit=1&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(q));const f=r.ok?((await r.json()).features||[])[0]:null;if(!f)throw new Error('lieu introuvable : '+q);return{name:f.properties.name||String(q),lon:+f.geometry.coordinates[0].toFixed(6),lat:+f.geometry.coordinates[1].toFixed(6)}}
+async function geoOne(q){const f=(await geoFind(q,1))[0];if(!f)throw new Error('lieu introuvable : '+q);return{name:f.name,lon:f.lon,lat:f.lat}}
 // départ de l'assistant : lieu nommé ; « ma position » (toutes langues) = position GPS du téléphone ; sinon première étape, position enregistrée
 const MEPOS=/^(ma |my |mi |la mia |meine )?(position|location|posizione|ubicación|ubicacion|standort)(\s+actuelle|\s+actual|\s+attuale|\s+current)?$|^(ici|here|hier|aquí|aqui|qui)$|^(current|actual|aktuelle[nr]?) ?(position|location|standort)$/i;
 const isMe=t=>MEPOS.test(String(t||'').trim().replace(/[.!]$/,''));
-function gpsPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({name:tx('Ma position'),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+function gpsPos(){return new Promise(res=>{if(aiQuick||!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({name:tx('Ma position'),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
 async function aiDepart(a,mapFallback){
  const t=String(a.start||'').trim();let st=null;
  if(t&&!isMe(t)){try{st=await geoOne(t)}catch(e){}}
  if(!st&&isMe(t)){aiStep('Recherche de ta position');st=await gpsPos();if(!st)throw new Error(tx('Position introuvable : autorise la localisation ou indique une ville de départ.'))}
  if(!st&&t)throw new Error(tx('Lieu de départ introuvable : {q}',{q:t}));
  if(!st&&S.wps[0])st={name:S.wps[0].name,lat:S.wps[0].lat,lon:S.wps[0].lon};
- if(!st){const me=favs().find(f=>/position/i.test(f.title));if(me)st={name:me.city||me.title,lat:me.lat,lon:me.lon}}
+ if(!st&&!aiQuick){const me=favs().find(f=>/position/i.test(f.title));if(me)st={name:me.city||me.title,lat:me.lat,lon:me.lon}}
  if(!st){aiStep('Recherche de ta position');st=await gpsPos()}
- if(!st&&mapFallback&&mapOK){const c=map.getCenter();st={name:tx('Départ'),lat:c.lat,lon:c.lng}}
+ if(!st&&mapFallback&&mapOK&&!aiQuick){const c=map.getCenter();st={name:tx('Départ'),lat:c.lat,lon:c.lng}}
  if(!st)throw new Error(tx('Point de départ inconnu : indique une ville de départ.'));
  return st;
 }
@@ -2350,7 +2370,7 @@ async function buildLoop(a){
  const first=await plans();let best=first[0];
  const setW=pl=>{S.wps=[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}].concat(pl.stops.map(x=>{const o={name:String(x.name).slice(0,80),lat:+x.lat.toFixed(6),lon:+x.lon.toFixed(6)};if(x.kind!=='via')o.kind=x.kind;if(x.auto)o.auto=1;return o}),[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}]);save();renderWps();S.wps.filter(w=>!w.city).forEach(place)};
  // essai rapide de 3 directions au plus parmi les meilleures ; si la première évite déjà les villes (5 % au plus), on la garde
- if(S.avoid&&first.length>1){
+ if(S.avoid&&first.length>1&&!aiQuick){
   aiStep('Choix de la direction la moins urbaine');
   const seen=[],probe=async p=>{seen.push(p);setW(p);await route(true);const v=variants[0];if(!v){hU[p.h]=1;return}
    if(!v.an)await analyze(v);hU[p.h]=v.an?v.an.urbanKm/Math.max(v.dist,1):.1};
@@ -2374,7 +2394,7 @@ async function buildLoop(a){
   best=bad.length?(await plans())[0]:await plan(r,best.h);
  }
  if(got&&got.pl!==best){setW(got.pl);}
- aiStep('Calcul des variantes');await route(false);
+ aiStep('Calcul des variantes');if(!aiQuick||!variants.length||got&&got.pl!==best)await route(aiQuick);
  if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
  // variante gardée : dans la tolérance de distance, la meilleure note ; sinon la plus proche de la distance demandée
  let ok=variants.map((v,i)=>({v,i})).filter(x=>Math.abs(x.v.dist-L)/L<=.15);if(ok.some(x=>(x.v.twiceKm||0)<=2))ok=ok.filter(x=>(x.v.twiceKm||0)<=2);
@@ -2484,10 +2504,11 @@ async function aiMeasure(a){
  return out;
 }
 async function townsNear(o){
- try{const r=await fetch(`https://photon.komoot.io/reverse?lat=${o[1].toFixed(5)}&lon=${o[0].toFixed(5)}&radius=20&limit=12&lang=fr&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village`,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;
-  const L=(await r.json()).features.map(f=>({name:f.properties.name,type:f.properties.osm_value,country:f.properties.country,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5),off_km:+(hav(o,f.geometry.coordinates)/1000).toFixed(1)}));
+ try{const d=await photon(`reverse?lat=${o[1].toFixed(4)}&lon=${o[0].toFixed(4)}&radius=20&limit=12&lang=fr&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village`);
+  const L=d.features.map(f=>({name:f.properties.name,type:f.properties.osm_value,country:f.properties.country,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5),off_km:+(hav(o,f.geometry.coordinates)/1000).toFixed(1)}));
   // le village le plus proche et les villes les plus proches (hôtels, restaurants)
-  return[...L.filter(x=>x.type==='village').slice(0,1),...L.filter(x=>x.type!=='village').slice(0,3)]}catch(e){return[]}
+  return[...L.filter(x=>x.type==='village').slice(0,1),...L.filter(x=>x.type!=='village').slice(0,3)]}
+ catch(e){try{const p=await nomin(`reverse?format=jsonv2&zoom=10&accept-language=fr&lat=${o[1].toFixed(4)}&lon=${o[0].toFixed(4)}`);if(!p.lat)return[];return[{name:p.name||String(p.display_name).split(',')[0],type:'town',country:(p.address||{}).country,lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),off_km:+(hav(o,[+p.lon,+p.lat])/1000).toFixed(1)}]}catch(e2){geoFails++;return[]}}
 }
 async function aiTool(name,a){
  a=aiFix(a);
@@ -2497,9 +2518,7 @@ async function aiTool(name,a){
  switch(name){
   case 'geocode':{
    const c=mapOK?map.getCenter():{lat:46,lng:6};
-   const r=await fetch(`https://photon.komoot.io/api/?limit=5&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(a.query));
-   if(!r.ok)throw new Error('recherche indisponible');
-   const res=(await r.json()).features.map(f=>{const p=f.properties;return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' '),city:p.city||p.town||p.village||'',region:[p.county,p.state,p.country].filter(Boolean).join(', '),type:p.osm_value,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5),dist_from_map_center_km:Math.round(hav([c.lng,c.lat],f.geometry.coordinates)/1000)}});
+   const res=(await geoFind(a.query,5)).map(x=>({...x,dist_from_map_center_km:Math.round(hav([c.lng,c.lat],[x.lon,x.lat])/1000)}));
    if(!res.length)return{results:[],hint:'Aucun résultat : geocode ne cherche qu’un nom précis (ville, adresse, lieu nommé). Pour trouver un café, un col ou un point de vue autour d’un point, utilise find_places.'};
    return res;
   }
@@ -2562,10 +2581,10 @@ function aiRender(){
  $('ai-left').textContent=aiLeft!=null?tx('Demandes restantes aujourd’hui : {n}.',{n:aiLeft}):'';
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(tx(t))}</button>`).join('');}
 // banc d'essai : fichier à part, chargé seulement quand le gestionnaire l'ouvre
-$('bench').addEventListener('toggle',e=>{if(!e.target.open||window.BikapBench)return;const x=document.createElement('script');x.src='bench.js?1';
+$('bench').addEventListener('toggle',e=>{if(!e.target.open||window.BikapBench)return;const x=document.createElement('script');x.src='bench.js?2';
  x.onload=()=>window.BikapBench({$,esc,fmtT,agent:o=>aiAgent({...o,sys:AI_FREE,tools:FREE_OAI,bench:true}),models:acct.aiModels,S,save,busy:()=>aiBusy||busy||viewOnly,
   begin:()=>{aiBusy=true;$('ai-send').disabled=true;aiStart();aiQuick=true;viewOnly=true},end:()=>{aiQuick=viewOnly=false;aiStop();aiBusy=false;$('ai-send').disabled=false},
-  fresh:()=>{aiSeen={}},reset:p=>{Object.assign(S,p);S.nameManual=false;changed()},variant:()=>variants[sel]||null,days:daySum,snap:()=>({s:JSON.stringify(S),v:variants,i:imported,sel,picked,stale}),
+  fresh:()=>{aiSeen={}},geoFails:()=>geoFails,geoTest:async()=>{phDown=0;await geoFind('Campsegret',1);await placesNear('cafe',48.58,7.75,5)},reset:p=>{Object.assign(S,p);S.nameManual=false;changed()},variant:()=>variants[sel]||null,days:daySum,snap:()=>({s:JSON.stringify(S),v:variants,i:imported,sel,picked,stale}),
   restore:b=>{Object.assign(S,JSON.parse(b.s));variants=b.v;imported=b.i;sel=b.sel;picked=b.picked;stale=b.stale;save();saveLast();$('dep').value=S.dep||'';repaint.forEach(f=>f());[['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>$(id).checked=S.opts[k]);renderWps();renderVars();drawVars();renderDet();renderGpxInfo();fitAll()}});
  document.head.append(x)});
 $('ai-ex').onclick=e=>{const b=e.target.closest('button');if(b){$('ai-q').value=b.textContent;$('ai-q').focus()}};
@@ -2608,6 +2627,11 @@ Réponse finale en ${{fr:'français',en:'anglais',de:'allemand',es:'espagnol',it
 const AI_OAI=AI_TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}}));
 $('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiParams=null;$('ai-log').innerHTML='';if(S.wps.length){S.wps=[];S.nameManual=false;changed()}aiRender()};
 $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
+function splitArgs(x){
+ if(typeof x!=='string')return[JSON.stringify(x||{})];try{JSON.parse(x||'{}');return[x||'{}']}catch(e){}
+ const out=[];let d=0,q=false,s=0;for(let i=0;i<x.length;i++){const c=x[i];if(q){if(c==='\\')i++;else if(c==='"')q=false;continue}if(c==='"')q=true;else if(c==='{'){if(!d++)s=i}else if(c==='}'&&d&&!--d){const t=x.slice(s,i+1);try{JSON.parse(t);out.push(t)}catch(e){}}}
+ return out.length?out:['{}'];
+}
 // boucle d'agent : le modèle appelle des outils jusqu'à sa réponse finale ; msgs est complété au fur et à mesure
 async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop}){
  const u={calls:0,neurons:0,tin:0,tout:0,ms:0,tools:[]};
@@ -2618,6 +2642,8 @@ async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop}){
   if(r.left!=null)aiLeft=r.left;
   u.calls++;u.neurons+=r.neurons||0;u.ms+=r.ms||0;u.tin+=+(r.usage||{}).prompt_tokens||0;u.tout+=+(r.usage||{}).completion_tokens||0;
   const m=r.message,calls=(m.tool_calls||[]).map(c=>c&&!c.function&&c.name?{id:c.id,type:'function',function:{name:c.name,arguments:c.arguments}}:c).filter(c=>c&&c.function&&c.function.name);
+  // certains modèles collent plusieurs jeux d'arguments ({…}{…}) dans un seul appel, ou écrivent un JSON cassé : un appel par jeu, jamais de JSON invalide renvoyé
+  for(let i=0;i<calls.length;i++){const c=calls[i],A=splitArgs(c.function.arguments);calls.splice(i,1,...A.map((x,k)=>({...c,id:c.id&&k?c.id+'_'+k:c.id,function:{...c.function,arguments:x}})));i+=A.length-1}
   calls.forEach((c,i)=>{if(!c.id)c.id='call_'+turn+'_'+i;c.type='function';if(typeof c.function.arguments!=='string')c.function.arguments=JSON.stringify(c.function.arguments||{})});
   msgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls,...(m.reasoning_content?{reasoning_content:m.reasoning_content}:{})}:{role:'assistant',content:m.content||''});
   if(!calls.length)return{done:true,text:String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),finish:r.finish,use:u};
@@ -2625,7 +2651,7 @@ async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop}){
   const one=async c=>{let a={};try{a=JSON.parse(c.function.arguments||'{}')}catch(e){return{role:'tool',tool_call_id:c.id,content:'Erreur : arguments JSON illisibles'}}
    u.tools.push(c.function.name);aiStep(AI_LBL[c.function.name]?AI_LBL[c.function.name](a):c.function.name);
    try{const out=await aiTool(c.function.name,a);return{role:'tool',tool_call_id:c.id,content:JSON.stringify(out)}}
-   catch(err){return{role:'tool',tool_call_id:c.id,content:'Erreur : '+err.message}}};
+   catch(err){if(/indisponible/.test(err.message))aiSeen={};return{role:'tool',tool_call_id:c.id,content:'Erreur : '+err.message}}};
   const RO=['geocode','find_places','get_plan'];
   const results=calls.every(c=>RO.includes(c.function.name))?await Promise.all(calls.map(one)):[];
   if(!results.length)for(const c of calls)results.push(await one(c));

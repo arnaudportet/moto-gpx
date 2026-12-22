@@ -94,20 +94,29 @@ window.BikapBench = app => {
     if (on || !ms.length || !cs.length) return;
     if (app.busy()) return $('bn-s').textContent = 'Un calcul est en cours : attends sa fin.';
     on = true; stop = false; $('bn-go').disabled = true; $('bn-stop').disabled = false;
+    // tout est déjà joué : nouvel essai complet
+    if (ms.every(m => cs.every(c => runs.some(x => x.id === c.id && x.model === m)))) runs = runs.filter(x => !(ms.includes(x.model) && cs.some(c => c.id === x.id)));
     const keep = app.snap(); app.begin();
     let k = 0, halt = '';
+    const DOWN = 'La recherche de lieux (OpenStreetMap) est en panne : relance plus tard, les essais seraient faussés. ';
     try {
+      $('bn-s').textContent = 'Vérification de la recherche de lieux…';
+      try { await app.geoTest(); } catch (e) { halt = DOWN; }
       for (const m of ms) for (const c of cs) {
         if (stop || halt) break;
+        // déjà joué : on reprend là où le banc s'était arrêté
+        if (runs.some(x => x.id === c.id && x.model === m && x.kept)) { k++; continue; }
         $('bn-s').textContent = `${m} : ${c.t} (${++k} sur ${ms.length * cs.length})…`;
-        const r = await play(c, m);
+        const f0 = app.geoFails(), r = await play(c, m);
+        // panne pendant l'essai : résultat écarté, le banc s'arrête
+        if (app.geoFails() - f0 >= 2) { halt = DOWN; break; }
         if (stop && r.error) break;
-        runs = runs.filter(x => !(x.id === c.id && x.model === m)).concat(r); render();
+        r.kept = true; runs = runs.filter(x => !(x.id === c.id && x.model === m)).concat(r); render();
         if (/^(Limite|Quota)/.test(r.error)) halt = r.error;
       }
     } finally {
       app.end(); app.restore(keep); on = false; $('bn-go').disabled = false; $('bn-stop').disabled = true;
-      $('bn-s').textContent = halt || (stop ? 'Arrêté. Ton parcours est remis.' : 'Terminé. Ton parcours est remis.');
+      $('bn-s').textContent = halt && halt === DOWN ? halt + 'Ton parcours est remis, les essais finis sont gardés.' : halt || (stop ? 'Arrêté. Ton parcours est remis.' : 'Terminé. Ton parcours est remis.');
     }
   };
   $('bn-dl').onclick = () => {
