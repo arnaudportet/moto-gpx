@@ -2263,12 +2263,28 @@ async function roadCheck(list){
 }
 // un lieu nommé, cherché près du centre de la carte (Photon)
 async function geoOne(q){const c=mapOK?map.getCenter():{lat:46,lng:6};const r=await fetch(`https://photon.komoot.io/api/?limit=1&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(q));const f=r.ok?((await r.json()).features||[])[0]:null;if(!f)throw new Error('lieu introuvable : '+q);return{name:f.properties.name||String(q),lon:+f.geometry.coordinates[0].toFixed(6),lat:+f.geometry.coordinates[1].toFixed(6)}}
+// départ de l'assistant : lieu nommé ; « ma position » (toutes langues) = position GPS du téléphone ; sinon première étape, position enregistrée
+const MEPOS=/^(ma |my |mi |la mia |meine )?(position|location|posizione|ubicación|ubicacion|standort)(\s+actuelle|\s+actual|\s+attuale|\s+current)?$|^(ici|here|hier|aquí|aqui|qui)$|^(current|actual|aktuelle[nr]?) ?(position|location|standort)$/i;
+const isMe=t=>MEPOS.test(String(t||'').trim().replace(/[.!]$/,''));
+function gpsPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({name:tx('Ma position'),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+async function aiDepart(a,mapFallback){
+ const t=String(a.start||'').trim();let st=null;
+ if(t&&!isMe(t)){try{st=await geoOne(t)}catch(e){}}
+ if(!st&&isMe(t)){aiStep('Recherche de ta position');st=await gpsPos();if(!st)throw new Error(tx('Position introuvable : autorise la localisation ou indique une ville de départ.'))}
+ if(!st&&t)throw new Error(tx('Lieu de départ introuvable : {q}',{q:t}));
+ if(!st&&S.wps[0])st={name:S.wps[0].name,lat:S.wps[0].lat,lon:S.wps[0].lon};
+ if(!st){const me=favs().find(f=>/position/i.test(f.title));if(me)st={name:me.city||me.title,lat:me.lat,lon:me.lon}}
+ if(!st){aiStep('Recherche de ta position');st=await gpsPos()}
+ if(!st&&mapFallback&&mapOK){const c=map.getCenter();st={name:tx('Départ'),lat:c.lat,lon:c.lng}}
+ if(!st)throw new Error(tx('Point de départ inconnu : indique une ville de départ.'));
+ return st;
+}
 // trajet d'un lieu à un autre, avec les passages obligés dans l'ordre du trajet ; l'app choisit la meilleure variante
 async function buildRoute(a){
- let st=null;if(a.start&&String(a.start).trim())st=await geoOne(a.start);if(!st&&S.wps[0])st={name:S.wps[0].name,lat:S.wps[0].lat,lon:S.wps[0].lon};
- if(!st){const me=favs().find(f=>/position/i.test(f.title));if(me)st={name:me.city||me.title,lat:me.lat,lon:me.lon}}
- if(!st)throw new Error('point de départ inconnu');if(!a.destination)throw new Error('destination inconnue');
- const de=await geoOne(a.destination),P=[st.lon,st.lat],D=[de.lon,de.lat];
+ const st=await aiDepart(a,false);if(!a.destination)throw new Error(tx('Destination inconnue : où veux-tu aller ?'));
+ let de;try{de=await geoOne(a.destination)}catch(e){throw new Error(tx('Lieu introuvable : {q}',{q:a.destination}))}
+ const P=[st.lon,st.lat],D=[de.lon,de.lat],far=hav(P,D)/1000;
+ if(far>900)throw new Error(tx('Trajet trop long pour un seul calcul ({km} km à vol d’oiseau, de {a} à {b}). Découpe-le en plusieurs jours avec des étapes.',{km:Math.round(far),a:st.name,b:de.name}));
  const mids=[];for(const n of (Array.isArray(a.must_pass)?a.must_pass:[]).slice(0,8)){try{const m=await geoOne(n);m.kind=/^col\b/i.test(m.name)?'col':'poi';m.t=hav(P,[m.lon,m.lat])/(hav(P,[m.lon,m.lat])+hav([m.lon,m.lat],D));mids.push(m)}catch(e){}}
  mids.sort((x,y)=>x.t-y.t);
  if(a.departure_time&&hm(a.departure_time)!=null){S.dep=String(a.departure_time).padStart(5,'0');$('dep').value=S.dep}
@@ -2280,13 +2296,8 @@ async function buildRoute(a){
 }
 const DIRS={north:0,nord:0,northeast:45,east:90,est:90,southeast:135,south:180,sud:180,southwest:225,west:270,ouest:270,northwest:315};
 async function buildLoop(a){
- // départ : lieu nommé, sinon première étape, sinon position enregistrée, sinon centre de la carte
- let st=null;
- if(a.start&&String(a.start).trim()){const c=mapOK?map.getCenter():{lat:46,lng:6};const r=await fetch(`https://photon.komoot.io/api/?limit=1&lang=fr&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&location_bias_scale=0.2&q=`+encodeURIComponent(a.start));const f=r.ok?((await r.json()).features||[])[0]:null;if(f)st={name:f.properties.name||String(a.start),lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]}}
- if(!st&&S.wps[0])st={...S.wps[0]};
- if(!st){const me=favs().find(f=>/position/i.test(f.title));if(me)st={name:me.city||me.title,lat:me.lat,lon:me.lon}}
- if(!st&&mapOK){const c=map.getCenter();st={name:'Départ',lat:c.lat,lon:c.lng}}
- if(!st)throw new Error('point de départ inconnu : demande-le à l’utilisateur');
+ // départ : lieu nommé, « ma position », première étape, position enregistrée, position GPS, sinon centre de la carte
+ const st=await aiDepart(a,true);
  const P=[st.lon,st.lat],L=Math.max(20,Math.min(600,+a.length_km||100)),nc=Math.max(0,Math.min(5,Math.round(+a.cols||0))),nv=Math.max(0,Math.min(3,Math.round(+a.viewpoints||0))),cafe=a.cafe!==false&&!!(a.cafe||a.pause);
  if(a.departure_time&&hm(a.departure_time)!=null){S.dep=String(a.departure_time).padStart(5,'0');$('dep').value=S.dep}
  S.crit=['curvy','fast','small'].includes(a.criterion)?a.criterion:'curvy';if(a.allow_highways!==true)S.opts.hwy=true;save();
@@ -2355,7 +2366,7 @@ Champs :
 - avoid_highways : true sauf si le motard accepte l'autoroute.
 - direction : north, northeast, east, southeast, south, southwest, west ou northwest, seulement si précisé, sinon "".
 - question : pour intent "ask" seulement, une question courte dans la langue du motard.
-Une boucle sans longueur → intent "ask". Si un parcours précédent est donné, la nouvelle demande le modifie : renvoie tous les champs, mis à jour.`;
+Une boucle sans longueur → intent "ask". Si un parcours précédent est donné, la nouvelle demande le modifie : renvoie tous les champs, mis à jour. Si la demande est seulement la réponse à une question (une heure, un lieu), garde l'intent du parcours précédent et remplis le champ qui manquait : un lieu seul est le départ d'une boucle. « ma position », « my location », « hier » : écris start exactement comme le motard.`;
 function aiJson(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'');const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<i)return null;try{return JSON.parse(t.slice(i,j+1))}catch(e){return null}}
 // faits lisibles pour la rédaction : pas de noms de champs, durées en « h »
 function aiBrief(f,x){const v=f.variant||{},L=[],nb=n=>String(n).replace('.',','),K={col:'col',pause:'pause café',poi:'lieu à voir',night:'nuit',fuel:'plein'};
@@ -2381,9 +2392,17 @@ async function aiPipeline(q,consent,model){
  if(!x||!x.intent){r1=await call('ai',{messages:m1.concat([{role:'user',content:'Réponds uniquement par l’objet JSON demandé, sans autre texte.'}]),max_tokens:2500,conv:aiConv,consent,model,newq:false});x=aiJson(r1.message&&r1.message.content)}
  if(!x||!x.intent)return false;
  if(x.intent==='other')return false;
+ // le petit modèle change parfois de type de parcours en lisant une simple réponse (« 10:00 », « Strasbourg ») : une boucle reste une boucle
+ const prev=aiParams||{};
+ if(x.intent==='route'&&!String(x.destination||'').trim()&&(prev.intent==='loop'||+x.length_km>0||+prev.length_km>0))x.intent='loop';
+ if(x.intent==='route'&&prev.intent==='loop'&&(+prev.length_km>0)&&!/\b(à|a|to|nach|hacia|verso|jusqu)\b/i.test(q)){x.intent='loop';x.start=x.start||x.destination;x.destination=''}
+ if(x.intent==='ask'&&prev.intent&&prev.intent!=='ask'&&!x.question)x.intent=prev.intent;
+ if(x.intent===prev.intent||x.intent==='loop'&&prev.intent)for(const k in prev)if(!['intent','question'].includes(k)&&(x[k]===undefined||x[k]===''||x[k]===null))x[k]=prev[k];
+ if(x.intent==='loop'){x.length_km=+x.length_km||+prev.length_km||0;if(!(+x.cols>0)&&+prev.cols>0)x.cols=prev.cols}
+ if(x.intent==='route'&&!String(x.destination||'').trim()){x.intent='ask';x.question=tx('Où veux-tu aller ?')}
  if(x.intent==='loop'&&!(+x.length_km>0))x.intent='ask',x.question=x.question||tx('Quelle longueur de boucle veux-tu, en km ?');
  if(x.intent!=='ask'&&!x.departure_time&&!S.dep){x.intent='ask';x.question=tx('À quelle heure veux-tu partir ?')}
- aiParams={...(aiParams||{}),...x};
+ aiParams={...(aiParams||{}),...x};if(x.intent==='ask'&&prev.intent&&prev.intent!=='ask')aiParams.intent=prev.intent;
  if(x.intent==='ask'){aiLine('a',x.question||tx('Peux-tu préciser ta demande ?'));aiMsgs.push({role:'user',content:q},{role:'assistant',content:x.question||''});return true}
  const facts=x.intent==='loop'?await buildLoop({...x,allow_highways:x.avoid_highways===false}):await buildRoute(x);
  aiStep('Rédaction du résumé');

@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Assistant : « ma position » (toutes langues) utilise la position GPS de l'appareil ; une simple réponse (heure, lieu) ne transforme plus une boucle en trajet A→B ; les champs déjà donnés (longueur, cols) sont gardés d'un tour à l'autre ; trajet de plus de 900 km à vol d'oiseau refusé avec un message clair ; messages d'erreur traduits.
 - Consignes (péages, autoroutes, bacs, routes non goudronnées) : les étapes sont accrochées à une route conforme (une étape posée sur un chemin de terre ne fait plus passer par ce chemin) ; une variante qui ne respecte pas une consigne est signalée sur sa carte et pénalisée dans la note.
 - Supprimer une étape tout juste ajoutée, avant « Recalculer », ne demande plus de recalcul : le trajet affiché est déjà à jour.
 - Changer de langue pendant un calcul rechargeait la page et perdait le calcul : le choix de langue est bloqué pendant le calcul (le fond de carte et le thème restent libres, ils n'interrompent rien).
