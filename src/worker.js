@@ -75,11 +75,11 @@ export default {
   },
 };
 
-// ---------- modèles open source autorisés (Workers AI, offre gratuite)
-const AI_MODELS = { 'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash', 'gpt-oss-120b': '@cf/openai/gpt-oss-120b', 'gpt-oss-20b': '@cf/openai/gpt-oss-20b', 'llama-3.3-70b': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct' };
+// ---------- modèles open source autorisés (Workers AI)
+const AI_MODELS = { 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'deepseek-v4.1-flash': '@cf/deepseek-ai/deepseek-v4.1-flash-1214' };
 const AI_DEFAULT = 'mistral-small-3.1';
 // neurons par million de jetons [lus, écrits] (grille Workers AI, déc. 2026) : sert au plafond global du jour
-const AI_RATE = { 'glm-4.7-flash': [5500, 36400], 'gpt-oss-120b': [31818, 68182], 'gpt-oss-20b': [18182, 27273], 'llama-3.3-70b': [26668, 204805], 'gemma-4-26b': [9091, 27273], 'mistral-small-3.1': [31876, 50488] };
+const AI_RATE = { 'mistral-small-3.1': [31876, 50488], 'gemma-4-26b': [9091, 27273], 'deepseek-v4.1-flash': [27273, 109091] };
 
 // ---------- API
 async function api(req, env, route, url) {
@@ -175,9 +175,11 @@ async function api(req, env, route, url) {
     const lim = Number(env.AI_DAILY || 10);
     if (isQuestion && !admin && use.questions >= lim) throw new Http(429, `Limite de ${lim} demandes par jour atteinte : à demain !`);
     if (!admin && use.calls >= lim * 25) throw new Http(429, 'Limite du jour atteinte : à demain !');
-    const cap = Number(env.AI_CAP || 50000);
-    const tot = await db.prepare('SELECT neurons FROM ai_day WHERE day=?').bind(day).first();
-    if (tot && tot.neurons >= cap) throw new Http(429, 'L\'assistant a atteint sa limite du jour pour tout le site : réessayez demain.');
+    // le banc d'essai du gestionnaire a son propre plafond : il ne prive jamais les testeurs de l'assistant
+    const bench = admin && body.bench === true, dayKey = bench ? 'bench-' + day : day;
+    const cap = Number(bench ? env.AI_BENCH_CAP || 100000 : env.AI_CAP || 50000);
+    const tot = await db.prepare('SELECT neurons FROM ai_day WHERE day=?').bind(dayKey).first();
+    if (tot && tot.neurons >= cap) throw new Http(429, bench ? 'Limite du jour du banc d\'essai atteinte : reprenez demain.' : 'L\'assistant a atteint sa limite du jour pour tout le site : réessayez demain.');
     const t0 = Date.now();
     let out;
     try {
@@ -186,7 +188,14 @@ async function api(req, env, route, url) {
       if (body.response_format && typeof body.response_format === 'object') {
         try { out = await env.AI.run(AI_MODELS[model], { ...inp, response_format: body.response_format }); }
         catch (e) { if (/4006|daily free allocation|neurons/i.test(String(e && e.message || e))) throw e; out = await env.AI.run(AI_MODELS[model], inp); }
-      } else out = await env.AI.run(AI_MODELS[model], inp);
+      } else {
+        try { out = await env.AI.run(AI_MODELS[model], inp); }
+        catch (e) {
+          // certains modèles refusent qu'on leur renvoie leur raisonnement : on réessaie sans
+          if (!msgs.some(m => m && m.reasoning_content) || /4006|daily free allocation|neurons/i.test(String(e && e.message || e))) throw e;
+          out = await env.AI.run(AI_MODELS[model], { ...inp, messages: msgs.map(({ reasoning_content, ...m }) => m) });
+        }
+      }
     } catch (e) {
       const m = String(e && e.message || e);
       console.error('ai', model, m);
@@ -201,7 +210,7 @@ async function api(req, env, route, url) {
     const us = out && out.usage || {}, rt = AI_RATE[model] || [32000, 210000];
     const pin = +us.prompt_tokens || JSON.stringify(msgs).length / 4, pout = +us.completion_tokens || 1000;
     const nrn = (pin * rt[0] + pout * rt[1]) / 1e6;
-    await db.prepare('INSERT INTO ai_day (day, neurons, calls) VALUES (?,?,1) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons, calls=calls+1').bind(day, nrn).run();
+    await db.prepare('INSERT INTO ai_day (day, neurons, calls) VALUES (?,?,1) ON CONFLICT(day) DO UPDATE SET neurons=neurons+excluded.neurons, calls=calls+1').bind(dayKey, nrn).run();
     const msg = out && out.choices && out.choices[0] && out.choices[0].message || (out && out.response != null ? { role: 'assistant', content: String(out.response), tool_calls: out.tool_calls } : null);
     if (!msg) throw new Http(502, 'Réponse du modèle illisible');
     const finish = out.choices && out.choices[0] && out.choices[0].finish_reason || null;
@@ -211,7 +220,7 @@ async function api(req, env, route, url) {
       const all = JSON.stringify(msgs.concat([{ role: 'assistant', content: msg.content ?? null, tool_calls: msg.tool_calls }])).slice(0, 900000), now = Date.now();
       await db.prepare('INSERT INTO ai_conv (id, user_id, model, messages, calls, ms, created, updated) VALUES (?,?,?,?,1,?,?,?) ON CONFLICT(id) DO UPDATE SET messages=excluded.messages, calls=calls+1, ms=ms+excluded.ms, updated=excluded.updated WHERE user_id=excluded.user_id').bind(conv, u.id, model, all, ms, now, now).run();
     }
-    return json({ message: { role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls || undefined }, finish, model, ms, usage: out.usage || null, left: admin ? null : Math.max(0, lim - use.questions - (isQuestion ? 1 : 0)) });
+    return json({ message: { role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls || undefined, reasoning_content: msg.reasoning_content || undefined }, finish, model, ms, neurons: admin ? Math.round(nrn) : undefined, usage: out.usage || null, left: admin ? null : Math.max(0, lim - use.questions - (isQuestion ? 1 : 0)) });
   }
   if (route === 'ai/rate' && method === 'POST') {
     const u = need(), conv = String(body.conv || '');

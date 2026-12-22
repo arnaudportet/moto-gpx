@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Voyages de plus de 1 500 km à vol d'oiseau : calculés par tronçons au lieu d'être refusés par le serveur de calcul.
 - « Au plus court » ignorait les consignes (péages, autoroutes, bacs, non goudronné) : corrigé. L'assistant choisit d'abord une variante qui respecte toutes les consignes et signale celles qui ne le sont pas.
 - Résumé de l'assistant : cols introuvables annoncés clairement ; l'idée d'ajustement est fournie par l'app, en rapport avec le parcours.
 - Boucles de l'assistant : la part de trajet en agglomération est mesurée avant de choisir la direction ; si la première direction dépasse 5 %, d'autres sont comparées et la moins urbaine est gardée.
@@ -48,6 +49,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Gestionnaire : « mode libre » en essai (l'IA fait son plan avec des outils simples, pose ses questions, découpe un long voyage en jours) et banc d'essai de 10 demandes pour comparer les modèles. Les testeurs gardent l'assistant actuel.
+- Modèles gardés : Mistral Small 3.1 (par défaut), Gemma 4, DeepSeek V4.1-flash ; les autres sont supprimés.
 - Pendant un calcul, tout ce qui modifie le parcours est verrouillé (étapes, boutons, recherche, clics sur la carte, repères, trait) ; un feu rouge « Calcul en cours » s'affiche sous l'adresse avec l'étape du calcul, puis vert « Prêt » à la fin.
 - Déplacer un tronçon : on tire le trait du trajet choisi (souris ou doigt) ; au relâchement, une étape de passage est ajoutée et seule cette partie est recalculée. Glisser une étape recalcule aussi tout de suite le trajet choisi, sur la plus petite partie. Les autres variantes ne changent qu'avec « Recalculer ».
 - « Recalculer » après ajout, déplacement ou suppression d'étapes : le trajet choisi reste la base et n'est recalculé que sur la plus petite partie concernée (autour de l'étape, ou le seul tronçon d'une étape supprimée) ; il reste choisi, les autres variantes sont refaites à côté.

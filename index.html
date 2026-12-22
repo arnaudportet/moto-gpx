@@ -375,6 +375,8 @@ nav button{font-size:13px;padding:10px 2px}
    <p class="note">L'assistant cherche de vrais lieux sur OpenStreetMap (cols, points de vue, cafés…), pose les étapes, lance le calcul, compare les variantes et explique son choix. Vous pouvez ensuite lui demander des ajustements. <span id="ai-left"></span></p>
    <label class="chk"><input type="checkbox" id="ai-consent">Enregistrer mes conversations avec l'assistant pour l'améliorer (relues seulement par le gestionnaire de Bikap GPX)</label>
    <div class="fuelrow" id="ai-mrow" hidden><label for="ai-model">Modèle (gestionnaire)</label><select id="ai-model"></select></div>
+   <div id="ai-adm" hidden><label class="chk"><input type="checkbox" id="ai-free">Mode libre en essai : l'IA fait son plan elle-même (gestionnaire)</label>
+   <details id="bench"><summary>Banc d'essai des modèles (visible par vous seul)</summary><div id="bench-b"></div></details></div>
    <button type="button" data-ic="download" id="ai-dl" hidden style="width:100%;margin-top:6px">Télécharger les conversations enregistrées</button>
   </div>
  </section>
@@ -982,15 +984,16 @@ function routeBody(p,extra,W=S.wps){
  return{locations:W.map((w,i)=>({lat:w.lat,lon:w.lon,type:i===0||i===W.length-1?'break':'break_through',search_filter:sf})),costing:'motorcycle',costing_options:{motorcycle:costing(p)},units:'kilometers',language:'fr-FR',directions_type:'maneuvers',...extra};
 }
 
-// le serveur public accepte 10 étapes par calcul : au-delà, on calcule par tronçons de 10 qui se chevauchent d'une étape, puis on recolle
+// le serveur public accepte 10 étapes et 1 500 km à vol d'oiseau par calcul : au-delà, on calcule par tronçons qui se chevauchent d'une étape, puis on recolle
 const MAXLOC=10;
-async function routeTrip(p,extra={}){
- const W=S.wps;if(W.length<=MAXLOC)return api('route',routeBody(p,extra));
+const MAXAIR=1450e3;
+function chunks(W){const out=[];let s=0,d=0;for(let i=1;i<W.length;i++){const x=hav(wpp(W[i-1]),wpp(W[i]));if(i>s+1&&(i-s>=MAXLOC||d+x>MAXAIR)){out.push(W.slice(s,i));s=i-1;d=0}d+=x}out.push(W.slice(s));return out}
+async function routeTrip(p,extra={},W=S.wps){
+ const C=chunks(W);if(C.length===1)return api('route',routeBody(p,extra,W));
  const {alternates,...ex}=extra,parts=[];
- for(let s=0;s<W.length-1;s+=MAXLOC-1){
-  const nb=Math.ceil((W.length-1)/(MAXLOC-1));
-  status(tx('{name} : tronçon {i} sur {n}…',{name:p.name,i:parts.length+1,n:nb}));
-  parts.push((await api('route',routeBody(p,ex,W.slice(s,s+MAXLOC)))).trip);
+ for(const c of C){
+  if(busy)status(tx('{name} : tronçon {i} sur {n}…',{name:p.name,i:parts.length+1,n:C.length}));
+  parts.push((await api('route',routeBody(p,ex,c))).trip);
  }
  const sm=parts.map(t=>t.summary);
  return{trip:{legs:parts.flatMap(t=>t.legs),summary:{length:sm.reduce((a,x)=>a+x.length,0),time:sm.reduce((a,x)=>a+x.time,0),has_toll:sm.some(x=>x.has_toll),has_highway:sm.some(x=>x.has_highway)}}};
@@ -2457,7 +2460,35 @@ function aiFinal(t,consent){
  const w=document.createElement('div');w.className='ai-rate';w.dataset.conv=aiConv;
  w.innerHTML=`<span>${tx('Ce parcours vous convient ?')}</span><button type="button" data-rate="1" aria-label="${tx('Oui')}">👍</button><button type="button" data-rate="-1" aria-label="${tx('Non')}">👎</button>${consent?'':`<small>${tx('(note enregistrée seulement si vous acceptez d’enregistrer les conversations)')}</small>`}`;$('ai-log').append(w);
 }
-let aiSeen={};
+let aiSeen={},aiQuick=false;
+// journées du parcours choisi : départ, arrivée, km et temps de route de chaque jour
+function daySum(){
+ const sc=sched(),v=variants[sel];if(!sc||!v)return null;const c=cum(v),n=S.wps.length,at=k=>k?c[v.legsEnd[k-1]]:0,out=[];let a=0;
+ for(let k=1;k<n;k++)if(k===n-1||S.wps[k].kind==='night'){const m=at(k)-at(a);out.push({day:out.length+1,from:S.wps[a].name,to:S.wps[k].name,km:Math.round(m/1000),riding_h:+(v.dur*m/Math.max(1,c[c.length-1])/3600).toFixed(1),departure:clock(sc.wp[a].dep),arrival:clock(sc.wp[k].arr),arrives_after_midnight:sc.wp[k].arr>=1440});a=k}
+ return out;
+}
+// mesure d'un trajet sans toucher au parcours : distance et temps entre des points, et communes traversées à des moments donnés
+async function aiMeasure(a){
+ const W=(Array.isArray(a.points)?a.points:[]).filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)).slice(0,10).map(p=>({lat:+p.lat,lon:+p.lon}));
+ if(W.length<2)throw new Error('il faut au moins 2 points avec lat et lon');
+ if(W.some((x,i)=>i&&hav(wpp(W[i-1]),wpp(x))>MAXAIR))throw new Error('deux points séparés de plus de 1 450 km à vol d’oiseau : ajoute un point intermédiaire (une ville sur la route)');
+ const t=(await routeTrip(PRESETS.find(p=>p.id===QUICK[S.crit]),{},W)).trip;
+ const out={total_km:Math.round(t.summary.length),riding_hours:+(t.summary.time/3600).toFixed(1),legs:t.legs.map(l=>({km:Math.round(l.summary.length),hours:+(l.summary.time/3600).toFixed(1)})),highways:!S.opts.hwy&&t.summary.has_highway,options:{criterion:S.crit,avoid_highways:S.opts.hwy,avoid_tolls:S.opts.toll}};
+ const H=(Array.isArray(a.at_hours)?a.at_hours:[]).map(Number).filter(h=>h>0&&h*3600<t.summary.time).slice(0,24);
+ if(H.length){out.places=[];for(const h of H){let left=h*3600,pt=null,km=0;
+  for(const l of t.legs){if(left>l.summary.time){left-=l.summary.time;km+=l.summary.length;continue}
+   const sh=decode(l.shape);for(const m of l.maneuvers){if(left>m.time){left-=m.time;km+=m.length;continue}
+    const f=m.time?left/m.time:0,i=Math.min(sh.length-1,Math.round(m.begin_shape_index+f*(m.end_shape_index-m.begin_shape_index)));pt=sh[i];km+=m.length*f;break}
+   break}
+  if(pt)out.places.push({at_hour:h,at_km:Math.round(km),lat:+pt[1].toFixed(5),lon:+pt[0].toFixed(5),towns:await townsNear(pt)})}}
+ return out;
+}
+async function townsNear(o){
+ try{const r=await fetch(`https://photon.komoot.io/reverse?lat=${o[1].toFixed(5)}&lon=${o[0].toFixed(5)}&radius=20&limit=12&lang=fr&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village`,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;
+  const L=(await r.json()).features.map(f=>({name:f.properties.name,type:f.properties.osm_value,country:f.properties.country,lat:+f.geometry.coordinates[1].toFixed(5),lon:+f.geometry.coordinates[0].toFixed(5),off_km:+(hav(o,f.geometry.coordinates)/1000).toFixed(1)}));
+  // le village le plus proche et les villes les plus proches (hôtels, restaurants)
+  return[...L.filter(x=>x.type==='village').slice(0,1),...L.filter(x=>x.type!=='village').slice(0,3)]}catch(e){return[]}
+}
 async function aiTool(name,a){
  a=aiFix(a);
  // même appel répété : on le signale au modèle au lieu de renvoyer le même résultat
@@ -2478,7 +2509,7 @@ async function aiTool(name,a){
   }
   case 'build_loop':return await buildLoop(a);
   case 'set_waypoints':{
-   const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,25);
+   const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,40);
    if(w.length<2)throw new Error('il faut au moins 2 étapes valides');
    S.wps=w.map((x,i)=>{const o={lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)};if(i&&i<w.length-1&&KIND[x.kind])o.kind=x.kind;if(o.kind==='night'&&hm(x.next_day_departure)!=null)o.dep=x.next_day_departure.padStart(5,'0');return o});
    if(hm(a.departure_time)!=null){S.dep=a.departure_time.padStart(5,'0');$('dep').value=S.dep}
@@ -2496,19 +2527,23 @@ async function aiTool(name,a){
   case 'compute_routes':{
    if(S.wps.length<2)throw new Error("pas assez d'étapes");
    if(busy)throw new Error('un calcul est déjà en cours');
-   await route(a.mode==='quick');
+   // très long voyage : l'analyse complète prendrait trop de temps sur le serveur public, une seule variante suffit
+   const air=S.wps.slice(1).reduce((d,x,i)=>d+hav(wpp(S.wps[i]),wpp(x)),0)/1000,quick=a.mode==='quick'||aiQuick||air>700;
+   await route(quick);
    if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
-   return{mode:a.mode,status:$('rt-status').textContent,variants:variants.map(vSum)};
+   return{mode:quick?'quick':'full',status:$('rt-status').textContent,variants:variants.map(vSum),days:daySum()};
   }
   case 'select_variant':{
    if(!variants[a.index])throw new Error('index inconnu');
-   pick(a.index,true);return{ok:true,selected:vSum(variants[sel],sel)};
+   pick(a.index,true);return{ok:true,selected:vSum(variants[sel],sel),days:daySum()};
   }
+  case 'my_position':{const p=await gpsPos();if(!p)throw new Error('position GPS non disponible : demande la ville de départ');return p}
+  case 'measure_trip':return await aiMeasure(a);
   case 'get_plan':return{waypoints:S.wps.map(w=>({name:w.name,lat:w.lat,lon:w.lon})),criterion:S.crit,avoid_towns:S.avoid,options:S.opts,variants:variants.map(vSum),gpx_name:S.name};
  }
  throw new Error('outil inconnu');
 }
-const AI_LBL={build_loop:a=>tx('Construction de la boucle de {n} km',{n:a.length_km}),geocode:a=>tx('Recherche de « {q} »',{q:a.query}),find_places:a=>tx('Recherche OSM : {k} dans un rayon de {r} km',{k:tx({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind),r:a.radius_km}),set_waypoints:a=>tx('Pose de {n} étapes',{n:(a.waypoints||[]).length}),set_options:()=>tx('Réglage des options'),compute_routes:a=>a.mode==='quick'?tx('Calcul rapide du tracé'):tx('Calcul complet et analyse des variantes (jusqu’à 2 minutes)'),select_variant:a=>tx('Choix de la variante « {v} »',{v:variants[a.index]?variants[a.index].name:a.index}),get_plan:()=>tx('Lecture du parcours actuel')};
+const AI_LBL={build_loop:a=>tx('Construction de la boucle de {n} km',{n:a.length_km}),geocode:a=>tx('Recherche de « {q} »',{q:a.query}),find_places:a=>tx('Recherche OSM : {k} dans un rayon de {r} km',{k:tx({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind),r:a.radius_km}),set_waypoints:a=>tx('Pose de {n} étapes',{n:(a.waypoints||[]).length}),set_options:()=>tx('Réglage des options'),compute_routes:a=>a.mode==='quick'?tx('Calcul rapide du tracé'):tx('Calcul complet et analyse des variantes (jusqu’à 2 minutes)'),select_variant:a=>tx('Choix de la variante « {v} »',{v:variants[a.index]?variants[a.index].name:a.index}),get_plan:()=>tx('Lecture du parcours actuel'),my_position:()=>tx('Recherche de ta position'),measure_trip:()=>tx('Mesure du trajet')};
 // indicateur d'activité : barre animée, étape en cours et chrono, aussi dans le bandeau quand le panneau est replié ; l'écran reste allumé pendant le travail
 let aiT0=0,aiTick=null,aiLock=null,aiCur='';
 function aiStep(t){aiCur=tx(t);aiShow()}
@@ -2521,11 +2556,18 @@ function aiRender(){
  const ok=!!(acct&&acct.ai);$('ai-gate').hidden=ok;$('ai-chat').hidden=!ok;
  $('ai-gate-t').textContent=!apiOK?tx('L’assistant IA est disponible sur portet.me/ap_bikegpx, avec un compte.'):!acct?tx('L’assistant IA est réservé aux inscrits : connectez-vous ou créez un compte (gratuit). Sans compte, les parcours exemples restent accessibles.'):tx('L’assistant IA ouvre bientôt aux bêta-testeurs.');
  $('ai-gate-b').hidden=!apiOK||!!acct;
- const ms=acct&&acct.admin&&acct.aiModels;$('ai-mrow').hidden=!ms;$('ai-dl').hidden=!ms;
- if(ms&&!$('ai-model').options.length){$('ai-model').innerHTML=acct.aiModels.map(m=>`<option>${esc(m)}</option>`).join('');$('ai-model').value=localStorage.getItem(AIMOD)||acct.aiModels[0]}
+ const ms=acct&&acct.admin&&acct.aiModels;$('ai-mrow').hidden=!ms;$('ai-adm').hidden=!ms;$('ai-dl').hidden=!ms;
+ if(ms&&!$('ai-model').options.length){$('ai-model').innerHTML=acct.aiModels.map(m=>`<option>${esc(m)}</option>`).join('');{const m=localStorage.getItem(AIMOD);$('ai-model').value=acct.aiModels.includes(m)?m:acct.aiModels[0]}}
  $('ai-consent').checked=localStorage.getItem(AICONS)==='1';
  $('ai-left').textContent=aiLeft!=null?tx('Demandes restantes aujourd’hui : {n}.',{n:aiLeft}):'';
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(tx(t))}</button>`).join('');}
+// banc d'essai : fichier à part, chargé seulement quand le gestionnaire l'ouvre
+$('bench').addEventListener('toggle',e=>{if(!e.target.open||window.BikapBench)return;const x=document.createElement('script');x.src='bench.js?1';
+ x.onload=()=>window.BikapBench({$,esc,fmtT,agent:o=>aiAgent({...o,sys:AI_FREE,tools:FREE_OAI,bench:true}),models:acct.aiModels,S,save,busy:()=>aiBusy||busy||viewOnly,
+  begin:()=>{aiBusy=true;$('ai-send').disabled=true;aiStart();aiQuick=true;viewOnly=true},end:()=>{aiQuick=viewOnly=false;aiStop();aiBusy=false;$('ai-send').disabled=false},
+  fresh:()=>{aiSeen={}},reset:p=>{Object.assign(S,p);S.nameManual=false;changed()},variant:()=>variants[sel]||null,days:daySum,snap:()=>({s:JSON.stringify(S),v:variants,i:imported,sel,picked,stale}),
+  restore:b=>{Object.assign(S,JSON.parse(b.s));variants=b.v;imported=b.i;sel=b.sel;picked=b.picked;stale=b.stale;save();saveLast();$('dep').value=S.dep||'';repaint.forEach(f=>f());[['o-toll','toll'],['o-hwy','hwy'],['o-ferry','ferry'],['o-unpaved','unpaved']].forEach(([id,k])=>$(id).checked=S.opts[k]);renderWps();renderVars();drawVars();renderDet();renderGpxInfo();fitAll()}});
+ document.head.append(x)});
 $('ai-ex').onclick=e=>{const b=e.target.closest('button');if(b){$('ai-q').value=b.textContent;$('ai-q').focus()}};
 $('ai-gate-b').onclick=()=>tab('t-fav');
 // gestionnaire : toutes les conversations enregistrées dans un fichier JSON (pour les relire et améliorer l'assistant)
@@ -2537,9 +2579,60 @@ $('ai-model').onchange=()=>localStorage.setItem(AIMOD,$('ai-model').value);
 $('ai-log').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const w=b.parentNode;
  w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
  try{await call('ai/rate',{conv:w.dataset.conv,rating:+b.dataset.rate});toast(tx('Merci, c’est noté.'))}catch(err){toast(err.message)}});
+// ---------- mode libre (en essai, gestionnaire seulement) : le modèle fait lui-même son plan avec des outils simples
+const FREE_EXTRA=[
+ {name:'my_position',description:"Position GPS actuelle du motard. À utiliser quand il dit « ma position », « ici »…",input_schema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'measure_trip',description:"Mesure un trajet SANS modifier le parcours : distance et heures de route entre 2 à 10 points, avec les options actuelles (autoroute, péages…). Avec at_hours (heures de route cumulées depuis le départ, ex. [2.5, 5, 7.5, 10]), renvoie aussi où l'on se trouve à ces moments-là et les communes proches, avec leurs coordonnées : c'est l'outil pour placer pauses, pleins, repas et nuits sur un long trajet, et pour savoir combien de jours il faut.",
+  input_schema:{type:'object',properties:{points:{type:'array',minItems:2,maxItems:10,items:{type:'object',properties:{lat:{type:'number'},lon:{type:'number'}},required:['lat','lon']}},at_hours:{type:'array',maxItems:24,items:{type:'number'},description:'Heures de ROUTE cumulées (sans les pauses)'}},required:['points']}}];
+const FREE_OAI=[...AI_TOOLS.map(t=>t.name==='set_waypoints'?{...t,description:t.description.replace('2 à 25','2 à 40'),input_schema:{...t.input_schema,properties:{...t.input_schema.properties,waypoints:{...t.input_schema.properties.waypoints,maxItems:40}}}}:t),...FREE_EXTRA].map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}}));
+const AI_FREE=`Tu es le copilote de Bikap GPX, une app qui prépare des parcours à moto. Un motard te décrit ce qu'il veut. À toi de trouver comment le réaliser avec tes outils, même si la demande est inhabituelle. Tu ne refuses pas une demande réalisable : tu la découpes, tu l'adaptes ou tu proposes une solution proche.
+
+Méthode :
+1. Relève toutes les contraintes : départ, arrivée, lieux à traverser, date et heures, durée ou distance, rythme des pauses, autoroute ou non.
+2. S'il manque une information indispensable que ni la demande, ni le contexte, ni un outil ne donne (départ inconnu, heure de départ), ou un choix qui change tout le voyage (long trajet sans précision sur l'autoroute), pose tes questions en une seule fois, courtes, avec une proposition, sans appeler d'outil, puis attends. Sinon, avance avec une hypothèse raisonnable que tu annonces.
+3. Règle les options (set_options), trouve les lieux (geocode, find_places), mesure (measure_trip), place les étapes (set_waypoints), puis calcule (compute_routes).
+4. Vérifie le résultat face à CHAQUE contrainte. Si l'une n'est pas tenue, corrige les étapes et recalcule, trois fois au plus. S'il reste un écart, dis-le franchement.
+
+Règles :
+- Les coordonnées viennent toujours des outils, jamais de ta mémoire. Les distances, durées et heures annoncées sont celles des outils.
+- « La maison » : cherche-la dans les adresses favorites du contexte ; si elle n'y est pas, demande la ville.
+- Boucle (départ = arrivée) d'une longueur donnée : appelle build_loop une fois, avec les cols, la pause et l'heure demandés. Si le motard donne une durée, convertis-la : environ 50 km par heure de route.
+- Voyage de plusieurs jours : temps de route par jour = heure d'arrivée au plus tard − heure de départ − pauses (30 min chacune). Mesure le trajet total, calcule le nombre de jours, puis demande à measure_trip les communes aux heures voulues pour les pauses et les nuits. Une étape night par soir, dans une ville ; une étape pause à chaque arrêt. Garde une demi-heure de marge par jour. Le résultat « days » donne l'heure d'arrivée de chaque jour : vérifie-la.
+- L'app ajoute 30 min par pause, 15 min par lieu à voir et 10 min par plein.
+- kind de chaque étape : pause, fuel (plein), night (nuit), col, poi (lieu à voir demandé), via (simple passage).
+- Par défaut, choisis des routes sinueuses sans autoroute, sauf si le motard veut aller vite.
+- compute_routes : mode quick pour les essais et les trajets de plus de 500 km ; mode full une seule fois pour finir un parcours plus court, puis select_variant.
+- Deux erreurs de suite avec le même outil : change de méthode.
+
+Réponse finale en ${{fr:'français',en:'anglais',de:'allemand',es:'espagnol',it:'italien'}[LANG]}, ou dans la langue du motard, en 150 mots au plus, sans tableau ni titre : le parcours, chaque journée s'il y en a plusieurs (distance, heure d'arrivée, ville), ce qui n'est pas respecté, puis une idée d'ajustement.`;
 const AI_OAI=AI_TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}}));
 $('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiParams=null;$('ai-log').innerHTML='';if(S.wps.length){S.wps=[];S.nameManual=false;changed()}aiRender()};
 $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
+// boucle d'agent : le modèle appelle des outils jusqu'à sa réponse finale ; msgs est complété au fur et à mesure
+async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop}){
+ const u={calls:0,neurons:0,tin:0,tout:0,ms:0,tools:[]};
+ for(let turn=0;turn<turns;turn++){
+  if(stop&&stop())throw new Error('arrêté');
+  aiStep(turn?'Réflexion sur les résultats':'Réflexion');
+  const r=await call('ai',{messages:[{role:'system',content:sys}].concat(msgs),tools,conv,consent,model,bench,newq:false});
+  if(r.left!=null)aiLeft=r.left;
+  u.calls++;u.neurons+=r.neurons||0;u.ms+=r.ms||0;u.tin+=+(r.usage||{}).prompt_tokens||0;u.tout+=+(r.usage||{}).completion_tokens||0;
+  const m=r.message,calls=(m.tool_calls||[]).map(c=>c&&!c.function&&c.name?{id:c.id,type:'function',function:{name:c.name,arguments:c.arguments}}:c).filter(c=>c&&c.function&&c.function.name);
+  calls.forEach((c,i)=>{if(!c.id)c.id='call_'+turn+'_'+i;c.type='function';if(typeof c.function.arguments!=='string')c.function.arguments=JSON.stringify(c.function.arguments||{})});
+  msgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls,...(m.reasoning_content?{reasoning_content:m.reasoning_content}:{})}:{role:'assistant',content:m.content||''});
+  if(!calls.length)return{done:true,text:String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),finish:r.finish,use:u};
+  // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
+  const one=async c=>{let a={};try{a=JSON.parse(c.function.arguments||'{}')}catch(e){return{role:'tool',tool_call_id:c.id,content:'Erreur : arguments JSON illisibles'}}
+   u.tools.push(c.function.name);aiStep(AI_LBL[c.function.name]?AI_LBL[c.function.name](a):c.function.name);
+   try{const out=await aiTool(c.function.name,a);return{role:'tool',tool_call_id:c.id,content:JSON.stringify(out)}}
+   catch(err){return{role:'tool',tool_call_id:c.id,content:'Erreur : '+err.message}}};
+  const RO=['geocode','find_places','get_plan'];
+  const results=calls.every(c=>RO.includes(c.function.name))?await Promise.all(calls.map(one)):[];
+  if(!results.length)for(const c of calls)results.push(await one(c));
+  aiStep('Réflexion');msgs.push(...results);
+ }
+ return{done:false,text:'',finish:'turns',use:u};
+}
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
  aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';aiLine('u',q);
@@ -2548,30 +2641,11 @@ $('ai-form').onsubmit=async e=>{
   if(!aiConv)aiConv=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
   aiSeen={};const consent=localStorage.getItem(AICONS)==='1',model=acct&&acct.admin?$('ai-model').value:undefined;
   // circuit court d'abord ; l'assistant à outils ne sert que pour les demandes qu'il ne couvre pas (plusieurs jours…)
-  let done=await aiPipeline(q,consent,model).catch(err=>{if(/Quota|Limite/i.test(err.message))throw err;aiLine('e',err.message);return true});
+  const free=!!(acct&&acct.admin&&$('ai-free').checked);
+  let done=free?false:await aiPipeline(q,consent,model).catch(err=>{if(/Quota|Limite/i.test(err.message))throw err;aiLine('e',err.message);return true});
   if(!done){aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
-  for(let turn=0;turn<20;turn++){
-   aiStep(turn?'Réflexion sur les résultats':'Réflexion');
-   const r=await call('ai',{messages:[{role:'system',content:AI_SYSTEM}].concat(aiMsgs),tools:AI_OAI,conv:aiConv,consent,model,newq:false});
-   if(r.left!=null)aiLeft=r.left;
-   const m=r.message,calls=(m.tool_calls||[]).map(c=>c&&!c.function&&c.name?{id:c.id,type:'function',function:{name:c.name,arguments:c.arguments}}:c).filter(c=>c&&c.function&&c.function.name);
-   calls.forEach((c,i)=>{if(!c.id)c.id='call_'+turn+'_'+i;c.type='function';if(typeof c.function.arguments!=='string')c.function.arguments=JSON.stringify(c.function.arguments||{})});
-   aiMsgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls}:{role:'assistant',content:m.content||''});
-   if(!calls.length){const t=String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
-    if(t){aiLine('a',t);const fv=variants[sel];if(fv){const nc=S.wps.filter(w=>w.kind==='col').length,np=S.wps.filter(w=>w.kind==='pause').length;aiLine('f',`${tx('Parcours calculé')} : ${Math.round(fv.dist)} km · ${fmtT(fv.dur)}`+(nc?` · ${nc} ${tx(nc>1?'cols':'col')}`:'')+(np?` · ${tx('pause')}`:'')+(fv.cali!=null?` · ${tx('indice virages {n}',{n:fv.cali})}`:''))}const w=document.createElement('div');w.className='ai-rate';w.dataset.conv=aiConv;
-     w.innerHTML=`<span>${tx('Ce parcours vous convient ?')}</span><button type="button" data-rate="1" aria-label="${tx('Oui')}">👍</button><button type="button" data-rate="-1" aria-label="${tx('Non')}">👎</button>${consent?'':`<small>${tx('(note enregistrée seulement si vous acceptez d’enregistrer les conversations)')}</small>`}`;$('ai-log').append(w)}
-    if(r.finish==='length')aiLine('e',tx('Réponse coupée (trop longue).'));done=true;break}
-   // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
-   const one=async c=>{let a={};try{a=typeof c.function.arguments==='string'?JSON.parse(c.function.arguments||'{}'):(c.function.arguments||{})}catch(e){return{role:'tool',tool_call_id:c.id,content:'Erreur : arguments JSON illisibles'}}
-    const lbl=AI_LBL[c.function.name]?AI_LBL[c.function.name](a):c.function.name;aiStep(lbl);
-    try{const out=await aiTool(c.function.name,a);return{role:'tool',tool_call_id:c.id,content:JSON.stringify(out)}}
-    catch(err){return{role:'tool',tool_call_id:c.id,content:'Erreur : '+err.message}}};
-   const RO=['geocode','find_places','get_plan'];
-   const results=calls.every(c=>RO.includes(c.function.name))?await Promise.all(calls.map(one)):[];
-   if(!results.length)for(const c of calls)results.push(await one(c));
-   aiStep('Réflexion');
-   aiMsgs.push(...results);
-  }
+  const r=await aiAgent({msgs:aiMsgs,sys:free?AI_FREE:AI_SYSTEM,tools:free?FREE_OAI:AI_OAI,conv:aiConv,consent,model});
+  if(r.done){done=true;if(r.text)aiFinal(r.text,consent);if(r.finish==='length')aiLine('e',tx('Réponse coupée (trop longue).'))}
   if(!done)aiLine('e',tx('L’assistant n’a pas fini en 20 étapes : précisez la demande.'));}
  }catch(err){
   aiLine('e',tx('Assistant indisponible :')+' '+((err&&err.message)||err));
