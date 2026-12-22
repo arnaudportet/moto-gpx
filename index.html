@@ -244,6 +244,7 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 .scrollbox{max-height:min(380px,48vh);overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin:6px 0 8px;overscroll-behavior:contain}
 .lsttools{display:flex;gap:6px;align-items:center;margin:8px 0 0}.lsttools .srch{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:0 8px}.lsttools .srch svg{width:18px;height:18px;opacity:.6}.lsttools input{border:0;flex:1;min-width:0;background:transparent;padding:8px 0}.lsttools select{width:auto;padding:8px}
 .lst li.fold{display:block;border:0}.lst li.fold>details>summary{cursor:pointer;display:flex;align-items:center;gap:6px;padding:10px 2px;font-weight:700;border-bottom:1px solid var(--line);list-style:none}.lst li.fold>details>summary::-webkit-details-marker{display:none}.lst li.fold>details>summary svg{width:18px;height:18px}.lst li.fold>details>summary small{font-weight:400;color:var(--mute)}.lst li.fold .chev{display:inline-flex;transition:transform .15s}.lst li.fold details[open]>summary .chev{transform:rotate(90deg)}.lst li.fold ul{list-style:none;margin:0 0 0 14px;padding:0}
+.stk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.stk div{background:var(--soft,#edf3fa);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mute)}.stk b{display:block;font-size:16px;color:var(--ink,inherit)}.stt{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 8px;display:block;overflow-x:auto}.stt th,.stt td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}#stats{margin-top:10px}#stats>summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;padding:8px 0}#stats h3{font-size:14px;margin:10px 0 2px}
 .lst li.fmenu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}.lst li.fmenu button{width:auto;min-height:36px;padding:4px 10px;font-size:14px}
 .lst .go{flex:1;text-align:left;background:none;border:0;font-weight:400;padding:8px 4px}
 .lst .go b{display:block;font-weight:600;overflow-wrap:anywhere}
@@ -2056,7 +2057,8 @@ function renderAcct(){
  const b=$('acct');clearInterval(linkT);aiRender();
  if(!apiOK){b.innerHTML=`<p class="note">Les comptes (favoris synchronisés entre vos appareils) sont disponibles sur <a href="https://portet.me/ap_bikegpx/">portet.me/ap_bikegpx</a>.</p>`;txDom(b);return}
  if(acct){
-  b.innerHTML=`<p class="status">${tx('Connecté :')} <b>${esc(acct.email)}</b><br>${tx('Favoris et parcours synchronisés sur vos appareils.')}</p><div class="row"><button id="ac-link">${tx('Ajouter un appareil')}</button><button id="ac-out">${tx('Se déconnecter')}</button></div><div id="ac-codebox"></div><a class="btn fb" href="echanges.html">${ico('messages')} ${tx('Échanges des bêta-testeurs')}</a>`;
+  b.innerHTML=`<p class="status">${tx('Connecté :')} <b>${esc(acct.email)}</b><br>${tx('Favoris et parcours synchronisés sur vos appareils.')}</p><div class="row"><button id="ac-link">${tx('Ajouter un appareil')}</button><button id="ac-out">${tx('Se déconnecter')}</button></div><div id="ac-codebox"></div><a class="btn fb" href="echanges.html">${ico('messages')} ${tx('Échanges des bêta-testeurs')}</a>${acct.admin?`<details id="stats"><summary>${ico('gauge')} ${tx('Statistiques bêta (visible par vous seul)')}</summary><div id="stats-b"></div></details>`:''}`;
+  if(acct.admin)$('stats').addEventListener('toggle',e=>{if(e.target.open)loadStats()});
   $('ac-out').onclick=async()=>{try{await call('logout',{})}catch(e){}acct=null;localStorage.removeItem(SYNC);renderAcct();toast(tx('Déconnecté. Les favoris restent aussi sur cet appareil.'),3500)};
   $('ac-link').onclick=async()=>{try{const d=await call('link/create',{});const box=$('ac-codebox');
    const tick=()=>{const s=Math.max(0,Math.round((d.expires-Date.now())/1000));box.innerHTML=s?`<div class="code">${d.code.slice(0,3)} ${d.code.slice(3)}</div><p class="note">${tx('Sur le nouvel appareil, ouvrez portet.me/ap_bikegpx, onglet Favoris, « Ajouter cet appareil avec un code », puis saisissez ce code. Il expire dans {t}.',{t:Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')})}</p>`:'<p class="note">'+tx('Code expiré.')+'</p>';if(!s)clearInterval(linkT)};
@@ -2068,6 +2070,18 @@ function renderAcct(){
   <div class="row"><button class="pri" id="ac-reg">Créer mon compte</button><button id="ac-login">Me connecter</button></div>
   <details><summary>Ajouter cet appareil avec un code</summary><p class="note">Sur un appareil déjà connecté : Favoris, « Ajouter un appareil ». Saisissez ici le code affiché.</p><div class="row"><input id="ac-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Code à 6 chiffres"><button id="ac-linkgo">Valider</button></div></details>`;txDom(b);
  $('ac-reg').onclick=()=>acctDo('register');$('ac-login').onclick=()=>acctDo('login');$('ac-linkgo').onclick=()=>acctDo('link');
+}
+// statistiques de la bêta, pour le gestionnaire seulement
+async function loadStats(){
+ const b=$('stats-b');b.innerHTML='<p class="note">'+tx('Chargement…')+'</p>';
+ try{const d=await call('admin/stats');const dt=ms=>ms?new Date(ms).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+  const nd=Object.entries(d.newUsers).sort((a,b)=>b[0].localeCompare(a[0]));
+  b.innerHTML=`<div class="stk"><div><b>${d.users.length}</b>${tx('comptes')}</div><div><b>${d.ai.reduce((n,x)=>n+x.q,0)}</b>${tx('demandes IA (14 j)')}</div><div><b>${d.rates.up||0} 👍 · ${d.rates.down||0} 👎</b>${tx('notes IA')}</div><div><b>${d.posts} · ${d.comments}</b>${tx('messages · commentaires')}</div><div><b>${d.shares.n} · ${d.shares.views}</b>${tx('partages · ouvertures')}</div><div><b>${d.routes}</b>${tx('parcours synchronisés')}</div></div>
+  <h3>${tx('Comptes')}</h3><table class="stt"><tr><th>${tx('Compte')}</th><th>${tx('Dernière visite')}</th><th>${tx('Créé')}</th><th>${tx('Appareils')}</th><th>${tx('Parcours')}</th><th>IA</th></tr>${d.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${dt(u.seen||u.login)}</td><td>${dt(u.created)}</td><td>${u.devices}</td><td>${u.routes}</td><td>${u.ai}</td></tr>`).join('')}</table>
+  <h3>${tx('14 derniers jours')}</h3><table class="stt"><tr><th>${tx('Jour')}</th><th>${tx('Nouveaux comptes')}</th><th>${tx('Testeurs actifs (IA)')}</th><th>${tx('Demandes IA')}</th></tr>${[...new Set([...nd.map(x=>x[0]),...d.ai.map(x=>x.day)])].sort().reverse().map(k=>{const a=d.ai.find(x=>x.day===k);return`<tr><td>${k}</td><td>${d.newUsers[k]||0}</td><td>${a?a.users:0}</td><td>${a?a.q:0}</td></tr>`}).join('')||`<tr><td colspan="4">${tx('Aucune activité.')}</td></tr>`}</table>
+  <p class="note">${tx('« Dernière visite » est suivie depuis le 22 décembre ; avant, c’est la dernière connexion par passkey.')}</p><button type="button" id="stats-r">${ico('refresh')} ${tx('Actualiser')}</button>`;
+  $('stats-r').onclick=loadStats;
+ }catch(e){b.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
 }
 async function acctInit(){
  try{const d=await call('me');apiOK=true;acct=d.user;if(acct)await syncAll();else renderAcct()}catch(e){apiOK=false;renderAcct()}

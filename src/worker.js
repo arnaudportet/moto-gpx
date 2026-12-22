@@ -229,6 +229,29 @@ async function api(req, env, route, url) {
     return json({ convs: r.results });
   }
 
+  // gestionnaire : statistiques de la bêta (comptes, visites, IA, échanges, partages)
+  if (route === 'admin/stats' && method === 'GET') {
+    const u = need();
+    if (!isAdmin(u)) throw new Http(403, 'Réservé au gestionnaire');
+    const day = ms => new Date(ms).toISOString().slice(0, 10), since = now() - 14 * 864e5;
+    const [users, ai, rates, posts, comments, shares, items, newU] = await Promise.all([
+      db.prepare(`SELECT u.email, u.created, u.seen, MAX(c.used) AS login, COUNT(c.id) AS devices,
+        (SELECT COUNT(*) FROM items i WHERE i.user_id=u.id AND i.kind='route') AS routes,
+        (SELECT COALESCE(SUM(questions),0) FROM ai_use a WHERE a.user_id=u.id) AS ai
+        FROM users u LEFT JOIN creds c ON c.user_id=u.id GROUP BY u.id ORDER BY COALESCE(u.seen, MAX(c.used), u.created) DESC`).all(),
+      db.prepare('SELECT day, SUM(questions) AS q, COUNT(*) AS users FROM ai_use WHERE day>=? GROUP BY day ORDER BY day DESC').bind(day(since)).all(),
+      db.prepare('SELECT SUM(rating=1) AS up, SUM(rating=-1) AS down, COUNT(*) AS convs FROM ai_conv').first(),
+      db.prepare('SELECT COUNT(*) AS n FROM posts').first(),
+      db.prepare('SELECT COUNT(*) AS n FROM comments').first(),
+      db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(views),0) AS views FROM shares').first(),
+      db.prepare("SELECT COUNT(*) AS n FROM items WHERE kind='route'").first(),
+      db.prepare('SELECT created FROM users WHERE created>=?').bind(since).all()
+    ]);
+    const byDay = {};
+    newU.results.forEach(r => { const d = day(r.created); byDay[d] = (byDay[d] || 0) + 1; });
+    return json({ users: users.results, ai: ai.results, newUsers: byDay, rates, posts: posts.n, comments: comments.n, shares, routes: items.n });
+  }
+
   // ---------- parcours partagés : /api/share/<id> (données) et /api/share/<id>/gpx (fichier), lisibles sans compte
   const sm = route.match(/^share\/([A-Za-z0-9_-]{8,24})(\/gpx)?$/);
   if (sm) {
@@ -254,6 +277,7 @@ async function api(req, env, route, url) {
   switch (`${method} ${route}`) {
     case 'GET me': {
       if (!user) return json({ user: null });
+      if (!user.seen || now() - user.seen > 600000) await db.prepare('UPDATE users SET seen=? WHERE id=?').bind(now(), user.id).run();
       const devs = await db.prepare('SELECT device, created, used FROM creds WHERE user_id=? ORDER BY created').bind(user.id).all();
       return json({ user: { email: user.email, devices: devs.results, admin: String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email), ai: !!env.AI && (env.AI_OPEN === '1' || String(env.ADMIN_EMAILS || '').split(',').map(normEmail).includes(user.email)), aiModels: Object.keys(AI_MODELS).sort((a, b) => (b === env.AI_MODEL) - (a === env.AI_MODEL)) } });
     }
@@ -426,7 +450,7 @@ const setCookie = (v, days) => `${COOKIE}=${v}; Path=/ap_bikegpx; HttpOnly; Secu
 async function sessionUser(req, db) {
   const t = cookie(req);
   if (!t) return null;
-  return db.prepare('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires>?').bind(await sha(t), now()).first();
+  return db.prepare('SELECT u.id, u.email, u.seen FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires>?').bind(await sha(t), now()).first();
 }
 async function newSession(db, uid, extra) {
   const t = rand(32);
