@@ -677,9 +677,11 @@ function changed(){save();renderWps();clearVars()}
 // on recale seulement la position des étapes sur chaque variante pour garder heures et jours
 let stale=false;
 function projIdx(v,p){const P=v.pts,st=P.length>30000?2:1;let bi=0,bd=Infinity;for(let i=0;i<P.length;i+=st){const d=hav(P[i],p);if(d<bd){bd=d;bi=i}}return bi}
-function delFix(i,n0){if(i===0&&S.wps[0])S.wps[0].dirty=1;else if(i===n0-1&&S.wps[i-1])S.wps[i-1].dirty=1;
+function delFix(i,n0){if(S.wps.length<2)return changed();
+ if(i===0&&S.wps[0])S.wps[0].dirty=1;else if(i===n0-1&&S.wps[i-1])S.wps[i-1].dirty=1;
  return edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1)return;if(i>0&&i<n0-1)v.redo=(v.redo||[]).concat(v.legsEnd[i-1]);if(i===0)v.legsEnd.shift();else v.legsEnd.splice(i-1,1)})}
 function edited(fix){
+ if(S.wps.length<2)return changed();
  save();
  if(variants.length){variants.forEach(v=>{try{fix&&fix(v)}catch(e){v.legsEnd=[]}});stale=true;if(detMk){detMk.remove();detMk=null}}
  renderWps();
@@ -1124,8 +1126,13 @@ const unpackV=v=>({...v,pts:decode(v.pts),preset:PRESETS.find(p=>p.id===v.preset
 function saveLast(){
  if(viewOnly)return;try{localStorage.setItem(LAST,JSON.stringify({k:wkey(),sel,picked,v:variants[sel]?[packLite(variants[sel])]:[]}))}catch(e){}
 }
+// secours : un trajet affiché sans ses étapes (moins de deux) bloquait tout ; on reprend les étapes depuis le trajet enregistré
+function rebuildWps(v){const P=v.pts,L=(v.legsEnd||[]).slice(0,-1).filter(i=>i>0&&i<P.length-1);
+ S.wps=[0,...L,P.length-1].map((i,k)=>{const w={lon:+P[i][0].toFixed(6),lat:+P[i][1].toFixed(6),name:tx('Étape {n}',{n:k+1}),auto:1};place(w);return w});
+ v.legsEnd=[...L,P.length-1];save()}
 function loadLast(){
- try{const d=JSON.parse(localStorage.getItem(LAST));if(!d||d.k!==wkey()||d.v.some(v=>v.legsEnd.length!==S.wps.length-1))return;
+ try{const d=JSON.parse(localStorage.getItem(LAST));
+  if(d&&S.wps.length<2&&d.v&&d.v[0]&&d.v[0].pts&&d.v[0].pts.length>1){const v=unpackV(d.v[0]);rebuildWps(v);variants=[v];imported=v.imported?v:null;cali(v);sel=0;picked=true;stale=false;saveLast();setTimeout(()=>toast(tx('Les étapes du trajet ont été retrouvées.'),4000),1500);return}if(!d||d.k!==wkey()||d.v.some(v=>v.legsEnd.length!==S.wps.length-1))return;
   variants=d.v.map(unpackV);variants.forEach(v=>{if(v.cali===undefined)cali(v)});imported=variants.find(v=>v.imported)||null;sel=d.v.length===1?0:d.sel;picked=d.picked;setTimeout(()=>variants.forEach(v=>{if(!v.an&&!v.anErr)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns()}).catch(()=>{})}),1500);
  }catch(e){}
 }
