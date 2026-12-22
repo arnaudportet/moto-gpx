@@ -38,6 +38,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Pendant un calcul, tout ce qui modifie le parcours est verrouillé (étapes, boutons, recherche, clics sur la carte, repères, trait) ; un feu rouge « Calcul en cours » s'affiche sous l'adresse avec l'étape du calcul, puis vert « Prêt » à la fin.
 - Déplacer un tronçon : on tire le trait du trajet choisi (souris ou doigt) ; au relâchement, une étape de passage est ajoutée et seule cette partie est recalculée. Glisser une étape recalcule aussi tout de suite le trajet choisi, sur la plus petite partie. Les autres variantes ne changent qu'avec « Recalculer ».
 - « Recalculer » après ajout, déplacement ou suppression d'étapes : le trajet choisi reste la base et n'est recalculé que sur la plus petite partie concernée (autour de l'étape, ou le seul tronçon d'une étape supprimée) ; il reste choisi, les autres variantes sont refaites à côté.
 - Garde-fous contre les tracés aberrants : « Sinueux + » refuse les détours en cul-de-sac (aller-retour), toute variante avec un saut en ligne droite de plus de 4 km est écartée.

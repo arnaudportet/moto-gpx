@@ -65,6 +65,12 @@ h2:first-child{margin-top:0}
 #sform button{border:0;border-radius:0;background:var(--blue);color:#fff;min-width:56px}
 #sres{list-style:none;margin:6px 0 0;padding:4px;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #0003;max-height:50dvh;overflow:auto}
 #sres:empty{display:none}
+#calc{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--bg);box-shadow:0 3px 14px #0003;font-weight:700;font-size:15px;border:2px solid #E33024}#calc[hidden]{display:none}#calc span{display:grid;gap:1px}#calc small{font-weight:500;font-size:13px;color:var(--mute)}#calc small:empty{display:none}
+#calc i{flex:none;width:18px;height:18px;border-radius:50%;background:#E33024;box-shadow:0 0 0 4px #e3302433,0 0 10px #E33024;animation:calcb 1s ease-in-out infinite alternate}
+#calc.ok{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}
+@keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc i{animation:none}}
+body.calc-busy :is(#sform,#add-mode),body.calc-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.calc-busy .maplibregl-marker{pointer-events:none}
+body.calc-busy :is(#sform,#add-mode),body.calc-busy .pane:not(#t-ai)>*:not(:has(#rt-status)):not(#rt-status){opacity:.55}
 #sres button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;font-weight:400;padding:8px 10px}
 #sres button:hover,#sres button:focus{background:var(--tint)}
 #sres b{display:block;font-weight:600}
@@ -315,6 +321,7 @@ nav button{font-size:13px;padding:10px 2px}
 <div id="sbar">
  <form id="sform" role="search"><input id="q" type="search" placeholder="Adresse, ville, col…" autocomplete="off" enterkeyhint="search" aria-label="Chercher une adresse ou un lieu"><button aria-label="Chercher" class="icb" data-ic="search"></button></form>
  <ul id="sres"></ul>
+ <div id="calc" hidden role="status" aria-live="polite"><i></i><span><b></b><small></small></span></div>
 </div>
 <div id="fab">
  <button id="add-mode" data-ic="map-pin-plus" aria-pressed="true">Étape au toucher</button>
@@ -589,7 +596,7 @@ map.on('style.load',()=>{
  map.addLayer({id:'det',type:'line',source:'det',paint:{'line-color':['get','c'],'line-width':6},layout:L});
  drawVars();if(firstStyle&&S.wps.length)fitAll();firstStyle=false;
 });
-map.on('click',e=>{if(viewOnly){toast(tx('Parcours partagé, en lecture seule. Copiez-le dans vos parcours pour le modifier.'),3500);return}if(aiBusy){toast(tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.'),3000);return}if(!addMode||Date.now()-lastMk<400)return;$('sres').innerHTML='';addWp(e.lngLat.lng,e.lngLat.lat)});
+map.on('click',e=>{if(viewOnly){toast(tx('Parcours partagé, en lecture seule. Copiez-le dans vos parcours pour le modifier.'),3500);return}if(aiBusy){toast(tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.'),3000);return}if(!addMode||Date.now()-lastMk<400)return;if(busy)return;$('sres').innerHTML='';addWp(e.lngLat.lng,e.lngLat.lat)});
 function fc(f){return{type:'FeatureCollection',features:f}}
 // déplacer un tronçon du trajet choisi : on saisit le trait (souris ou doigt) et on le tire ; au relâchement, une étape de passage
 // est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes ne bougent pas avant « Recalculer ».
@@ -618,7 +625,7 @@ map.on('mousemove',segMove);map.on('touchmove',segMove);map.on('mouseup',segEnd)
 map.on('mouseenter','sel-hit',()=>{if(!segDrag&&!busy)map.getCanvas().style.cursor='grab'});map.on('mouseleave','sel-hit',()=>{if(!segDrag)map.getCanvas().style.cursor=''});
 // recalcul immédiat du seul trajet choisi, sur la plus petite partie concernée (tronçon tiré, étape déplacée)
 async function liveAdjust(v){
- if(busy||!variants.includes(v))return;busy=true;$('go').disabled=$('go2').disabled=true;
+ if(busy||!variants.includes(v))return;setBusy(true);$('go').disabled=$('go2').disabled=true;
  try{
   if(await adjustSel(v)){S.wps.forEach(w=>delete w.dirty);save();if(variants.length===1)stale=false;
    scoreAll();renderWps();renderVars();drawVars();renderGpxInfo();saveLast();autoName();
@@ -626,7 +633,7 @@ async function liveAdjust(v){
    analyze(v).then(()=>{if(variants.includes(v)){scoreAll();renderVars();drawTowns()}}).catch(()=>{});
   }
  }catch(e){status(tx('Recalcul local impossible ({e}). Touchez « Recalculer ».',{e:e.message}),true)}
- busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;peek();
+ setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;peek();
 }
 
 // ---------- panneau glissant (téléphone)
@@ -658,7 +665,7 @@ const R=6371008.8,rad=d=>d*Math.PI/180;
 function hav(a,b){const dl=rad(b[1]-a[1]),dn=rad(b[0]-a[0]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const wpp=w=>[w.lon,w.lat];
 function addWp(lon,lat,name,city){
- if(aiBusy||viewOnly)return;
+ if(aiBusy||viewOnly||busy)return;
  const w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name:name||tx('Étape {n}',{n:S.wps.length+1})};
  if(city)w.city=city;else{if(!name)w.auto=1;place(w)}
  const W=S.wps,n=W.length;let at=n;
@@ -952,7 +959,12 @@ async function api(path,body){
  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
  return d;
 }
-function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek()}
+function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek();if(busy)$('calc').querySelector('small').textContent=t}
+// pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale sous l'adresse, vert à la fin
+let calcT=0;
+function setBusy(b){busy=b;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);
+ if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours… les modifications sont bloquées.');c.querySelector('small').textContent=''}
+ else{c.className='ok';c.querySelector('b').textContent=tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,3000)}}
 function costing(p){
  const co={...p.co,use_trails:0,use_ferry:S.opts.ferry?0:.5,exclude_unpaved:S.opts.unpaved};
  if(S.opts.toll)co.use_tolls=0;if(S.opts.hwy)co.use_highways=0;return co;
@@ -985,7 +997,7 @@ async function route(quick){
  // après modification des étapes, le trajet choisi sert de base : il est ajusté localement et reste choisi ; les autres variantes sont recalculées
  let base=imported;const cur=variants[sel];
  if(wasStale&&cur&&cur.legsEnd&&cur.legsEnd.length===S.wps.length-1&&S.wps.every((w,k)=>w.dirty||hav(cur.pts[k===S.wps.length-1?cur.pts.length-1:k?cur.legsEnd[k-1]:0],wpp(w))<500))base=cur;
- renderWps();busy=true;$('go').disabled=$('go2').disabled=true;variants=base?[base]:[];sel=base?0:-1;picked=!!base;renderVars();drawVars();
+ renderWps();setBusy(true);$('go').disabled=$('go2').disabled=true;variants=base?[base]:[];sel=base?0:-1;picked=!!base;renderVars();drawVars();
  const errs=[];
  if(base&&wasStale){try{if(await adjustSel(base)){renderVars();drawVars()}}catch(e){errs.push(tx('Trajet choisi')+' : '+e.message);if(!base.imported){variants=[];sel=-1;picked=false}}}
  S.wps.forEach(w=>delete w.dirty);save();
@@ -1018,7 +1030,7 @@ async function route(quick){
   }
   scoreAll();renderVars();drawVars();
  }
- busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;renderDet();
+ setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;renderDet();
  if(!variants.length)status(tx('Aucun itinéraire calculé.')+' '+errs.join(' · '),true);
  else{status(tx('{n} variantes analysées.',{n:variants.length})+(errs.length?' '+tx('Incidents :')+' '+errs.join(' · '):''));fitAll()}
  peek();renderGpxInfo();saveLast();autoName();
@@ -1559,7 +1571,7 @@ async function reroute(i){
  const v=variants[sel],n=S.wps.length;
  if(!v||busy||v.legsEnd.length!==n-1){clearVars();return}
  const a=Math.max(0,i-1),b=Math.min(n-1,i+1),ix=k=>k?v.legsEnd[k-1]:0,ia=ix(a),ib=ix(b);
- busy=true;status(tx('Recalcul autour de l’étape déplacée…'));
+ setBusy(true);status(tx('Recalcul autour de l’étape déplacée…'));
  try{
   const p=v.preset||PRESETS[3],d=await api('route',routeBody(p,{},S.wps.slice(a,b+1)));
   let np=[],nm=[],ne=[],hk=0;
@@ -1581,7 +1593,7 @@ async function reroute(i){
   await analyze(v);scoreAll();renderVars();drawTowns();
   status(tx('Tracé mis à jour seulement autour de l’étape déplacée. « Calculer » refait toutes les variantes.'));
  }catch(e){status(tx('Recalcul local impossible ({e}). Relancez le calcul complet.',{e:e.message}),true);clearVars()}
- busy=false;$('go').disabled=$('go2').disabled=S.wps.length<2;peek();saveLast();autoName();renderDet();drawDet();
+ setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;peek();saveLast();autoName();renderDet();drawDet();
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
 $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
