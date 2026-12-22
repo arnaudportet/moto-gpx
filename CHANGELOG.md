@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Changer de langue pendant un calcul rechargeait la page et perdait le calcul : le choix de langue est bloqué pendant le calcul (le fond de carte et le thème restent libres, ils n'interrompent rien).
 - Blocage quand le trajet restait affiché sans étapes (plus de recalcul possible) : on ne garde plus un trajet avec moins de deux étapes, et au chargement les étapes sont retrouvées depuis le dernier trajet.
 - Mode sombre : péages, frontières, gués et bacs lisibles dans « Détails de la variante choisie ».
 - Smartphone : trait gris au-dessus de la pastille « Légende » repliée.

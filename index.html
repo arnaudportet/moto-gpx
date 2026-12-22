@@ -69,7 +69,7 @@ h2:first-child{margin-top:0}
 #calc i{flex:none;width:18px;height:18px;border-radius:50%;background:#E33024;box-shadow:0 0 0 4px #e3302433,0 0 10px #E33024;animation:calcb 1s ease-in-out infinite alternate}
 #calc.ok{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}
 @keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc i{animation:none}}
-body.calc-busy :is(#sform,#add-mode),body.calc-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.calc-busy .maplibregl-marker{pointer-events:none}
+body.calc-busy :is(#sform,#add-mode),body.calc-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.calc-busy .maplibregl-marker,body.calc-busy #lang-btn{pointer-events:none}body.calc-busy #lang-btn{opacity:.4}
 body.calc-busy :is(#sform,#add-mode),body.calc-busy .pane:not(#t-ai)>*:not(:has(#rt-status)):not(#rt-status){opacity:.55}
 #sres button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;font-weight:400;padding:8px 10px}
 #sres button:hover,#sres button:focus{background:var(--tint)}
@@ -569,7 +569,8 @@ map.addControl({onAdd(){const d=document.createElement('div');d.className='mapli
 // langue : sous le thème ; la liste native du téléphone s'ouvre au toucher, la page se recharge dans la langue choisie
 const langBox=document.createElement('label');langBox.id='lang-btn';langBox.title=tx('Langue');
 langBox.innerHTML=`<span>${LANG.toUpperCase()}</span><select aria-label="${tx('Langue')}">${[['auto',tx('Automatique')],...Object.entries(LANGS)].map(([k,n])=>`<option value="${k}"${(S.lang||'auto')===k?' selected':''}>${n}</option>`).join('')}</select>`;
-langBox.querySelector('select').onchange=e=>{S.lang=e.target.value;save();location.reload()};
+// changer de langue recharge la page : interdit pendant un calcul, qui serait perdu
+langBox.querySelector('select').onchange=e=>{if(busy){e.target.value=S.lang||'auto';return}S.lang=e.target.value;save();location.reload()};
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(langBox);return d},onRemove(){}},'top-right');
 // fond de carte : sous la langue ; changer de fond recharge le style, les tracés sont redessinés ensuite
 const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.title=tx('Fond de carte');
