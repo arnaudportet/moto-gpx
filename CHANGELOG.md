@@ -5,6 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ## [Non publié]
 
 ### Modifié
+- Voyage d'un point à un autre : le trajet est calculé d'abord, avec le départ, l'arrivée et les lieux demandés seulement, en plusieurs variantes (dont, sur les très longs trajets, d'autres chemins passant par une ville à l'écart). Pauses, pleins et nuits sont posés ensuite le long de chaque variante, sans changer la route. Changer de variante change aussi les arrêts ; « Recalculer » les repose. Un hôtel choisi ne recalcule que le morceau de route autour de lui.
+- Assistant : outils plan_route et set_stop ; l'IA présente les variantes et laisse le motard choisir avant de chercher les hébergements.
 - Mémoire du navigateur : les parcours sont enregistrés en version légère (trace, étapes, notes ; villes et dénivelé recalculés à l'ouverture), la dernière session ne garde que la variante choisie, les anciens parcours sont allégés une fois ; place utilisée affichée dans Favoris.
 - Tracé importé : après ajout ou déplacement d'étapes, « Recalculer » ne refait que les tronçons autour des étapes qui ne sont plus sur le tracé et garde le reste (indice de virages conservé) ; le nom n'affiche plus le logiciel d'origine.
 - Mode Sinueux : l'indice de virages pèse davantage dans la note /100 ; nouvelle variante « Sinueux + » qui essaie, tronçon par tronçon, des détours de part et d'autre et garde le plus tournant (au plus +40 % de distance).
