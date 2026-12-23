@@ -53,6 +53,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Assistant : l'IA soumet les choix au motard au lieu de trancher (arrivée trop tardive, hébergements trouvés, détours), avec des réponses à toucher.
 - Assistant pour tous : l'IA (DeepSeek V4.1-flash, 59/60 au banc d'essai) fait son plan elle-même, pose ses questions, découpe les voyages en jours et signale ce qui n'est pas respecté. L'ancien assistant à formulaire est retiré. Répondre à une question de l'IA ne compte plus dans les 10 demandes du jour.
 - Gestionnaire : « mode libre » en essai (l'IA fait son plan avec des outils simples, pose ses questions, découpe un long voyage en jours) et banc d'essai de 10 demandes pour comparer les modèles. Les testeurs gardent l'assistant actuel.
 - Modèles gardés : Mistral Small 3.1 (par défaut), Gemma 4, DeepSeek V4.1-flash ; les autres sont supprimés.

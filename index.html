@@ -178,6 +178,7 @@ body.view-only :is(#sform,#add-mode),body.view-only :is(#t-wp,#t-ai)>*{opacity:.
 #acct .fb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:12px;border-radius:12px;background:var(--lime);color:#1d2a36;text-decoration:none;font-weight:700}
 #ai-log .msg.f{align-self:flex-start;font-size:13px;font-weight:600;background:var(--soft);border-left:4px solid var(--lime);margin-top:-4px}
 #ai-log .msg.a{white-space:pre-line}
+.ai-ch{display:flex;flex-direction:column;gap:8px;margin:2px 0 6px}.ai-ch div{display:flex;flex-wrap:wrap;gap:6px}.ai-ch button{min-height:44px;padding:8px 14px;border-radius:22px;text-align:left;font-size:14px}.ai-ch button[aria-pressed=true]{background:var(--blue);color:#fff}.ai-ch small{color:var(--mute)}
 #ai-mrow[hidden],#ai-dl[hidden]{display:none!important}
 #ai-log .ai-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-2px 0 10px}#ai-log .ai-rate button{min-height:36px;padding:2px 10px;font-size:18px}#ai-log .ai-rate button[aria-pressed=true]{background:var(--lime)}#ai-log .ai-rate small{flex-basis:100%}
 #ai-model{font-size:16px;max-width:60%}
@@ -2192,7 +2193,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)sync
 
 // ---------- assistant IA : un LLM open source (Workers AI, via le Worker) pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AICONS='motogpx.aiconsent',AIMOD='motogpx.aimodel2';
-let aiAsked=false,aiMsgs=[],aiBusy=false,aiConv=null,aiLeft=null;
+let aiAsked=false,aiFree=0,aiMsgs=[],aiBusy=false,aiConv=null,aiLeft=null;
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const KINDS={mountain_pass:'["mountain_pass"="yes"]',viewpoint:'["tourism"="viewpoint"]',cafe:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',fuel:'["amenity"="fuel"]',hotel:'["tourism"~"^(hotel|guest_house|motel|hostel|camp_site)$"]',castle:'["historic"="castle"]',lake:'["natural"="water"]["water"~"^(lake|reservoir)$"]',biker_spot:'["motorcycle"="designated"]["amenity"~"^(cafe|restaurant|pub)$"]'};
 const AI_TOOLS=[
@@ -2377,9 +2378,24 @@ async function buildLoop(a){
   variant:vSum(v,ch),attempts:tries.map(t=>Math.round(t.d)+' km'+(t.tw>1?' (deux fois '+t.tw.toFixed(1)+' km)':'')),
   instruction:'Annonce exactement dist_km et duration_min. Si within_15_percent est false ou si un col ou la pause manque, dis-le franchement.'};
 }
+// lignes « CHOIX : a | b » en fin de réponse : retirées du texte et montrées en boutons
+function aiChoices(t){
+ const G=[],text=String(t||'').split('\n').filter(l=>{const m=/^[\s*_-]*(?:CHOIX|CHOICES?|AUSWAHL|OPCIONES|OPCIÓN|SCELTE|SCELTA)\s*\d*\s*[*_]*\s*:\s*[*_]*\s*(.+)$/i.exec(l);if(!m)return true;const o=m[1].split('|').map(x=>x.replace(/[*_`]/g,'').trim()).filter(Boolean).slice(0,5);if(o.length)G.push(o);return false}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ return{text,groups:G.slice(0,3)};
+}
+// une seule question : toucher une réponse l'envoie ; plusieurs : les réponses choisies remplissent le champ, à envoyer ou compléter
+function aiShowChoices(G){
+ const w=document.createElement('div');w.className='ai-ch';w.innerHTML=G.map((o,g)=>`<div role="group">${o.map(x=>`<button type="button" data-g="${g}" aria-pressed="false">${esc(x)}</button>`).join('')}</div>`).join('')+`<small>${G.length>1?tx('Choisis une réponse par ligne, puis touche Envoyer. Tu peux aussi compléter.'):tx('Touche une réponse, ou écris la tienne.')}</small>`;
+ w.onclick=e=>{const b=e.target.closest('button');if(!b||aiBusy)return;
+  w.querySelectorAll(`[data-g="${b.dataset.g}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  $('ai-q').value=[...w.querySelectorAll('[aria-pressed=true]')].map(x=>x.textContent).join('. ');
+  if(G.length===1)$('ai-form').requestSubmit();else $('ai-q').focus({preventScroll:true})};
+ $('ai-log').append(w);w.scrollIntoView({block:'nearest'});
+}
 // réponse finale : texte du modèle, ligne factuelle écrite par l'app, puis la note 👍/👎
-function aiFinal(t,consent){
+function aiFinal(t,consent,ask){
  aiLine('a',t);const fv=variants[sel];if(fv){const nc=S.wps.filter(w=>w.kind==='col').length,np=S.wps.filter(w=>w.kind==='pause').length;aiLine('f',`${tx('Parcours calculé')} : ${Math.round(fv.dist)} km · ${fmtT(fv.dur)}`+(nc?` · ${nc} ${tx(nc>1?'cols':'col')}`:'')+(np?` · ${tx('pause')}`:'')+(fv.cali!=null?` · ${tx('indice virages {n}',{n:fv.cali})}`:''))}
+ if(ask)return; // la note attend le parcours définitif
  const w=document.createElement('div');w.className='ai-rate';w.dataset.conv=aiConv;
  w.innerHTML=`<span>${tx('Ce parcours vous convient ?')}</span><button type="button" data-rate="1" aria-label="${tx('Oui')}">👍</button><button type="button" data-rate="-1" aria-label="${tx('Non')}">👎</button>${consent?'':`<small>${tx('(note enregistrée seulement si vous acceptez d’enregistrer les conversations)')}</small>`}`;$('ai-log').append(w);
 }
@@ -2484,7 +2500,7 @@ function aiRender(){
  $('ai-left').textContent=aiLeft!=null?tx('Demandes restantes aujourd’hui : {n}.',{n:aiLeft}):'';
  $('ai-ex').innerHTML=aiMsgs.length?'':['Boucle de 150 km depuis ma position avec 2 cols','Rejoindre Annecy par les petites routes, sans autoroute','Ajoute une pause café à mi-parcours'].map(t=>`<button type="button">${esc(tx(t))}</button>`).join('');}
 // banc d'essai : fichier à part, chargé seulement quand le gestionnaire l'ouvre
-$('bench').addEventListener('toggle',e=>{if(!e.target.open||window.BikapBench)return;const x=document.createElement('script');x.src='bench.js?2';
+$('bench').addEventListener('toggle',e=>{if(!e.target.open||window.BikapBench)return;const x=document.createElement('script');x.src='bench.js?3';
  x.onload=()=>window.BikapBench({$,esc,fmtT,agent:o=>aiAgent({...o,sys:AI_FREE,tools:FREE_OAI,bench:true}),models:acct.aiModels,S,save,busy:()=>aiBusy||busy||viewOnly,
   begin:()=>{aiBusy=true;$('ai-send').disabled=true;aiStart();aiQuick=true;viewOnly=true},end:()=>{aiQuick=viewOnly=false;aiStop();aiBusy=false;$('ai-send').disabled=false},
   fresh:()=>{aiSeen={}},geoFails:()=>geoFails,geoTest:async()=>{phDown=0;await geoFind('Campsegret',1);await placesNear('cafe',48.58,7.75,5)},reset:p=>{Object.assign(S,p);S.nameManual=false;changed()},variant:()=>variants[sel]||null,days:daySum,snap:()=>({s:JSON.stringify(S),v:variants,i:imported,sel,picked,stale}),
@@ -2511,9 +2527,17 @@ const AI_FREE=`Tu es le copilote de Bikap GPX, une app qui prépare des parcours
 
 Méthode :
 1. Relève toutes les contraintes : départ, arrivée, lieux à traverser, date et heures, durée ou distance, rythme des pauses, autoroute ou non.
-2. S'il manque une information indispensable que ni la demande, ni le contexte, ni un outil ne donne (départ inconnu, heure de départ), ou un choix qui change tout le voyage (long trajet sans précision sur l'autoroute), pose tes questions en une seule fois, courtes, avec une proposition, sans appeler d'outil, puis attends. Sinon, avance avec une hypothèse raisonnable que tu annonces.
+2. S'il manque une information indispensable que ni la demande, ni le contexte, ni un outil ne donne (départ inconnu, heure de départ), ou un choix qui change tout le voyage (long trajet sans précision sur l'autoroute), pose tes questions en une seule fois, courtes, avec une proposition et des lignes CHOIX, sans appeler d'outil, puis attends. Sinon, avance avec une hypothèse raisonnable que tu annonces.
 3. Règle les options (set_options), trouve les lieux (geocode, find_places), mesure (measure_trip), place les étapes (set_waypoints), puis calcule (compute_routes).
-4. Vérifie le résultat face à CHAQUE contrainte. Si l'une n'est pas tenue, corrige les étapes et recalcule, trois fois au plus. S'il reste un écart, dis-le franchement.
+4. Vérifie le résultat face à CHAQUE contrainte. Si l'une n'est pas tenue, corrige une fois. S'il reste un écart, ne tranche pas à la place du motard : garde le parcours affiché et pose-lui la question.
+
+Décider avec le motard :
+- Tu prépares, lui décide. Pose une question chaque fois qu'un vrai choix se présente : contrainte non tenue (même de 10 minutes), détour important, col ou lieu demandé introuvable, longues portions refaites, choix de l'hébergement.
+- Une bonne question donne les chiffres et une solution prête. Exemple : « Est-ce que ça te va d'arriver à 19 h 10 le jour 3 et à 19 h 27 le jour 4 ? Sinon, je peux raccourcir ces étapes et ajouter un jour. »
+- Nuits : pour un voyage, cherche avec find_places (kind hotel, rayon 10 à 15 km) des hébergements autour des villes de nuit, et propose-en un ou deux par nuit, avec leur nom et leur commune. Commence par les nuits qui posent problème : un hébergement situé un peu avant peut résoudre un retard. Tu ne connais ni les prix, ni les disponibilités : dis qu'il faut vérifier et réserver.
+- Trois questions au plus par message, les plus utiles d'abord. Ne redemande jamais ce que le motard a déjà dit, et ne pose pas de question pour un détail sans conséquence.
+- Pour chaque question, ajoute à la toute fin du message une ligne de réponses courtes à toucher, exactement sous cette forme, dans la langue du motard : CHOIX : réponse 1 | réponse 2 | réponse 3
+- Quand il répond, applique sa réponse en gardant le reste du parcours, puis recalcule. S'il accepte un écart, n'en reparle plus.
 
 Règles :
 - Les coordonnées viennent toujours des outils, jamais de ta mémoire. Les distances, durées et heures annoncées sont celles des outils.
@@ -2527,8 +2551,8 @@ Règles :
 - compute_routes : mode quick pour les essais et les trajets de plus de 500 km ; mode full une seule fois pour finir un parcours plus court, puis select_variant. build_loop fait déjà le calcul complet : n'appelle pas compute_routes après.
 - Deux erreurs de suite avec le même outil : change de méthode.
 
-Réponse finale en ${{fr:'français',en:'anglais',de:'allemand',es:'espagnol',it:'italien'}[LANG]}, ou dans la langue du motard, en 150 mots au plus, en tutoyant, en texte simple (ni tableau, ni titre, ni Markdown) : le parcours, chaque journée s'il y en a plusieurs (distance, heure d'arrivée, ville), ce qui n'est pas respecté, puis une idée d'ajustement.`;
-$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiAsked=false;$('ai-log').innerHTML='';if(S.wps.length){S.wps=[];S.nameManual=false;changed()}aiRender()};
+Réponse finale en ${{fr:'français',en:'anglais',de:'allemand',es:'espagnol',it:'italien'}[LANG]}, ou dans la langue du motard, en 150 mots au plus, en tutoyant, en texte simple (ni tableau, ni titre, ni Markdown) : le parcours, chaque journée s'il y en a plusieurs (distance, heure d'arrivée, ville), puis, s'il y a un choix à faire, tes questions et leurs lignes CHOIX. S'il n'y a aucun choix à faire, termine simplement, sans question.`;
+$('ai-new').onclick=()=>{if(aiBusy)return;aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';if(S.wps.length){S.wps=[];S.nameManual=false;changed()}aiRender()};
 $('ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('ai-form').requestSubmit()});
 function splitArgs(x){
  if(typeof x!=='string')return[JSON.stringify(x||{})];try{JSON.parse(x||'{}');return[x||'{}']}catch(e){}
@@ -2568,7 +2592,7 @@ async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop,ne
 }
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
- aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';aiLine('u',q);
+ aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';document.querySelectorAll('.ai-ch').forEach(x=>x.remove());aiLine('u',q);
  aiStart();
  try{
   if(!aiConv)aiConv=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
@@ -2577,11 +2601,15 @@ $('ai-form').onsubmit=async e=>{
   aiMsgs.forEach(m=>delete m.reasoning_content);aiMsgs.push({role:'user',content:aiCtx()+'\n\n'+q});
   // répondre à une question de l'assistant ne compte pas comme une nouvelle demande
   const r=await aiAgent({msgs:aiMsgs,sys:AI_FREE,tools:FREE_OAI,conv:aiConv,consent,model,turns:25,newq:!aiAsked});
-  const calc=r.use.tools.some(t=>['build_loop','compute_routes','select_variant'].includes(t));aiAsked=r.done&&!calc&&/[?？]/.test(r.text);
+  const calc=r.use.tools.some(t=>['build_loop','compute_routes','select_variant'].includes(t));ch=aiChoices(r.text),ask=r.done&&(ch.groups.length>0||!calc&&/[?？]/.test(ch.text));
+  // au plus 4 réponses de suite sans compter une nouvelle demande
+  aiAsked=ask&&++aiFree<=4;if(!aiAsked)aiFree=0;
   // un parcours calculé n'est jamais présenté comme une erreur : si le modèle reste muet, l'app écrit elle-même le résumé jour par jour
   const own=()=>tx('Ton parcours est prêt. Je n’ai pas pu rédiger mon résumé : voici les chiffres de l’app, vérifie les heures d’arrivée.')+(daySum()||[]).map(d=>`\n\n${tx('Jour {n}',{n:d.day})} : ${d.from} → ${d.to}\n${d.km} km · ${d.departure} → ${d.arrival}`).join('');
-  if(calc&&variants[sel])aiFinal(r.done&&r.text||own(),consent);
-  else aiLine('a',r.done&&r.text||tx('Je n’ai pas trouvé de solution avec ces informations. Peux-tu me préciser le départ, l’arrivée ou la longueur, et ce qui compte le plus pour toi ?'));
+  // parcours accepté sans nouveau calcul : c'est la version définitive, on propose aussi la note
+  if((calc||r.done&&ch.text&&!ask)&&variants[sel])aiFinal(r.done&&ch.text||own(),consent,ask);
+  else aiLine('a',r.done&&ch.text||tx('Je n’ai pas trouvé de solution avec ces informations. Peux-tu me préciser le départ, l’arrivée ou la longueur, et ce qui compte le plus pour toi ?'));
+  if(ask&&ch.groups.length)aiShowChoices(ch.groups);
  }catch(err){
   aiLine('e',tx('Assistant indisponible :')+' '+((err&&err.message)||err));
   // le dernier échange n'a pas abouti : on le retire pour pouvoir reposer la question

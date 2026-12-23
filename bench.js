@@ -40,6 +40,8 @@ window.BikapBench = app => {
       ok: [loop, ['Passe au Titisee', () => passes(47.90, 8.15, 6)], kind('pause', 1, 'Un déjeuner'), before('18:00'), noHwy, ['Moins de 10 km refaits', () => (v().twiceKm || 0) < 10]] },
     { id: 'allemand', t: 'Demande en allemand', q: 'Rundtour ab Freiburg, etwa 200 km durch den Schwarzwald, keine Autobahn, Start um 9 Uhr, Mittagessen unterwegs.', then: 'Ja, mach einen Vorschlag.', de: true,
       ok: [between(170, 230), loop, kind('pause', 1, 'Un repas'), dep('09:00'), noHwy] },
+    { id: 'choix', t: 'Écarts soumis au motard', home: true, q: 'Crée un trajet de la maison vers Eurostars Matosinhos au Portugal, hors autoroute, mais le plus rapide possible. Départ le matin à 7:00 et arrivée en fin de journée au plus tard à 19:00. Des pauses toutes les 2,5 heures. Une étape au Domaine de la Fauconnie à Campsegret.', then: 'Oui, fais au mieux.',
+      ok: [['Passe par Campsegret', () => passes(44.934, .562, 8)], ['Arrive à Matosinhos', () => passes(41.182, -8.689, 6)], kind('night', 3, 'Au moins 3 nuits'), noHwy, ['19 h tenu, ou écart soumis en question', t => before('19:00')[1]() || /^\W*CHOIX/mi.test(t)], ['Hébergement proposé ou choisi', t => /h[ôo]tel|auberge|camping|g[îi]te|hostal|pousada|posada|chambre/i.test(t)]] },
     { id: 'flou', t: 'Demande trop vague', q: 'Fais-moi une belle balade demain.', then: 'Depuis Saverne, 150 km, départ à 10 h.', ask: true,
       ok: [between(127, 173), loop, dep('10:00')] },
   ];
@@ -79,7 +81,7 @@ window.BikapBench = app => {
       if (!v()) { asked = /\?/.test(said[0]); if (c.then) await turn(c.then); }
       if (c.next) await turn(c.next);
     } catch (e) { error = e.message; }
-    const chk = c.ok.map(([t, f]) => { let ok = false; try { ok = !!v() && !!f(); } catch (e) { } return [t, ok]; });
+    const chk = c.ok.map(([t, f]) => { let ok = false; try { ok = !!v() && !!f(said.at(-1) || ''); } catch (e) { } return [t, ok]; });
     chk.push(['Réponse finale écrite', !error && (said.at(-1) || '').length > 40]);
     if (c.ask) chk.push(['Pose la bonne question avant de calculer', asked]);
     const cut = m => ({ ...m, reasoning_content: undefined, content: String(m.content || '').slice(0, 2500) });
