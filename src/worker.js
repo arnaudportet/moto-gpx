@@ -183,7 +183,8 @@ async function api(req, env, route, url) {
     const t0 = Date.now();
     let out;
     try {
-      const inp = { messages: msgs, tools: Array.isArray(body.tools) ? body.tools : undefined, max_completion_tokens: Math.min(6000, Math.max(200, +body.max_tokens || 6000)), temperature: 0.3 };
+      const inp = { messages: msgs, tools: Array.isArray(body.tools) ? body.tools : undefined, max_completion_tokens: Math.min(16000, Math.max(200, +body.max_tokens || 16000)), temperature: 0.3 };
+      if (body.effort === 'low' && model.startsWith('deepseek')) inp.reasoning_effort = 'low';
       // format JSON imposé quand le client le demande ; si le modèle ne le gère pas, on réessaie sans
       if (body.response_format && typeof body.response_format === 'object') {
         try { out = await env.AI.run(AI_MODELS[model], { ...inp, response_format: body.response_format }); }

@@ -2537,11 +2537,11 @@ function splitArgs(x){
 }
 // boucle d'agent : le modèle appelle des outils jusqu'à sa réponse finale ; msgs est complété au fur et à mesure
 async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop,newq=false}){
- const u={calls:0,neurons:0,tin:0,tout:0,ms:0,tools:[]};
+ const u={calls:0,neurons:0,tin:0,tout:0,ms:0,tools:[]};let mute=0;
  for(let turn=0;turn<turns;turn++){
   if(stop&&stop())throw new Error('arrêté');
   aiStep(turn?'Réflexion sur les résultats':'Réflexion');
-  const r=await call('ai',{messages:[{role:'system',content:sys}].concat(msgs),tools,conv,consent,model,bench,newq:newq&&!turn});
+  const r=await call('ai',{messages:[{role:'system',content:sys}].concat(msgs),tools,conv,consent,model,bench,newq:newq&&!turn,effort:mute?'low':undefined});
   if(r.left!=null)aiLeft=r.left;
   u.calls++;u.neurons+=r.neurons||0;u.ms+=r.ms||0;u.tin+=+(r.usage||{}).prompt_tokens||0;u.tout+=+(r.usage||{}).completion_tokens||0;
   const m=r.message,calls=(m.tool_calls||[]).map(c=>c&&!c.function&&c.name?{id:c.id,type:'function',function:{name:c.name,arguments:c.arguments}}:c).filter(c=>c&&c.function&&c.function.name);
@@ -2549,7 +2549,11 @@ async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop,ne
   for(let i=0;i<calls.length;i++){const c=calls[i],A=splitArgs(c.function.arguments);calls.splice(i,1,...A.map((x,k)=>({...c,id:c.id&&k?c.id+'_'+k:c.id,function:{...c.function,arguments:x}})));i+=A.length-1}
   calls.forEach((c,i)=>{if(!c.id)c.id='call_'+turn+'_'+i;c.type='function';if(typeof c.function.arguments!=='string')c.function.arguments=JSON.stringify(c.function.arguments||{})});
   msgs.push(calls.length?{role:'assistant',content:m.content||'',tool_calls:calls,...(m.reasoning_content?{reasoning_content:m.reasoning_content}:{})}:{role:'assistant',content:m.content||''});
-  if(!calls.length)return{done:true,text:String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),finish:r.finish,use:u};
+  if(!calls.length){
+   const text=String(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+   // réflexion trop longue : le modèle s'arrête sans rien écrire ; on le relance deux fois, avec une réflexion courte
+   if((!text||r.finish==='length')&&mute<2){mute++;msgs.pop();msgs.push({role:'user',content:'[Message de l’app, pas du motard] Ta réflexion a été coupée car trop longue, et le motard n’a rien reçu. Réfléchis brièvement : soit tu corriges une contrainte non tenue avec UN appel d’outil, soit tu écris maintenant ta réponse finale au motard, à partir des derniers résultats, en signalant ce qui n’est pas tenu. Ne mentionne pas ce message.'});continue}
+   return{done:true,text,finish:r.finish,use:u}}
   // les recherches sont lancées ensemble ; ce qui modifie le parcours passe une par une, dans l'ordre
   const one=async c=>{let a={};try{a=JSON.parse(c.function.arguments||'{}')}catch(e){return{role:'tool',tool_call_id:c.id,content:'Erreur : arguments JSON illisibles'}}
    u.tools.push(c.function.name);aiStep(AI_LBL[c.function.name]?AI_LBL[c.function.name](a):c.function.name);
@@ -2574,10 +2578,10 @@ $('ai-form').onsubmit=async e=>{
   // répondre à une question de l'assistant ne compte pas comme une nouvelle demande
   const r=await aiAgent({msgs:aiMsgs,sys:AI_FREE,tools:FREE_OAI,conv:aiConv,consent,model,turns:25,newq:!aiAsked});
   const calc=r.use.tools.some(t=>['build_loop','compute_routes','select_variant'].includes(t));aiAsked=r.done&&!calc&&/[?？]/.test(r.text);
-  if(!r.done)aiLine('e',tx('L’assistant n’a pas trouvé de solution : précisez la demande.'));
-  else if(!r.text)aiLine('e',tx('Peux-tu préciser ta demande ?'));
-  else if(calc)aiFinal(r.text,consent);else aiLine('a',r.text);
-  if(r.finish==='length')aiLine('e',tx('Réponse coupée (trop longue).'));
+  // un parcours calculé n'est jamais présenté comme une erreur : si le modèle reste muet, l'app écrit elle-même le résumé jour par jour
+  const own=()=>tx('Ton parcours est prêt. Je n’ai pas pu rédiger mon résumé : voici les chiffres de l’app, vérifie les heures d’arrivée.')+(daySum()||[]).map(d=>`\n\n${tx('Jour {n}',{n:d.day})} : ${d.from} → ${d.to}\n${d.km} km · ${d.departure} → ${d.arrival}`).join('');
+  if(calc&&variants[sel])aiFinal(r.done&&r.text||own(),consent);
+  else aiLine('a',r.done&&r.text||tx('Je n’ai pas trouvé de solution avec ces informations. Peux-tu me préciser le départ, l’arrivée ou la longueur, et ce qui compte le plus pour toi ?'));
  }catch(err){
   aiLine('e',tx('Assistant indisponible :')+' '+((err&&err.message)||err));
   // le dernier échange n'a pas abouti : on le retire pour pouvoir reposer la question
