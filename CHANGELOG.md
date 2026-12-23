@@ -29,6 +29,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- « Tout effacer » et « Nouvelle demande » : le parcours effacé ne revient plus au rechargement de la page.
 - Assistant : une réflexion trop longue de l'IA n'affiche plus d'erreur rouge sur un parcours prêt ; l'IA est relancée, sinon l'app écrit le résumé jour par jour.
 - Boucle avec un seul col : ne revient plus par la même route et respecte mieux la longueur demandée.
 - Assistant : recherche de lieux plus solide (requêtes espacées, gardées en mémoire, réessayées, second service en secours).

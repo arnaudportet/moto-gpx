@@ -682,7 +682,8 @@ function addWp(lon,lat,name,city){
  }
  W.splice(at,0,w);changed();
 }
-function changed(){save();renderWps();clearVars()}
+// parcours vidé : on oublie aussi le dernier trajet, sinon le secours de loadLast le ferait revenir au rechargement
+function changed(){save();if(S.wps.length<2&&!viewOnly)try{localStorage.removeItem(LAST)}catch(e){}renderWps();clearVars()}
 // ---------- arrêts posés sur le trajet : le tracé est calculé d'abord avec les seuls lieux demandés ; pauses et nuits viennent ensuite, sur chaque variante, sans la modifier.
 // soft 1 = arrêt calculé (reposé à chaque recalcul) ; soft 2 = arrêt choisi (hôtel, station) : il reste. Le rythme voulu est gardé sur la première étape (plan).
 const planOf=()=>{const w=S.wps.find(w=>w.plan);return w?w.plan:S.wps.some(w=>w.soft===1)?{every:2.5,until:'19:00'}:null};
