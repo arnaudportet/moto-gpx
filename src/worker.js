@@ -77,7 +77,7 @@ export default {
 
 // ---------- modèles open source autorisés (Workers AI)
 const AI_MODELS = { 'mistral-small-3.1': '@cf/mistralai/mistral-small-3.1-24b-instruct', 'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it', 'deepseek-v4.1-flash': '@cf/deepseek-ai/deepseek-v4.1-flash-1214' };
-const AI_DEFAULT = 'mistral-small-3.1';
+const AI_DEFAULT = 'deepseek-v4.1-flash';
 // neurons par million de jetons [lus, écrits] (grille Workers AI, déc. 2026) : sert au plafond global du jour
 const AI_RATE = { 'mistral-small-3.1': [31876, 50488], 'gemma-4-26b': [9091, 27273], 'deepseek-v4.1-flash': [27273, 109091] };
 

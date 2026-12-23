@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Boucle avec un seul col : ne revient plus par la même route et respecte mieux la longueur demandée.
 - Assistant : recherche de lieux plus solide (requêtes espacées, gardées en mémoire, réessayées, second service en secours).
 - Banc d'essai : s'arrête si la recherche de lieux est en panne et reprend là où il en était ; appels d'outils mal formés de certains modèles acceptés ; boucles plus rapides.
 - Voyages de plus de 1 500 km à vol d'oiseau : calculés par tronçons au lieu d'être refusés par le serveur de calcul.
@@ -51,6 +52,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Durées affichées « 2 h 60 » au lieu de « 3 h 00 ».
 
 ### Ajouté
+- Assistant pour tous : l'IA (DeepSeek V4.1-flash, 59/60 au banc d'essai) fait son plan elle-même, pose ses questions, découpe les voyages en jours et signale ce qui n'est pas respecté. L'ancien assistant à formulaire est retiré. Répondre à une question de l'IA ne compte plus dans les 10 demandes du jour.
 - Gestionnaire : « mode libre » en essai (l'IA fait son plan avec des outils simples, pose ses questions, découpe un long voyage en jours) et banc d'essai de 10 demandes pour comparer les modèles. Les testeurs gardent l'assistant actuel.
 - Modèles gardés : Mistral Small 3.1 (par défaut), Gemma 4, DeepSeek V4.1-flash ; les autres sont supprimés.
 - Pendant un calcul, tout ce qui modifie le parcours est verrouillé (étapes, boutons, recherche, clics sur la carte, repères, trait) ; un feu rouge « Calcul en cours » s'affiche sous l'adresse avec l'étape du calcul, puis vert « Prêt » à la fin.
