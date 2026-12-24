@@ -4,6 +4,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.3.1] — 2026-12-24
+
+### Ajouté
+- L'assistant peut garder dans le garage la moto et l'autonomie que le motard lui donne, avec son accord.
+
+### Corrigé
+- Ajouter des pleins, des pauses ou des nuits par l'assistant garde la route affichée, même si elle a été calculée ou modifiée à la main.
+- L'assistant ne donne plus de température (il ne connaît pas la météo) et sépare les réponses de deux questions.
+- Le point rouge du profil de dénivelé s'efface 4 secondes après le dernier geste.
+- Les kilomètres d'une journée et du parcours sont arrondis de la même façon.
+- Recherche d'une adresse avec numéro : les rues proches de la carte, des étapes et des favoris passent d'abord.
+
 ## [1.3.0] — 2026-12-24
 
 ### L'assistant au-delà du trajet
