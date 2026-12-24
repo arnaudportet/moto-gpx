@@ -4,6 +4,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.1.0] — 2026-12-24
+
+### La carte en main
+- Toucher la carte ouvre la fiche du lieu (nom, adresse, coordonnées, favori) : départ, passage, arrêt ou arrivée ; un départ ou une arrivée déjà posés se remplacent ou se prolongent. « Ajout direct » garde l'ajout en un seul toucher.
+- Toucher un repère ouvre la même fiche : heure, km et durée depuis l'étape précédente et jusqu'à la suivante, type, favori, suppression.
+- Boutons « Annuler » et « Rétablir » (Ctrl ou Cmd + Z) : 25 dernières actions, tracé compris.
+- « À éviter » : grands axes et très petites routes s'ajoutent ; péages et autoroutes sont clairement séparés. Une variante qui en garde est signalée. Non vérifié sur les trajets de plus de 700 km à vol d'oiseau. L'assistant sait utiliser ces deux réglages.
+- Recherche : si un lieu est introuvable tel quel, l'app propose le plus proche, et l'assistant le fait confirmer ; coordonnées et liens de carte contenant des coordonnées acceptés ; réponses plus rapides.
+- Ordre des étapes : on tire la poignée de la ligne (flèches au clavier).
+- Corrigé : après ajustement du trajet, une étape voisine de l'arrivée pouvait être décalée sur le tracé.
+
 ### Modifié
 - Voyage d'un point à un autre : le trajet est calculé d'abord, avec le départ, l'arrivée et les lieux demandés seulement, en plusieurs variantes (dont, sur les très longs trajets, d'autres chemins passant par une ville à l'écart). Pauses, pleins et nuits sont posés ensuite le long de chaque variante, sans changer la route. Changer de variante change aussi les arrêts ; « Recalculer » les repose. Un hôtel choisi ne recalcule que le morceau de route autour de lui.
 - Assistant : outils plan_route et set_stop ; l'IA présente les variantes et laisse le motard choisir avant de chercher les hébergements.
