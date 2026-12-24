@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.2.0] — 2026-12-24
+
+### Ajouté
+- Style par tronçon : entre deux étapes, la liste affiche distance et durée, et chaque tronçon peut être Rapide, Rapide et sinueux, Sinueux, Super sinueux ou Petites routes. Sans choix, il suit le réglage du trajet.
+- « Créer une boucle » sans l'assistant ni compte : départ, distance, direction, cols, pause café.
+- « Mon garage » : plusieurs motos, essence ou électriques, chacune avec son autonomie. L'app indique les pleins ou les recharges à prévoir (20 % de réserve) et les place sur le trajet à la demande. Synchronisé avec le compte. L'assistant connaît la moto choisie.
+
 ## [1.1.1] — 2026-12-24
 
 ### Corrigé

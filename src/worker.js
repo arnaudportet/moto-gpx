@@ -401,7 +401,7 @@ async function api(req, env, route, url) {
       const list = Array.isArray(body.items) ? body.items.slice(0, 500) : [];
       const st = [];
       for (const it of list) {
-        if (!['fav', 'route'].includes(it.kind) || typeof it.key !== 'string' || !it.key || it.key.length > 300) throw new Http(400, 'Élément invalide');
+        if (!['fav', 'route', 'bike'].includes(it.kind) || typeof it.key !== 'string' || !it.key || it.key.length > 300) throw new Http(400, 'Élément invalide');
         if (it.data == null) { st.push(db.prepare('DELETE FROM items WHERE user_id=? AND kind=? AND key=?').bind(u.id, it.kind, it.key)); continue; }
         const data = JSON.stringify(it.data);
         if (data.length > MAX_ITEM) throw new Http(413, 'Parcours trop volumineux pour être synchronisé');

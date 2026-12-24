@@ -93,6 +93,11 @@ ol#wps{list-style:none;margin:0;padding:0}
 #wps li.day{display:block;padding:12px 0 4px;border-bottom:0;font-size:13px;font-weight:700;color:var(--mute)}
 #wps li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 #wps li.empty{display:block}
+#wps li.lg{display:flex;align-items:center;gap:8px;padding:0 0 0 13px;min-height:34px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}#wps li:has(+li.lg){border-bottom-color:transparent}#wps li.lg::before{content:"";width:3px;align-self:stretch;margin:2px 13px 2px 0;border-radius:2px;background:light-dark(#7EB0E2,#48678a)}#wps li.lg.own::before{background:#B5C24E}#wps li.lg .lk{flex:1;font-variant-numeric:tabular-nums}
+#wps li.lg select{appearance:none;-webkit-appearance:none;max-width:60%;width:auto;min-height:34px;padding:4px 26px 4px 12px;border:1px solid var(--line);border-radius:17px;font-size:13px;color:var(--mute);text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238896a5' stroke-width='3'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E") no-repeat right 9px center/12px transparent}#wps li.lg.own select{border-color:transparent;background-color:var(--lime);color:#1d2a36;font-weight:600}#wps.sorting li.lg,#wps.sorting li.day{visibility:hidden}
+#lp{border:1px solid var(--line);border-radius:12px;padding:0 12px}#lp summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer;list-style:none}#lp summary::-webkit-details-marker{display:none}#lp[open]{padding-bottom:12px}#lp h3,#garage h3{font-size:13px;margin:12px 0 6px;color:var(--mute);display:flex;justify-content:space-between}#lp h3 b{color:var(--fg,inherit)}#lp input[type=range]{width:100%;min-height:36px;padding:0;accent-color:#2D6CB0}#lp select,#garage select{width:100%}
+body .fuelrow.bk label{flex:none;white-space:nowrap}.fuelrow.bk select{flex:1;min-width:0;width:auto}#garage .go b{display:flex;align-items:center;gap:6px}#garage li.on .go b .ic{color:light-dark(#2D6CB0,#7EB0E2)}#garage li .tick{width:26px;flex:none;color:light-dark(#2D6CB0,#7EB0E2)}#bk-form{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:8px}#bk-form label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px}#bk-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tank{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.4}.tank .ic{flex:none;margin-top:1px}.tank div{flex:1}.tank button{margin-top:8px}
 #wps .num{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
 #wps .num svg{display:block}
 #wps .num.flag{background:none}
@@ -411,7 +416,16 @@ nav button{font-size:13px;padding:10px 2px}
   <label class="chk"><input type="checkbox" id="o-ins" checked>Insérer une nouvelle étape là où elle rallonge le moins (le départ ne bouge pas)</label>
   <div class="btns">
    <button class="pri" data-ic="route" id="go">Calculer les variantes</button>
-   <div class="row"><button data-ic="switch-vertical" id="rev">Inverser</button><button data-ic="repeat" id="loop">Boucler</button><button data-ic="trash" id="clear">Tout effacer</button></div>
+   <details id="lp"><summary data-ic="repeat">Créer une boucle</summary>
+    <h3>Départ</h3><select id="lp-from" aria-label="Départ de la boucle"></select>
+    <h3>Distance <b id="lp-kmv"></b></h3><input type="range" id="lp-km" min="40" max="500" step="10" value="150" aria-label="Distance de la boucle">
+    <h3>Direction</h3><select id="lp-dir" aria-label="Direction de la boucle"><option value="">Peu importe</option><option value="north">Nord</option><option value="northeast">Nord-est</option><option value="east">Est</option><option value="southeast">Sud-est</option><option value="south">Sud</option><option value="southwest">Sud-ouest</option><option value="west">Ouest</option><option value="northwest">Nord-ouest</option></select>
+    <h3>Cols</h3><div class="seg" id="lp-cols" style="--n:4"><button type="button" data-v="0" aria-pressed="true">Aucun</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button></div>
+    <label class="chk"><input type="checkbox" id="lp-cafe">Pause café à mi-parcours</label>
+    <button type="button" class="pri" id="lp-go" style="width:100%">Construire la boucle</button>
+    <p class="note">Elle suit vos réglages de l'onglet Itinéraire et remplace le parcours affiché (« Annuler » le ramène). Comptez une à deux minutes.</p>
+   </details>
+   <div class="row"><button data-ic="switch-vertical" id="rev">Inverser</button><button data-ic="arrow-back-up" id="loop" title="Ajouter le départ comme arrivée">Boucler</button><button data-ic="trash" id="clear">Tout effacer</button></div>
    <div class="row"><button data-ic="file-import" id="imp-btn">Importer un GPX</button><button data-ic="link" id="link">Copier le lien</button></div>
    <input id="imp" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
   </div>
@@ -425,6 +439,7 @@ nav button{font-size:13px;padding:10px 2px}
    <button data-v="fast" aria-pressed="false">Rapide</button>
    <button data-v="small" aria-pressed="false">Petites routes</button>
   </div>
+  <div class="fuelrow bk"><label for="bike" data-ic="motorbike">Ma moto</label><select id="bike"></select></div>
   <h2>Contourner les villes</h2>
   <div class="seg" id="avoid" style="--n:4">
    <button data-v="0" aria-pressed="false">Non</button>
@@ -443,7 +458,7 @@ nav button{font-size:13px;padding:10px 2px}
    <label><input type="checkbox" id="o-unpaved" checked><span><b>Non goudronné</b><small>pistes, chemins</small></span></label>
   </div>
   <div id="fuelbox" class="fuelpause"></div>
-  <div class="fuelrow fuelpause"><label for="range" data-ic="gas-station">Autonomie de la moto</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km"><span>km</span></div>
+  <div class="fuelrow fuelpause" hidden><label for="range" data-ic="gas-station">Autonomie de la moto</label><input id="range" type="number" inputmode="numeric" min="50" max="1500" step="10" placeholder="km"><span>km</span></div>
   <button class="pri" data-ic="refresh" id="go2" style="width:100%;margin-top:8px">Recalculer</button>
   <div id="rt-status"></div>
   <h2>Variantes notées</h2>
@@ -493,6 +508,8 @@ nav button{font-size:13px;padding:10px 2px}
  <section class="pane" id="t-fav" hidden>
   <h2>Compte</h2>
   <div id="acct"><p class="note">Vérification du compte…</p></div>
+  <h2>Mon garage</h2>
+  <div id="garage"></div>
   <h2>Parcours enregistrés</h2>
   <button class="pri" data-ic="device-floppy" id="save-rt" style="width:100%">Enregistrer le parcours choisi</button>
   <div class="lsttools"><label class="srch"><span data-ic="search"></span><input id="rt-q" type="search" placeholder="Rechercher un parcours" aria-label="Rechercher un parcours"></label><select id="rt-sort" aria-label="Trier les parcours"><option value="date">Plus récents</option><option value="name">Nom</option><option value="dist">Distance</option></select></div>
@@ -526,7 +543,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.2.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -547,7 +564,7 @@ function txDom(root){
  };walk(root);
 }
 txDom(document.body);
-const IC={"arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","grip":"<path d=\"M5 9h14\"/><path d=\"M5 15h14\"/>","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>","folder-symlink":"<path d=\"M3 21v-4a3 3 0 0 1 3 -3h5\"/><path d=\"M9 17l3 -3l-3 -3\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5\"/>","history":"<path d=\"M12 8l0 4l2 2\"/><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\"/>","file-spreadsheet":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\"/><path d=\"M8 11h8v7h-8z\"/><path d=\"M8 15h8\"/><path d=\"M11 11v7\"/>","bed":"<path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M22 17v-3h-20\"/><path d=\"M2 8v9\"/><path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\"/>","messages":"<path d=\"M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10\"/><path d=\"M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2\"/>","navigation":"<path d=\"M12 18.5l7.265 2.463c.196 .077 .42 .032 .57 -.116a.548 .548 0 0 0 .134 -.572l-7.969 -17.275l-7.97 17.275a.547 .547 0 0 0 .135 .572c.15 .148 .374 .193 .57 .116l7.265 -2.463\"/>","printer":"<path d=\"M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4\"/><path d=\"M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z\"/>","gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M3 20l12 0\"/><path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/><path d=\"M4 11l10 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","building-tunnel":"<path d=\"M5 21h14a2 2 0 0 0 2 -2v-7a9 9 0 0 0 -18 0v7a2 2 0 0 0 2 2\"/><path d=\"M8 21v-9a4 4 0 1 1 8 0v9\"/><path d=\"M3 17h4\"/><path d=\"M17 17h4\"/><path d=\"M21 12h-4\"/><path d=\"M7 12h-4\"/><path d=\"M12 3v5\"/><path d=\"M6 6l3 3\"/><path d=\"M15 9l3 -3l-3 3\"/>","road":"<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","ship":"<path d=\"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1\"/><path d=\"M4 18l-1 -5h18l-2 4\"/><path d=\"M5 13v-6h8l4 6\"/><path d=\"M7 7v-4h-1\"/>","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>","barrier-block":"<path d=\"M4 8a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -7\"/><path d=\"M7 16v4\"/><path d=\"M7.5 16l9 -9\"/><path d=\"M13.5 16l6.5 -6.5\"/><path d=\"M4 13.5l6.5 -6.5\"/><path d=\"M17 16v4\"/><path d=\"M5 20h4\"/><path d=\"M15 20h4\"/><path d=\"M17 7v-2\"/><path d=\"M7 7v-2\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","trending-down":"<path d=\"M3 7l6 6l4 -4l8 8\"/><path d=\"M21 10l0 7l-7 0\"/>","traffic-cone":"<path d=\"M4 20l16 0\"/><path d=\"M9.4 10l5.2 0\"/><path d=\"M7.8 15l8.4 0\"/><path d=\"M6 20l5 -15h2l5 15\"/>","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
+const IC={"motorbike":"<path d=\"M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M7.5 14h5l4 -4h-10.5m1.5 4l4 -4\"/><path d=\"M13 6h2l1.5 3l2 4\"/>","charging-pile":"<path d=\"M18 7l-1 1\"/><path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M9 11.5l-1.5 2.5h3l-1.5 2.5\"/><path d=\"M3 20l12 0\"/><path d=\"M4 8l10 0\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","grip":"<path d=\"M5 9h14\"/><path d=\"M5 15h14\"/>","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>","folder-symlink":"<path d=\"M3 21v-4a3 3 0 0 1 3 -3h5\"/><path d=\"M9 17l3 -3l-3 -3\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5\"/>","history":"<path d=\"M12 8l0 4l2 2\"/><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\"/>","file-spreadsheet":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\"/><path d=\"M8 11h8v7h-8z\"/><path d=\"M8 15h8\"/><path d=\"M11 11v7\"/>","bed":"<path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M22 17v-3h-20\"/><path d=\"M2 8v9\"/><path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\"/>","messages":"<path d=\"M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10\"/><path d=\"M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2\"/>","navigation":"<path d=\"M12 18.5l7.265 2.463c.196 .077 .42 .032 .57 -.116a.548 .548 0 0 0 .134 -.572l-7.969 -17.275l-7.97 17.275a.547 .547 0 0 0 .135 .572c.15 .148 .374 .193 .57 .116l7.265 -2.463\"/>","printer":"<path d=\"M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4\"/><path d=\"M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z\"/>","gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M3 20l12 0\"/><path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/><path d=\"M4 11l10 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","building-tunnel":"<path d=\"M5 21h14a2 2 0 0 0 2 -2v-7a9 9 0 0 0 -18 0v7a2 2 0 0 0 2 2\"/><path d=\"M8 21v-9a4 4 0 1 1 8 0v9\"/><path d=\"M3 17h4\"/><path d=\"M17 17h4\"/><path d=\"M21 12h-4\"/><path d=\"M7 12h-4\"/><path d=\"M12 3v5\"/><path d=\"M6 6l3 3\"/><path d=\"M15 9l3 -3l-3 3\"/>","road":"<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","ship":"<path d=\"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1\"/><path d=\"M4 18l-1 -5h18l-2 4\"/><path d=\"M5 13v-6h8l4 6\"/><path d=\"M7 7v-4h-1\"/>","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>","barrier-block":"<path d=\"M4 8a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -7\"/><path d=\"M7 16v4\"/><path d=\"M7.5 16l9 -9\"/><path d=\"M13.5 16l6.5 -6.5\"/><path d=\"M4 13.5l6.5 -6.5\"/><path d=\"M17 16v4\"/><path d=\"M5 20h4\"/><path d=\"M15 20h4\"/><path d=\"M17 7v-2\"/><path d=\"M7 7v-2\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","trending-down":"<path d=\"M3 7l6 6l4 -4l8 8\"/><path d=\"M21 10l0 7l-7 0\"/>","traffic-cone":"<path d=\"M4 20l16 0\"/><path d=\"M9.4 10l5.2 0\"/><path d=\"M7.8 15l8.4 0\"/><path d=\"M6 20l5 -15h2l5 15\"/>","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
 const ico=(n,cls='')=>{const f=n.endsWith('#f');const b=IC[n]||IC[n.replace('#f','')]||'';return`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" ${f?'fill="currentColor" stroke="none"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${b}</svg>`};
 // boutons marqués data-ic : l'icône se place avant le libellé
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.ic)));
@@ -569,6 +586,16 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps))S={
 const FUEL_ON=false,fuelR=()=>FUEL_ON?(+S.range||0):0;
 let imported=null,variants=[],sel=-1,picked=false,markers=[],busy=false,lastMk=0;
 const VCOL=['#2D6CB0','#C0841A','#4E8A3A','#7E57C2','#1F9AA8','#6A6C5B','#B04A8C','#3C4F62','#8A6D3B','#5C7CFA'];
+// style d'un tronçon : porté par l'étape où il arrive (w.st) ; vide = réglage du trajet. Un arrêt calculé (soft 1) suit le tronçon de l'étape suivante
+const LST={fast:['fast',()=>tx('Rapide')],bal:['bal',()=>tx('Rapide et sinueux')],curvy:['country',()=>tx('Sinueux')],super:['country',()=>tx('Super sinueux')],small:['small',()=>tx('Petites routes')]};
+const legOwn=(i,W=S.wps)=>{while(i<W.length-1&&W[i].soft===1)i++;return i};
+const legSt=(i,W=S.wps)=>{const x=W[legOwn(i,W)];return x&&LST[x.st]?x.st:''};
+// étape insérée au milieu d'un tronçon : les deux moitiés gardent son style
+const legKeep=(w,at)=>{if(at>0&&at<S.wps.length&&S.wps[at].st)w.st=S.wps[at].st;return w};
+function setLeg(i,st){mark(tx('style du tronçon'));const o=legOwn(i),w=S.wps[o];if(st)w.st=st;else delete w.st;
+ if(!variants.length){save();return renderWps()}
+ let a=o;while(a>1&&S.wps[a-1].soft===1)a--;
+ edited(v=>{for(let k=a;k<=o;k++)v.redo=(v.redo||[]).concat(k>1?v.legsEnd[k-2]:0)})}
 const save=()=>{if(viewOnly)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- réglages
@@ -629,7 +656,7 @@ map.on('style.load',()=>{
  map.addLayer({id:'det',type:'line',source:'det',paint:{'line-color':['get','c'],'line-width':6},layout:L});
  drawVars();if(firstStyle&&S.wps.length)fitAll();firstStyle=false;
 });
-map.on('click',e=>{if(viewOnly){toast(tx('Parcours partagé, en lecture seule. Copiez-le dans vos parcours pour le modifier.'),3500);return}if(aiBusy){toast(tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.'),3000);return}if(Date.now()-lastMk<400||busy)return;$('sres').innerHTML='';if(S.tap==='add')return addWp(e.lngLat.lng,e.lngLat.lat);openPlace({lon:e.lngLat.lng,lat:e.lngLat.lat,...nameAt(e.point)})});
+map.on('click',e=>{if(viewOnly){toast(tx('Parcours partagé, en lecture seule. Copiez-le dans vos parcours pour le modifier.'),3500);return}if(hold)return;if(aiBusy){toast(tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.'),3000);return}if(Date.now()-lastMk<400||busy)return;$('sres').innerHTML='';if(S.tap==='add')return addWp(e.lngLat.lng,e.lngLat.lat);openPlace({lon:e.lngLat.lng,lat:e.lngLat.lat,...nameAt(e.point)})});
 map.on('dblclick',()=>closeCard());
 function fc(f){return{type:'FeatureCollection',features:f}}
 // déplacer un tronçon du trajet choisi : on saisit le trait (souris ou doigt) et on le tire ; au relâchement, une étape de passage
@@ -652,7 +679,7 @@ function segEnd(){const d=segDrag;if(!d)return;segDrag=null;map.getCanvas().styl
  const W=S.wps,n=W.length,at=legOf(d.v,d.i)+1;
  mark(tx('tronçon déplacé'));
  const w={lon:+d.to[0].toFixed(6),lat:+d.to[1].toFixed(6),name:tx('Étape {n}',{n:at+1}),auto:1,dirty:1,fresh:1};place(w);
- W.splice(at,0,w);edited(insFix(at,d.to,n));d.v.legsEnd[at-1]=d.i;
+ W.splice(at,0,legKeep(w,at));edited(insFix(at,d.to,n));d.v.legsEnd[at-1]=d.i;
  liveAdjust(d.v);
 }
 map.on('mousedown','sel-hit',segStart);map.on('touchstart','sel-hit',segStart);
@@ -706,19 +733,19 @@ function insWp(w){
  const W=S.wps,n=W.length;let at=n;
  const ra=variants.length?insAt(wpp(w)):null;
  if(variants.length){w.dirty=1;w.fresh=1}
- if(ra!=null){W.splice(ra,0,w);return edited(insFix(ra,wpp(w),n))}
+ if(ra!=null){W.splice(ra,0,legKeep(w,ra));return edited(insFix(ra,wpp(w),n))}
  if(variants.length){W.splice(at,0,w);return edited(insFix(at,wpp(w),n))}
  if(S.ins&&n>=2){
   const p=wpp(w);let best=hav(wpp(W[n-1]),p);
   for(let k=1;k<n;k++){const c=hav(wpp(W[k-1]),p)+hav(p,wpp(W[k]))-hav(wpp(W[k-1]),wpp(W[k]));if(c<best){best=c;at=k}}
  }
- W.splice(at,0,w);changed();
+ W.splice(at,0,legKeep(w,at));changed();
 }
 // départ ou arrivée posés depuis la fiche : on remplace l'ancien (ext faux) ou on prolonge le trajet, l'ancien devenant un passage
 function setEnd(w,end,ext){
  mark(end?tx('nouvelle arrivée'):tx('nouveau départ'));
  const W=S.wps,n=W.length,plan=n&&W[0].plan;if(variants.length)w.dirty=1;
- if(!n||n===1&&end||ext){end?W.push(w):W.unshift(w)}else W[end?n-1:0]=w;
+ if(!n||n===1&&end||ext){end?W.push(w):W.unshift(w)}else{if(end&&W[n-1].st)w.st=W[n-1].st;W[end?n-1:0]=w}
  if(plan&&!end){delete(W[1]||{}).plan;w.plan=plan}
  if(!variants.length)return changed();
  edited(ext?v=>{if(!v.legsEnd||v.legsEnd.length!==n-1){v.legsEnd=[];return}end?v.legsEnd.push(v.pts.length-1):v.legsEnd.unshift(0)}:null);
@@ -742,13 +769,13 @@ function placeStops(v,plan,H=S.wps){
   for(let N=ends.length===1&&plan.days>1?plan.days:1;N<=30;N++){const L=[];let ok=true;
    for(let d=0;d<N;d++){const s=h(a)+X*d/N,e=h(a)+X*(d+1)/N,mid=hs.filter(k=>h(k)>=s&&h(k)<e),A=[s,...mid.map(h),e];let t=e-s+mid.reduce((q,k)=>q+stop(k),0);
     if(ev)for(let i=1;i<A.length;i++){const g=A[i]-A[i-1],nb=Math.max(0,Math.ceil(g/ev-.05)-1);for(let q=1;q<=nb;q++)L.push({x:A[i-1]+g*q/(nb+1),kind:'pause'});t+=nb*.5}
-    if(plan.fuel>0){const f=plan.fuel*1000*rate;t+=(Math.floor(e/f)-Math.floor(s/f))/6}
+    if(plan.fuel>0){const f=plan.fuel*1000*rate;t+=(Math.floor(e/f)-Math.floor(s/f))*STOP.fuel/60}
     if(t>lim)ok=false;if(d<N-1)L.push({x:e,kind:'night'})}
    best=L;if(ok)break}
   add.push(...best);a=b;
  }
- if(plan.fuel>0)for(let x=plan.fuel*1000;x<tot-20000;x+=plan.fuel*1000)add.push({x:x*rate,kind:'fuel'});
- const all=H.map((w,k)=>({w,i:at(k),o:k*2})).concat(add.map(x=>{const i=idx(x.x);return{w:{lon:+v.pts[i][0].toFixed(6),lat:+v.pts[i][1].toFixed(6),name:x.kind==='night'?tx('Nuit'):x.kind==='fuel'?tx('Plein'):tx('Pause'),kind:x.kind,soft:1},i,o:1}}));
+ if(plan.fuel>0)for(let x=plan.fuel*1000;x<tot-2000;x+=plan.fuel*1000)add.push({x:x*rate,kind:'fuel'});
+ const all=H.map((w,k)=>({w,i:at(k),o:k*2})).concat(add.map(x=>{const i=idx(x.x);return{w:{lon:+v.pts[i][0].toFixed(6),lat:+v.pts[i][1].toFixed(6),name:x.kind==='night'?tx('Nuit'):x.kind==='fuel'?KIND.fuel.t:tx('Pause'),kind:x.kind,soft:1},i,o:1}}));
  const last=all.find(x=>x.w===H[n-1]),mid=all.filter(x=>x.w!==H[0]&&x!==last).sort((x,y)=>x.i-y.i||x.o-y.o);
  v.wps=[H[0],...mid.map(x=>x.w),H[n-1]];v.legsEnd=[...mid.map(x=>x.i),v.pts.length-1];
 }
@@ -767,7 +794,7 @@ async function snapStops(v){
  for(const w of v.wps.filter(w=>w.soft===1&&!w.city)){
   const k0=v.wps.indexOf(w),i0=v.legsEnd[k0-1];if(k0<1||i0==null)continue;
   const T=await townsNear(v.pts[i0]);if(v.wps!==W||CUM.get(v)!==c)return;const k=W.indexOf(w);if(k<1||w.soft!==1||v.legsEnd.length!==v.wps.length-1)continue;
-  const win=(w.kind==='night'?20:12)/rate,fwd=(w.kind==='night'?10:12)/rate,lo=k>1?v.legsEnd[k-2]+1:1,hi=k<v.legsEnd.length?v.legsEnd[k]-1:v.pts.length-2;let best=null;
+  const fu=w.kind==='fuel',win=Math.min((w.kind==='night'?20:12)/rate,fu&&S.range?S.range*50:1e9),fwd=fu?0:(w.kind==='night'?10:12)/rate,lo=k>1?v.legsEnd[k-2]+1:1,hi=k<v.legsEnd.length?v.legsEnd[k]-1:v.pts.length-2;let best=null;
   for(const t of T){let bi=-1,bd=1e9;for(let i=i0;i>=lo&&c[i0]-c[i]<=win;i--){const d=hav(v.pts[i],[t.lon,t.lat]);if(d<bd){bd=d;bi=i}}for(let i=i0+1;i<=hi&&c[i]-c[i0]<=fwd;i++){const d=hav(v.pts[i],[t.lon,t.lat]);if(d<bd){bd=d;bi=i}}
    const q=bd/1000+(w.kind==='night'&&t.type==='village'?6:0);if(bi>0&&bd<9000&&(!best||q<best.q))best={i:bi,q,t}}
   if(best){v.legsEnd[k-1]=best.i;w.lon=+v.pts[best.i][0].toFixed(6);w.lat=+v.pts[best.i][1].toFixed(6);w.name=w.city=best.t.name}else await place(w);
@@ -825,7 +852,7 @@ function dayInfo(){
 }
 // horaires : heure de départ (S.dep), chaque jour repart à la même heure après une fin de journée ;
 // temps de route au prorata de la durée de la variante, plus 30 min par pause demandée et 15 min par lieu à voir
-const STOP={pause:30,poi:15,fuel:10};
+const STOP={pause:30,poi:15,get fuel(){const b=bike();return b&&b.en==='el'?b.chg||40:10}};
 const hm=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 const clock=t=>{const x=Math.round(t)%1440;return new Date(2000,0,1,Math.floor(x/60),x%60).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})};
 function sched(){
@@ -849,6 +876,7 @@ function dayDep(k){for(let j=k;j>0;j--){const w=S.wps[j];if(w.kind==='night'&&w.
 const dayNo=i=>1+S.wps.slice(1,i).filter(w=>w.kind==='night').length;
 // met à jour seulement les en-têtes de jour (distance, durée) quand la variante change
 function updDays(){
+ updLegs();
  const d=dayInfo();if(d){const t=Object.values(d);document.querySelectorAll('#wps li.day .dtx').forEach((e,k)=>{if(t[k])e.textContent=t[k]})}
  const s=sched(),n=S.wps.length;
  // boucle : départ et arrivée au même endroit, une seule étiquette « 09:00 → 12:31 » pour ne pas superposer les heures
@@ -856,10 +884,13 @@ function updDays(){
  document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.textContent=!w?'':i===0?clock(w.dep)+(loop&&s.wp[n-1]?' → '+clock(s.wp[n-1].arr)+dayTag(s.wp[n-1].day):''):loop&&i===n-1?'':clock(w.arr)+dayTag(w.day)});
  $('deprow').classList.toggle('need',!S.dep&&n>=2);$('dep-hint').hidden=!!S.dep;
 }
+// entre deux étapes : distance, durée et style du tronçon
+function legRow(i){const st=legSt(i);return`<li class="lg${st?' own':''}"><span class="lk" data-leg="${i}"></span><select data-st="${i}" aria-label="${tx('Style du tronçon jusqu’à « {a} »',{a:esc(S.wps[i].name)})}"><option value="">${tx('Comme le trajet')}</option>${Object.entries(LST).map(([k,o])=>`<option value="${k}"${k===st?' selected':''}>${o[1]()}</option>`).join('')}</select></li>`}
+function updLegs(){const v=variants[sel],n=S.wps.length,ok=v&&!stale&&v.legsEnd&&v.legsEnd.length===n-1,c=ok?cum(v):null,at=k=>k?c[v.legsEnd[k-1]]:0;document.querySelectorAll('#wps .lk').forEach(e=>{const i=+e.dataset.leg;e.textContent=ok?kmT(v,at(i)-at(i-1)):''})}
 function renderWps(){
  const n=S.wps.length;
  const days=dayInfo();
- $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button><button type="button" class="grip" data-i="${i}" aria-label="${tx('Changer l’ordre (tirer, ou flèches du clavier)')}">${ico('grip')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
+ $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}${i?legRow(i):''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button><button type="button" class="grip" data-i="${i}" aria-label="${tx('Changer l’ordre (tirer, ou flèches du clavier)')}">${ico('grip')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
  if(stale&&variants.length)$('wps').insertAdjacentHTML('afterbegin',`<li class="stale"><span>${tx('Étapes modifiées : le tracé n’est pas encore mis à jour.')}</span><button type="button" class="pri" data-a="recalc">${ico('refresh')} ${tx('Recalculer')}</button></li>`);
  markers.forEach(m=>m.remove());
  markers=!mapOK?[]:S.wps.map((w,i)=>{
@@ -889,12 +920,12 @@ function renderWps(){
  peek();updDays();
 }
 // type d'étape : un passage (sans arrêt, guide seulement le tracé) ou un arrêt avec sa durée
-const KOPT=[['',()=>tx('Passage (sans arrêt)'),'Le GPS passe par là, sans arrêt.'],['pause',()=>KIND.pause.t,'+30 min'],['poi',()=>KIND.poi.t,'+15 min'],['fuel',()=>KIND.fuel.t,'+10 min'],['col',()=>KIND.col.t,'Passage, sans arrêt'],['night',()=>KIND.night.t,'Le jour suivant repart à l’heure de départ']];
+const KOPT=[['',()=>tx('Passage (sans arrêt)'),'Le GPS passe par là, sans arrêt.'],['pause',()=>KIND.pause.t,'+30 min'],['poi',()=>KIND.poi.t,'+15 min'],['fuel',()=>KIND.fuel.t,''],['col',()=>KIND.col.t,'Passage, sans arrêt'],['night',()=>KIND.night.t,'Le jour suivant repart à l’heure de départ']];
 function setKind(w,k){mark(tx('type d’étape'));if(k)w.kind=k;else delete w.kind;delete w.soft;save();renderWps();if(variants.length){legend();drawDet();renderVars()}saveLast()}
 function delWp(i){mark(tx('étape supprimée'));const n0=S.wps.length;delFix(i,n0,S.wps.splice(i,1)[0])}
 function kindMenu(i,btn){document.querySelectorAll('.kmenu').forEach(x=>x.remove());const w=S.wps[i];if(!w)return;
  const m=document.createElement('div');m.className='kmenu';m.setAttribute('role','menu');
- m.innerHTML=`<p>${tx('Type d’étape')}</p>`+KOPT.map(([k,t,h])=>`<button type="button" role="menuitemradio" aria-checked="${(w.kind||'')===k}" data-k="${k}"><span class="num${k==='night'?' flag':k?' req':''}">${k==='night'?nightSvg(24):k?ico(KIND[k].ic):'•'}</span><span><b>${esc(t())}</b><small>${esc(tx(h))}</small></span></button>`).join('');
+ m.innerHTML=`<p>${tx('Type d’étape')}</p>`+KOPT.map(([k,t,h])=>`<button type="button" role="menuitemradio" aria-checked="${(w.kind||'')===k}" data-k="${k}"><span class="num${k==='night'?' flag':k?' req':''}">${k==='night'?nightSvg(24):k?ico(KIND[k].ic):'•'}</span><span><b>${esc(t())}</b><small>${esc(k==='fuel'?'+'+STOP.fuel+' min':tx(h))}</small></span></button>`).join('');
  btn.closest('li').after(m);
  m.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;m.remove();setKind(w,o.dataset.k)};
  setTimeout(()=>document.addEventListener('pointerdown',function f(ev){if(!m.contains(ev.target)&&ev.target!==btn){m.remove();document.removeEventListener('pointerdown',f)}}),0);
@@ -908,7 +939,7 @@ $('wps').addEventListener('click',e=>{
  if(a==='del'){closeCard();return delWp(i)}
 });
 // changer l'ordre : on tire la poignée, les autres étapes s'écartent ; au clavier, flèches haut et bas
-function moveWp(i,j){const W=S.wps;if(j<0||j>=W.length||i===j)return;closeCard();mark(tx('ordre des étapes'));const plan=W[0].plan;delete W[0].plan;W.splice(j,0,W.splice(i,1)[0]);if(plan)W[0].plan=plan;edited(v=>{v.legsEnd=[]})}
+function moveWp(i,j){const W=S.wps;if(j<0||j>=W.length||i===j)return;closeCard();mark(tx('ordre des étapes'));const plan=W[0].plan;delete W[0].plan;W.splice(j,0,W.splice(i,1)[0]);delete W[0].st;if(plan)W[0].plan=plan;edited(v=>{v.legsEnd=[]})}
 {
  const ol=$('wps');let g=null;
  const shift=()=>{const y=g.y-g.y0+(g.pane.scrollTop-g.s0);g.li.style.transform=`translateY(${y}px)`;const c=g.mid[g.i]+y;let j=0;g.mid.forEach((m,k)=>{if(k!==g.i&&(k<g.i?m<c-g.h*.1:m<c+g.h*.1))j++});g.j=j;
@@ -917,15 +948,15 @@ function moveWp(i,j){const W=S.wps;if(j<0||j>=W.length||i===j)return;closeCard()
  const stop=drop=>{if(!g)return;const{i,j,rows}=g;cancelAnimationFrame(g.raf);g=null;ol.classList.remove('sorting');rows.forEach(r=>{r.style.transform='';r.classList.remove('lift')});if(drop)moveWp(i,j)};
  ol.addEventListener('pointerdown',e=>{const b=e.target.closest('.grip');if(!b||busy||aiBusy||viewOnly||e.button>0)return;e.preventDefault();
   const rows=[...ol.querySelectorAll('.grip')].map(x=>x.closest('li')),i=+b.dataset.i,li=rows[i],R=rows.map(r=>r.getBoundingClientRect());
-  g={i,j:i,li,rows,h:R[i].height,mid:R.map(r=>r.top+r.height/2),y0:e.clientY,y:e.clientY,pane:$('t-wp'),s0:$('t-wp').scrollTop};li.classList.add('lift');ol.classList.add('sorting');try{b.setPointerCapture(e.pointerId)}catch(x){}g.raf=requestAnimationFrame(tick)});
+  g={i,j:i,li,rows,h:R[i].height+(li.previousElementSibling?.classList.contains('lg')||li.nextElementSibling?.classList.contains('lg')?(ol.querySelector('.lg').offsetHeight||0):0),mid:R.map(r=>r.top+r.height/2),y0:e.clientY,y:e.clientY,pane:$('t-wp'),s0:$('t-wp').scrollTop};li.classList.add('lift');ol.classList.add('sorting');try{b.setPointerCapture(e.pointerId)}catch(x){}g.raf=requestAnimationFrame(tick)});
  ol.addEventListener('pointermove',e=>{if(g){g.y=e.clientY;shift()}});
  ol.addEventListener('pointerup',()=>stop(true));ol.addEventListener('pointercancel',()=>stop(false));
  ol.addEventListener('keydown',e=>{const b=e.target.closest('.grip');if(!b||busy||aiBusy||viewOnly)return;const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!d)return;e.preventDefault();const j=+b.dataset.i+d;moveWp(j-d,j);document.querySelector(`#wps .grip[data-i="${Math.max(0,Math.min(S.wps.length-1,j))}"]`)?.focus()});
 }
-$('wps').addEventListener('change',e=>{if(e.target.dataset.night!=null){const w=S.wps[+e.target.dataset.night];if(w){if(e.target.value)w.dep=e.target.value;else delete w.dep;save();renderWps()}return}if(e.target.dataset.i!=null){const w=S.wps[+e.target.dataset.i];w.name=e.target.value.trim()||tx('Étape');delete w.auto;save()}});
+$('wps').addEventListener('change',e=>{if(e.target.dataset.st!=null){if(busy||aiBusy||viewOnly)return renderWps();return setLeg(+e.target.dataset.st,e.target.value)}if(e.target.dataset.night!=null){const w=S.wps[+e.target.dataset.night];if(w){if(e.target.value)w.dep=e.target.value;else delete w.dep;save();renderWps()}return}if(e.target.dataset.i!=null){const w=S.wps[+e.target.dataset.i];w.name=e.target.value.trim()||tx('Étape');delete w.auto;save()}});
 $('o-ins').checked=S.ins;$('o-ins').onchange=()=>{S.ins=$('o-ins').checked;save()};
-$('rev').onclick=()=>{mark(tx('sens inversé'));S.wps.reverse();edited(v=>{v.legsEnd=[]})};
-$('loop').onclick=()=>{if(S.wps.length){mark(tx('boucle'));const f=S.wps[0];S.wps.push({...f,name:f.name+tx(' (retour)')});edited(v=>{v.legsEnd=[]})}};
+$('rev').onclick=()=>{mark(tx('sens inversé'));{const W=S.wps,n=W.length,L=W.map(w=>w.st);W.reverse().forEach((w,j)=>{const x=j?L[n-j]:'';if(x)w.st=x;else delete w.st})}edited(v=>{v.legsEnd=[]})};
+$('loop').onclick=()=>{if(S.wps.length){mark(tx('boucle'));const f=S.wps[0];S.wps.push({...f,st:undefined,name:f.name+tx(' (retour)')});edited(v=>{v.legsEnd=[]})}};
 $('clear').onclick=()=>{const b=$('clear');if(b.dataset.c){closeCard();mark(tx('tout effacé'));S.wps=[];S.nameManual=false;aiForget();changed();setLbl(b,tx('Tout effacer'));delete b.dataset.c}else{b.dataset.c=1;setLbl(b,tx('Confirmer ?'));setTimeout(()=>{setLbl(b,tx('Tout effacer'));delete b.dataset.c},3000)}};
 const tapUI=()=>$('add-mode').setAttribute('aria-pressed',S.tap==='add');tapUI();
 $('add-mode').onclick=()=>{S.tap=S.tap==='add'?'card':'add';save();tapUI();closeCard();toast(S.tap==='add'?tx('Ajout direct : chaque toucher sur la carte ajoute une étape.'):tx('Toucher la carte ouvre la fiche du lieu.'),2500)};
@@ -968,7 +999,7 @@ function shot(label){
  return{label,k:JSON.stringify([S.dep,S.crit,S.avoid,S.opts,S.name,S.nameManual,S.aiPrev]),wps:ca(S.wps),vs:[...V.values()],imp:V.get(imported)||null,sel,picked,stale};
 }
 // deux photos identiques pour le motard : rien à annuler entre les deux
-const shotKey=x=>x.k.replace(/"[^"]*km",(true|false)/,'')+JSON.stringify([x.wps.map(w=>[w.lat,w.lon,w.kind,w.dep]),x.vs.map(v=>[v.dist,v.pts.length]),x.sel]);
+const shotKey=x=>x.k.replace(/"[^"]*km",(true|false)/,'')+JSON.stringify([x.wps.map(w=>[w.lat,w.lon,w.kind,w.dep,w.st]),x.vs.map(v=>[v.dist,v.pts.length]),x.sel]);
 function mark(label){if(viewOnly||aiBusy)return;UND.push(shot(label));if(UND.length>25)UND.shift();RED.length=0;undoUI()}
 function undoUI(){const u=$('undo');u.hidden=!UND.length;$('redo').hidden=!RED.length;if(UND.length){const t=tx('Annuler : {x}',{x:UND[UND.length-1].label});u.title=t;u.setAttribute('aria-label',t)}}
 function undo(from=UND,to=RED){
@@ -1019,7 +1050,7 @@ function openWp(i){
  const role=i===0?tx('Départ'):i===n-1?tx('Arrivée'):tx('Étape {n}',{n:i});
  showCard(w,chd(w.name,role+(w.city&&!w.name.includes(w.city)?' · '+w.city:''),w)+(leg?`<div class="leg">${leg}</div>`:'')+(i>0&&i<n-1?`<div class="kin">${KSHORT().map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${(w.kind||'')===k}">${t}</button>`).join('')}</div>`:'')+cft(w,`<button type="button" class="rm" data-c="del">${ico('trash')} ${tx('Supprimer')}</button>`));
 }
-const KSHORT=()=>[['',tx('Passage')],['pause',tx('Pause')],['poi',tx('Lieu à voir')],['fuel',tx('Plein')],['col',tx('Col')],['night',tx('Nuit')]];
+const KSHORT=()=>[['',tx('Passage')],['pause',tx('Pause')],['poi',tx('Lieu à voir')],['fuel',KIND.fuel.t],['col',tx('Col')],['night',tx('Nuit')]];
 $('card').onclick=e=>{const b=e.target.closest('button'),w=cardW;if(!b||!w)return;const d=b.dataset;
  if(d.c==='close')return closeCard();
  if(d.c==='fav'){toggleFav(wFav(w));const on=isFav(w);b.innerHTML=STAR(on);b.classList.toggle('on',on);return}
@@ -1186,10 +1217,11 @@ async function api(path,body){
  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
  return d;
 }
-function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek();if(busy)$('calc').querySelector('small').textContent=t}
+function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek();if(busy||hold)$('calc').querySelector('small').textContent=t}
 // pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale sous l'adresse, vert à la fin
 let calcT=0;
-function setBusy(b){busy=b;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);
+let hold=false;
+function setBusy(b){busy=b;if(!b&&hold)return;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);
  if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours… les modifications sont bloquées.');c.querySelector('small').textContent=''}
  else{c.className='ok';c.querySelector('b').textContent=tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,3000)}}
 function costing(p){
@@ -1229,7 +1261,20 @@ async function midTown(a,b){
  for(const f of[0,.1,-.1,.2,-.2]){const T=await townsNear(f?destPt(m,bearing(a,b)+(f>0?90:-90),d*Math.abs(f)):m),t=T.find(t=>t.type!=='village')||T[0];if(t)return{lat:t.lat,lon:t.lon}}
  throw new Error(tx('étapes trop éloignées : ajoutez une étape entre les deux'));
 }
+// trajet avec des tronçons de style propre : on calcule chaque groupe de tronçons du même style, puis on recolle.
+// Ces tronçons sont les mêmes dans toutes les variantes : gardés en mémoire le temps du calcul
+let legMem=new Map();
+async function styledTrip(p,extra,W){
+ const{alternates,...ex}=extra,parts=[];let a=0;
+ for(let k=1;k<W.length;k++){const st=legSt(k,W);if(k<W.length-1&&st!=='super'&&legSt(k+1,W)===st)continue;
+  const G=W.slice(a,k+1).map(w=>({lat:w.lat,lon:w.lon})),q=st?PRESETS.find(x=>x.id===LST[st][0]):p,key=JSON.stringify([q.id,st==='super',ex,avLines.length,G]);
+  if(!legMem.has(key))legMem.set(key,(st==='super'?await curvyLeg(q,G[0],G[1]):await routeTrip(q,ex,G)).trip);
+  parts.push(legMem.get(key));a=k}
+ return{trip:joinTrips(parts)};
+}
+const joinTrips=T=>{const sm=T.map(t=>t.summary);return{legs:T.flatMap(t=>t.legs),summary:{length:sm.reduce((a,x)=>a+x.length,0),time:sm.reduce((a,x)=>a+x.time,0),has_toll:sm.some(x=>x.has_toll),has_highway:sm.some(x=>x.has_highway)}}};
 async function routeTrip(p,extra={},W=S.wps){
+ if(W.some((w,k)=>k&&legSt(k,W)))return styledTrip(p,extra,W);
  if(W.some((w,k)=>k&&hav(wpp(W[k-1]),wpp(w))>MAXAIR)){
   const L=[W[0]],own=[];for(let k=1;k<W.length;k++){if(hav(wpp(W[k-1]),wpp(W[k]))>MAXAIR)L.push(await midTown(wpp(W[k-1]),wpp(W[k])));L.push(W[k]);own.push(L.length-2)}
   const{alternates,...ex}=extra;return{trip:mergeLegs((await routeTrip(p,ex,L)).trip,own)};
@@ -1240,8 +1285,7 @@ async function routeTrip(p,extra={},W=S.wps){
   if(busy)status(tx('{name} : tronçon {i} sur {n}…',{name:p.name,i:parts.length+1,n:C.length}));
   parts.push((await api('route',routeBody(p,ex,c))).trip);
  }
- const sm=parts.map(t=>t.summary);
- return{trip:{legs:parts.flatMap(t=>t.legs),summary:{length:sm.reduce((a,x)=>a+x.length,0),time:sm.reduce((a,x)=>a+x.time,0),has_toll:sm.some(x=>x.has_toll),has_highway:sm.some(x=>x.has_highway)}}};
+ return{trip:joinTrips(parts)};
 }
 const goCalc=()=>{closeCard();if(variants.length)mark(tx('recalcul'));route()};
 $('go').onclick=()=>{tab('t-rt');goCalc()};$('go2').onclick=goCalc;
@@ -1250,7 +1294,7 @@ const QUICK={curvy:'country',fast:'fast',small:'small'};
 async function route(quick){
  if(S.wps.length<2||busy)return;
  const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
- const wasStale=stale;stale=false;avLines=[];
+ const wasStale=stale;stale=false;avLines=[];legMem=new Map();
  // après modification des étapes, le trajet choisi sert de base : il est ajusté localement et reste choisi ; les autres variantes sont recalculées
  let base=imported;const cur=variants[sel];
  if(wasStale&&cur&&cur.legsEnd&&cur.legsEnd.length===S.wps.length-1&&S.wps.every((w,k)=>w.dirty||hav(cur.pts[k===S.wps.length-1?cur.pts.length-1:k?cur.legsEnd[k-1]:0],wpp(w))<500))base=cur;
@@ -1319,7 +1363,7 @@ async function corridor(side){
  const W=S.wps,L=[W[0]],own=[],via=[];
  for(let k=1;k<W.length;k++){
   const a=wpp(W[k-1]),b=wpp(W[k]),d=hav(a,b)/1000;
-  if(d>150)for(const f of[.16,.08]){const o=destPt([(a[0]+b[0])/2,(a[1]+b[1])/2],bearing(a,b)+side,Math.min(100,d*f)),T=await townsNear(o),t=T.find(t=>t.type!=='village')||T[0];if(t){L.push({lat:t.lat,lon:t.lon});via.push(t.name);break}}
+  if(d>150)for(const f of[.16,.08]){const o=destPt([(a[0]+b[0])/2,(a[1]+b[1])/2],bearing(a,b)+side,Math.min(100,d*f)),T=await townsNear(o),t=T.find(t=>t.type!=='village')||T[0];if(t){L.push({lat:t.lat,lon:t.lon,st:legSt(k,W)});via.push(t.name);break}}
   L.push(W[k]);own.push(L.length-2);
  }
  if(!via.length)return;
@@ -1422,7 +1466,7 @@ function twice(v){
 }
 // ---------- mémoire du dernier calcul (rechargé si les étapes n'ont pas changé)
 const LAST='motogpx.last';
-const wkey=()=>{const{main,narrow,...o}=S.opts;return S.wps.map(w=>w.lat+','+w.lon).join('|')+'#'+S.avoid+JSON.stringify(o)+(main?'M':'')+(narrow?'N':'')};
+const wkey=()=>{const{main,narrow,...o}=S.opts;return S.wps.map(w=>w.lat+','+w.lon+(w.st?','+w.st:'')).join('|')+'#'+S.avoid+JSON.stringify(o)+(main?'M':'')+(narrow?'N':'')};
 const packV=v=>({...v,wps:undefined,pts:encode(v.pts),preset:v.preset.id,an:v.an?{...v.an,towns:v.an.towns.map(t=>({...t,polys:[]}))}:null});
 // version légère pour les parcours enregistrés : trace, étapes et notes ; villes, dénivelé et détails sont recalculés à l'ouverture
 const packLite=v=>{const o=packV(v);o.an=null;o.el=o.osm=o.fuel=null;delete o.elErr;delete o.osmErr;delete o.fuelErr;delete o.anErr;delete o.fuelGaps;delete o.fuelPh;delete o.fuelProg;return o};
@@ -1718,8 +1762,58 @@ function fuelAdd(lon,lat,name,m){
  const v=variants[sel],W=S.wps,n=W.length;if(!v||aiBusy||viewOnly||busy)return;
  const p=[+lon,+lat],w={lon:+(+lon).toFixed(6),lat:+(+lat).toFixed(6),name,kind:'fuel',dirty:1,fresh:1};
  let at=insAt(p);if(at==null)at=Math.max(1,n-1);
- W.splice(at,0,w);edited(insFix(at,p,n));renderDet();drawDet();
+ W.splice(at,0,legKeep(w,at));edited(insFix(at,p,n));renderDet();drawDet();
 }
+// ---------- garage : les motos du motard ; la moto active donne l'autonomie et le temps d'un plein ou d'une recharge
+const GAR='motogpx.garage';
+const bikes=()=>{try{return JSON.parse(localStorage.getItem(GAR))||[]}catch(e){return[]}};
+const bike=()=>S.bike?bikes().find(b=>b.id===S.bike)||null:null;
+const bRange=b=>b?+b.range||(b.cap&&b.use?Math.round(b.cap/b.use*100):0):0;
+function writeBikes(b){const old=bikes();try{localStorage.setItem(GAR,JSON.stringify(b))}catch(e){}pushDiff('bike',old,b)}
+function bikeUI(){
+ const L=bikes(),b=bike(),el=b&&b.en==='el';KIND.fuel.ic=el?'charging-pile':'gas-station';KIND.fuel.t=el?tx('Recharge'):tx('Plein');S.range=bRange(b);
+ $('bike').innerHTML=`<option value="">${tx(L.length?'Non précisée':'Aucune moto')}</option>`+L.map(x=>`<option value="${esc(x.id)}"${b===x||b&&b.id===x.id?' selected':''}>${esc(x.name)}${bRange(x)?' · '+bRange(x)+' km':''}</option>`).join('')+`<option value="+">${tx('Ajouter une moto…')}</option>`;
+ $('garage').innerHTML=(L.length?`<ul class="lst">${L.map(x=>`<li class="${b&&b.id===x.id?'on':''}"><button class="go" data-b="${esc(x.id)}" aria-pressed="${!!(b&&b.id===x.id)}"><b>${ico(x.en==='el'?'charging-pile':'motorbike')} ${esc(x.name)}</b><span>${b&&b.id===x.id?tx('Moto active')+' · ':''}${bRange(x)?tx('environ {n} km d’autonomie',{n:bRange(x)}):tx('autonomie non indiquée')}</span></button><button class="x" data-be="${esc(x.id)}" aria-label="${tx('Modifier')}">${ico('pencil')}</button><button class="x" data-bd="${esc(x.id)}" aria-label="${tx('Supprimer')}">${ico('x')}</button></li>`).join('')}</ul>`:`<p class="note">${tx('Ajoutez vos motos : l’app prévoit les pleins ou les recharges selon la moto choisie.')}</p>`)+`<button type="button" data-be="" style="width:100%;margin-top:6px">${ico('plus')} ${tx('Ajouter une moto')}</button>`;
+}
+function setBike(id){S.bike=id||'';save();bikeUI();renderWps();if(variants.length){renderVars();renderDet();drawDet()}}
+function bikeForm(id){
+ const x=bikes().find(b=>b.id===id)||{en:'gas'},f=document.createElement('form');$('bk-form')?.remove();f.id='bk-form';let en=x.en;
+ const num=(k,l,v,ph)=>`<label class="f">${l}<input name="${k}" type="number" inputmode="decimal" step="any" min="0" value="${v||''}" placeholder="${ph}"></label>`;
+ const paint=()=>{const d=Object.fromEntries(new FormData(f)),el=en==='el',V=k=>d[k]!==undefined?d[k]:x[k];
+  f.innerHTML=`<label class="f">${tx('Nom de la moto')}<input name="name" maxlength="60" required value="${esc(V('name')||'')}" placeholder="${tx('Comme vous l’appelez')}"></label><h3>${tx('Énergie')}</h3><div class="seg" style="--n:2"><button type="button" data-en="gas" aria-pressed="${!el}">${tx('Essence')}</button><button type="button" data-en="el" aria-pressed="${el}">${tx('Électrique')}</button></div><div class="two">${num('cap',el?tx('Batterie (kWh)'):tx('Réservoir (litres)'),V('cap'),el?'17':'19')}${num('use',el?tx('kWh aux 100 km'):tx('Litres aux 100 km'),V('use'),el?'9':'5')}</div><div class="two">${num('range',tx('Autonomie réelle (km)'),V('range'),'')}${el?num('chg',tx('Recharge (minutes)'),V('chg'),'40'):''}</div><p class="note">${tx('Laissez l’autonomie vide : elle se calcule. Indiquez-la si vous la connaissez mieux.')}</p><div class="row"><button class="pri">${tx('Enregistrer')}</button><button type="button" data-no>${tx('Annuler')}</button></div>`;hint()};
+ const hint=()=>{const c=+f.elements.cap.value,u=+f.elements.use.value;f.elements.range.placeholder=c&&u?'≈ '+Math.round(c/u*100):''};
+ f.oninput=hint;
+ f.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.en){en=b.dataset.en;paint()}else if('no'in b.dataset)f.remove()};
+ f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f)),n=k=>Math.max(0,Math.round((+d[k]||0)*10)/10),b={id:x.id||'b'+Date.now().toString(36),name:d.name.trim().slice(0,60),en,cap:n('cap'),use:n('use'),range:Math.round(n('range')),...(en==='el'?{chg:Math.round(n('chg'))||40}:{})};if(!b.name)return;
+  const L=bikes(),i=L.findIndex(y=>y.id===b.id);if(i>=0)L[i]=b;else L.push(b);writeBikes(L);setBike(x.id&&S.bike!==x.id?S.bike:b.id);toast(tx('« {n} » est dans votre garage.',{n:b.name}),2500)};
+ paint();$('garage').append(f);f.elements.name.focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#bk-form'))return;const d=b.dataset;
+ if(d.be!=null)return bikeForm(d.be);
+ if(d.b)return setBike(S.bike===d.b?'':d.b);
+ if(d.bd){const L=bikes(),x=L.find(y=>y.id===d.bd),on=S.bike===d.bd;writeBikes(L.filter(y=>y.id!==d.bd));setBike(on?'':S.bike);toast(tx('« {n} » est retirée du garage.',{n:x.name}),7000,()=>{writeBikes([...bikes(),x]);setBike(on?x.id:S.bike)})}});
+$('bike').onchange=e=>{if(e.target.value==='+'){bikeUI();tab('t-fav');return bikeForm('')}setBike(e.target.value)};
+// pleins ou recharges à prévoir : départ avec le plein, 20 % de réserve ; renvoie les points, au plus tard, en mètres
+function refuels(v){
+ const r=bRange(bike());if(!r||!v)return null;const lim=r*800,c=cum(v),tot=c[c.length-1],n=S.wps.length,ok=v.legsEnd&&v.legsEnd.length===n-1;
+ const F=ok?S.wps.map((w,k)=>w.kind==='fuel'&&k&&k<n-1?c[v.legsEnd[k-1]]:-1).filter(x=>x>=0):[],need=[];let a=0;
+ for(const b of [...F,tot]){while(b-a>lim+500){a+=lim;need.push(a)}a=b}
+ return{lim,need,placed:F.length,range:r};
+}
+function tankHtml(v){
+ const b=bike(),r=refuels(v);if(!r)return'';const el=b.en==='el',km=m=>Math.round(m/1000),N=r.need.length;
+ const t=!N?tx(r.placed?(el?'Les recharges prévues suffisent.':'Les pleins prévus suffisent.'):(el?'Une charge complète suffit pour ce parcours.':'Un plein suffit pour ce parcours.')):tx(el?(N>1?'{n} recharges à prévoir, au plus tard vers le km {l}.':'Une recharge à prévoir, au plus tard vers le km {l}.'):(N>1?'{n} pleins à prévoir, au plus tard vers le km {l}.':'Un plein à prévoir, au plus tard vers le km {l}.'),{n:N,l:r.need.slice(0,8).map(km).join(', ')+(N>8?'…':'')});
+ return`<div class="tank">${ico(el?'charging-pile':'gas-station')}<div><b>${esc(b.name)}</b> · ${tx('environ {n} km d’autonomie',{n:r.range})}<br>${t} <small>${N?tx('Réserve de 20 % comprise.'):''}</small>${N&&!stale&&!viewOnly&&!S.wps.some(w=>w.kind==='fuel'&&w.soft!==1)?`<br><button type="button" id="tank-go">${ico('plus')} ${tx(el?'Placer les recharges sur le trajet':'Placer les pleins sur le trajet')}</button>`:''}</div></div>`;
+}
+// (re)pose les arrêts calculés sur toutes les variantes, sans changer la route
+function replan(plan){
+ S.wps.forEach(x=>delete x.plan);
+ variants.forEach(v=>{const W=v.wps||S.wps,H=[],L=[];if(v.legsEnd.length!==W.length-1)return;W.forEach((x,k)=>{if(x.soft===1)return;H.push(x);if(k)L.push(v.legsEnd[k-1])});v.legsEnd=L;placeStops(v,plan,H)});
+ S.wps=variants[sel].wps||S.wps;S.wps[0].plan=plan;
+}
+async function tankPlace(){const v=variants[sel],r=refuels(v);if(!r||busy||aiBusy||stale)return;mark(KIND.fuel.t);
+ replan({every:0,until:'',days:0,...(planOf()||{}),fuel:Math.max(20,Math.floor(r.lim*.93/1000))});save();renderWps();renderVars();drawVars();renderDet();saveLast();
+ toast(tx('Arrêts placés au plus tard possible, près d’une commune. Vérifiez qu’une station s’y trouve.'),5000);await snapStops(v);renderDet()}
 // ---------- détails de la variante choisie : tronçons particuliers, dénivelé, fermetures possibles
 // Calculés seulement pour la variante choisie (altitudes Valhalla, puis une requête Overpass), gardés avec elle.
 // Prévu pour la mise en ligne : fermetures et travaux en temps réel (flux ouverts par pays, lus par le serveur) dans v.live, affichés comme v.osm.closed.
@@ -1827,7 +1921,7 @@ function renderDet(){
  h.hidden=false;
  const tot=cum(v)[v.pts.length-1]||1,it=detItems(v).filter(x=>FEAT[x.k]),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
  const pc=m=>(100*m/tot).toFixed(2)+'%';
- let o=`<div class="dbar">${it.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
+ let o=tankHtml(v)+`<div class="dbar">${it.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
   const len=xs.reduce((a,x)=>a+x.m1-x.m0,0),val=k==='border'||(k==='ford'&&len<1)?(xs.length>1?xs.length+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
   const sub=k==='closed'?`<ul>${xs.map(x=>`<li>${x.label?esc(x.label)+' : ':''}${esc(x.cond)} <small>(km ${Math.round(x.m0/1000)})</small></li>`).join('')}</ul>`:'';
@@ -1852,7 +1946,7 @@ function renderDet(){
  else if(v.elErr)o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):''}</p>`;
  $('elev-b').innerHTML=e;
  o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
- box.innerHTML=o;
+ box.innerHTML=o;{const b=$('tank-go');if(b)b.onclick=tankPlace}
  fb.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
  box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>{const k=b.dataset.k,xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;const n=(detCur[k]=((detCur[k]??-1)+1)%xs.length),x=xs[n];
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
@@ -1884,7 +1978,7 @@ async function reroute(i){
  const a=Math.max(0,i-1),b=Math.min(n-1,i+1),ix=k=>k?v.legsEnd[k-1]:0,ia=ix(a),ib=ix(b);
  setBusy(true);status(tx('Recalcul autour de l’étape déplacée…'));
  try{
-  const p=v.preset||PRESETS[3],d=await api('route',routeBody(p,{},S.wps.slice(a,b+1)));
+  const p=v.preset||PRESETS[3],d=await routeTrip(p,{},S.wps.slice(a,b+1));
   let np=[],nm=[],ne=[],hk=0;
   d.trip.legs.forEach((l,li)=>{const off=np.length-(li?1:0);const q=decode(l.shape);np=np.concat(li?q.slice(1):q);ne.push(np.length-1);
    l.maneuvers.forEach(m=>{if(m.highway)hk+=m.length||0;if(![1,2,3,4,5,6].includes(m.type))nm.push(manOf(m,ia+off+m.begin_shape_index))})});
@@ -1912,8 +2006,8 @@ $('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle'
 // « Recalculer » après modification des étapes : le trajet choisi (ou le tracé importé) est gardé et seulement ajusté
 // sur la plus petite partie possible : autour des étapes ajoutées ou déplacées (marquées dirty), et sur le tronçon
 // d'une étape supprimée (v.redo). Le reste du trajet ne bouge pas.
-async function spliceRoute(v,ia,ib,locs,p,inner){
- const dd=await api('route',routeBody(p,{},locs)),C=cum(v);
+async function spliceRoute(v,ia,ib,locs,p,inner,sup){
+ const dd=sup&&locs.length===2?await curvyLeg(p,locs[0],locs[1]):await api('route',routeBody(p,{},locs)),C=cum(v);
  let np=[],nm=[],ends=[];
  dd.trip.legs.forEach((l,li)=>{const o=np.length-(li?1:0);const q=decode(l.shape);np=np.concat(li?q.slice(1):q);ends.push(np.length-1);
   l.maneuvers.forEach(m=>{if(![1,2,3,4,5,6].includes(m.type))nm.push(manOf(m,ia+o+m.begin_shape_index))})});
@@ -1927,11 +2021,11 @@ v.dist+=dd.trip.summary.length-oldKm;v.dur+=dd.trip.summary.time-oldT;CUM.delete
 }
 async function adjustSel(v){
  const W=S.wps,n=W.length;if(!v.legsEnd||v.legsEnd.length!==n-1)return 0;
- const pos=k=>k?v.legsEnd[k-1]:0,p=v.preset||PRESETS.find(x=>x.id===QUICK.curvy)||PRESETS[3];let done=0;
+ const pos=k=>k?v.legsEnd[k-1]:0,p0=v.preset||PRESETS.find(x=>x.id===QUICK.curvy)||PRESETS[3],pOf=k=>{const st=k?legSt(k):'';return st?PRESETS.find(x=>x.id===LST[st][0]):p0};let done=0;
  // 1. étape supprimée : on refait seulement le tronçon qui passait par elle, entre ses deux voisines
  const legs=[...new Set((v.redo||[]).map(c=>{let k=0;while(k<n-2&&pos(k+1)<=c)k++;return k}))].sort((a,b)=>b-a);
  for(const k of legs){status(tx('Ajustement du trajet choisi entre « {a} » et « {b} »…',{a:W[k].name,b:W[k+1].name}));
-  await spliceRoute(v,pos(k),k+1===n-1?v.pts.length-1:pos(k+1),[W[k],W[k+1]],p,null);if(k+1===n-1)v.legsEnd[n-2]=v.pts.length-1;done++}
+  await spliceRoute(v,pos(k),k+1===n-1?v.pts.length-1:pos(k+1),[W[k],W[k+1]],pOf(k+1),null,legSt(k+1)==='super');if(k+1===n-1)v.legsEnd[n-2]=v.pts.length-1;done++}
  v.redo=null;
  // 2. étape ajoutée ou déplacée (et, sur un tracé importé, toute étape à plus de 30 m du tracé) : fenêtre autour d'elle
  const off=[];
@@ -1945,7 +2039,7 @@ async function adjustSel(v){
   if(k>0&&k<n-1&&ib<=ia)continue;
   const locs=(k===0?[]:[{lon:v.pts[ia][0],lat:v.pts[ia][1]}]).concat([W[k]],k===n-1?[]:[{lon:v.pts[ib][0],lat:v.pts[ib][1]}]);
   status(tx('Ajustement du trajet choisi autour de « {name} »…',{name:W[k].name}));
-  await spliceRoute(v,ia,ib,locs,p,k-1);
+  await spliceRoute(v,ia,ib,locs,pOf(k||1),k-1);
   if(k===n-1)v.legsEnd[n-2]=v.pts.length-1;done++;
  }
  if(done){if(!v.imported)deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);v.an=null;v.anErr=null;v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
@@ -1956,19 +2050,26 @@ async function adjustSel(v){
 // et on garde, tronçon par tronçon, celui qui a le meilleur indice de virages sans rallonger de plus de 40 %
 async function curvyPlus(p){
  const W=S.wps,legs=[];let tl=0,tt=0,toll=false;
- const ev=l=>{const pts=decode(l.shape),x={pts,dist:l.summary.length,dur:l.summary.time};cali(x);return x.cali||0};
  for(let k=0;k<W.length-1;k++){
-  const a=W[k],b=W[k+1],L=hav(wpp(a),wpp(b));
+  const a=W[k],b=W[k+1];
   status(tx('Sinueux + : tronçon {i} sur {n}…',{i:k+1,n:W.length-1}));
+  const st=legSt(k+1);
+  const t=st&&st!=='super'?(await routeTrip(PRESETS.find(x=>x.id===LST[st][0]),{},[a,b].map(w=>({lat:w.lat,lon:w.lon})))).trip:(await curvyLeg(p,a,b)).trip,bs=t.summary;
+  legs.push(...t.legs);tl+=bs.length;tt+=bs.time;toll=toll||!!bs.has_toll;
+ }
+ return{legs,summary:{length:tl,time:tt,has_toll:toll}};
+}
+// un tronçon le plus sinueux possible : le trajet direct et deux détours, on garde le meilleur indice de virages (+40 % de distance au plus)
+async function curvyLeg(p,a,b){
+  const ev=l=>{const pts=decode(l.shape),x={pts,dist:l.summary.length,dur:l.summary.time};cali(x);return x.cali||0},L=hav(wpp(a),wpp(b));
+  if(L>MAXAIR)return routeTrip(p,{},[a,b].map(w=>({lat:w.lat,lon:w.lon})));
   const base=(await api('route',routeBody(p,{},[a,b]))).trip;let best=base.legs[0],bc=ev(best),bl=base.summary.length,bs=base.summary;
   if(L>8000){
    const mid=[(a.lon+b.lon)/2,(a.lat+b.lat)/2],h=bearing(wpp(a),wpp(b)),o=Math.min(25000,Math.max(3000,.2*L));
    for(const side of[90,-90]){try{const c=destPt(mid,h+side,o/1000),t=(await api('route',{...routeBody(p,{},[a,b]),locations:[{lat:a.lat,lon:a.lon,type:'break'},{lat:c[1],lon:c[0],type:'through'},{lat:b.lat,lon:b.lon,type:'break'}]})).trip;
      if(t.legs.length!==1||t.summary.length>bl*1.4)continue;const x={pts:decode(t.legs[0].shape)};twice(x);if(x.twiceKm>.3||gap(x.pts)>MAXGAP)continue;const cc=ev(t.legs[0]);if(cc>bc*1.08){best=t.legs[0];bc=cc;bs=t.summary}}catch(e){}}
   }
-  legs.push(best);tl+=bs.length;tt+=bs.time;toll=toll||!!bs.has_toll;
- }
- return{legs,summary:{length:tl,time:tt,has_toll:toll}};
+  return{trip:{legs:[best],summary:bs}};
 }
 function clearVars(){stale=false;if(detMk){detMk.remove();detMk=null}variants=[];imported=null;sel=-1;renderVars();drawVars();renderGpxInfo()}
 
@@ -2385,20 +2486,21 @@ function openRoute(x){
 }
 
 // ---------- sauvegarde des favoris dans un fichier
-$('bk-out').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'moto-gpx',favs:favs(),routes:routes()})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='moto-gpx-favoris.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+$('bk-out').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'moto-gpx',favs:favs(),routes:routes(),bikes:bikes()})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='moto-gpx-favoris.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 $('bk-in').onclick=()=>$('bk-file').click();$('imp-btn2').onclick=()=>$('imp').click();
 // un GPX donné à « Importer une sauvegarde » est importé comme depuis « Importer un GPX »
 function toGpx(f){try{const dt=new DataTransfer();dt.items.add(f);$('imp').files=dt.files;$('imp').dispatchEvent(new Event('change'));return true}catch(e){return false}}
 $('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.gpx$/i.test(f.name)||/^\s*</.test(await f.slice(0,200).text())){if(!toGpx(f))toast(tx('Pour un GPX, utilisez « Importer un GPX ».'));e.target.value='';return}try{const d=JSON.parse(await f.text());
  const fv=favs();(d.favs||[]).forEach(p=>{if(!fv.some(x=>near(x,p)))fv.push(p)});writeFavs(fv);
  const r=routes();(d.routes||[]).forEach(x=>{if(!r.some(y=>y.name===x.name))r.push(x)});putRoutes(r);
+ if(Array.isArray(d.bikes)){const g=bikes();d.bikes.forEach(b=>{if(b&&b.id&&b.name&&!g.some(x=>x.id===b.id))g.push(b)});writeBikes(g);bikeUI()}
  renderFavs();renderRoutes();renderWpsStars();toast(tx('Favoris importés.'),2500)}catch(x){toast(tx('Fichier illisible.'))}e.target.value=''};
 
 // ---------- compte (sur portet.me/ap_bikegpx) : email comme identifiant, passkey comme preuve, favoris et parcours synchronisés
 const SYNC='motogpx.synced';
 let apiOK=false,acct=null,linkT;
 const favKey=p=>(+p.lat).toFixed(5)+','+(+p.lon).toFixed(5);
-const keyOf=(k,x)=>k==='fav'?favKey(x):x.name;
+const keyOf=(k,x)=>k==='fav'?favKey(x):k==='bike'?x.id:x.name;
 function writeFavs(f){const before=favs();try{localStorage.setItem(FAV,JSON.stringify(f))}catch(e){}pushDiff('fav',before,f)}
 // envoie au serveur seulement ce qui a changé (ajout, modification, suppression)
 function pushDiff(kind,before,after){
@@ -2443,6 +2545,9 @@ async function syncAll(){
    for(let i=0;i<up.length;i+=20)await call('items',{items:up.slice(i,i+20)},'PUT');
    Rt.sort((a,b)=>b.date-a.date);
   }
+  const Bs=d.items.filter(x=>x.kind==='bike').map(x=>x.data);
+  if(first){const up=bikes().filter(b=>!Bs.some(x=>x.id===b.id));Bs.push(...up);if(up.length)await call('items',{items:up.map(b=>({kind:'bike',key:b.id,data:b}))},'PUT')}
+  try{localStorage.setItem(GAR,JSON.stringify(Bs))}catch(e){}if(!$('bk-form'))bikeUI();
   try{localStorage.setItem(FAV,JSON.stringify(F))}catch(e){}
   putRoutes(Rt,true);localStorage.setItem(SYNC,acct.email);
   renderFavs();renderRoutes();renderWpsStars();
@@ -2509,7 +2614,7 @@ const AI_TOOLS=[
 ];
 function aiCtx(){
  const c=mapOK?map.getCenter():null;
- return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Heure de départ : ${S.dep||'non indiquée'}. Critère actuel : ${{curvy:'sinueux',fast:'rapide',small:'petites routes'}[S.crit]||S.crit}. Réglages choisis par le motard : ${[['toll','éviter les péages'],['hwy','exclure les autoroutes'],['main','éviter les grands axes'],['narrow','éviter les très petites routes'],['ferry','éviter les bacs'],['unpaved','éviter le non goudronné']].filter(o=>S.opts[o[0]]).map(o=>o[1]).join(', ')||'aucune exclusion'}. Parcours déjà affiché (ce n'est pas une demande) : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
+ return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Moto choisie : ${bike()?bike().name+' ('+(bike().en==='el'?'électrique':'essence')+(bRange(bike())?', environ '+bRange(bike())+' km d’autonomie':'')+')':'non précisée'}. Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Heure de départ : ${S.dep||'non indiquée'}. Critère actuel : ${{curvy:'sinueux',fast:'rapide',small:'petites routes'}[S.crit]||S.crit}. Réglages choisis par le motard : ${[['toll','éviter les péages'],['hwy','exclure les autoroutes'],['main','éviter les grands axes'],['narrow','éviter les très petites routes'],['ferry','éviter les bacs'],['unpaved','éviter le non goudronné']].filter(o=>S.opts[o[0]]).map(o=>o[1]).join(', ')||'aucune exclusion'}. Parcours déjà affiché (ce n'est pas une demande) : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
 }
 const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),curve_index_0_200:v.cali??null,highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,settings_not_met:v.viol||[],dead_end_spurs_removed:v.spurs||0,ridden_twice_km:+(v.twiceKm||0).toFixed(1),ridden_twice_sections:(v.twice||[]).map(t=>({km:t.km,near_waypoint:t.near})),score:v.score,selected:i===sel,...(i===sel&&sched()?{estimated_times:sched().wp.map((w,k)=>({waypoint:S.wps[k]?.name,day:w.day,arrival:clock(w.arr)}))}:{})});
 // les modèles ouverts envoient parfois nombres, booléens ou listes sous forme de texte : on les remet au bon type
@@ -2595,7 +2700,7 @@ async function snapPts(list){
 }
 async function buildLoop(a){
  // départ : lieu nommé, « ma position », première étape, position enregistrée, position GPS, sinon centre de la carte
- const st=await aiDepart(a,true);
+ const st=a.at||await aiDepart(a,true);
  const P=[st.lon,st.lat],L=Math.max(20,Math.min(600,+a.length_km||100)),nc=Math.max(0,Math.min(5,Math.round(+a.cols||0))),nv=Math.max(0,Math.min(3,Math.round(+a.viewpoints||0))),cafe=a.cafe!==false&&!!(a.cafe||a.pause);
  if(a.departure_time&&hm(a.departure_time)!=null){aiSet('dep',String(a.departure_time).padStart(5,'0'));$('dep').value=S.dep}
  aiSet('crit',['curvy','fast','small'].includes(a.criterion)?a.criterion:'curvy');if(a.allow_highways!==true)aiSet('hwy',true);save();
@@ -2821,9 +2926,7 @@ async function aiTool(name,a){
    const key=JSON.stringify([S.crit,S.avoid,S.opts]),now=S.wps.filter(x=>!x.soft);
    // mêmes lieux et mêmes réglages : la route ne change pas, seuls les arrêts sont posés de nouveau
    if(variants.length&&!stale&&planKey===key&&now.length===hard.length&&now.every((x,k)=>x.lat===hard[k].lat&&x.lon===hard[k].lon&&(x.kind||'')===(hard[k].kind||''))){
-    S.wps.forEach(x=>delete x.plan);
-    variants.forEach(v=>{const W=v.wps||S.wps,H=[],L=[];if(v.legsEnd.length!==W.length-1)return;W.forEach((x,k)=>{if(x.soft===1)return;H.push(x);if(k)L.push(v.legsEnd[k-1])});v.legsEnd=L;placeStops(v,plan,H)});
-    S.wps=variants[sel].wps||S.wps;if(stops)S.wps[0].plan=plan;save();renderWps();renderVars();drawVars();
+    replan(plan);if(!stops)delete S.wps[0].plan;save();renderWps();renderVars();drawVars();
    }else{
     S.wps=hard;if(stops)S.wps[0].plan=plan;S.nameManual=false;changed();fitAll();
     await route();planKey=key;await Promise.all(hard.map(x=>place(x)));
@@ -2863,7 +2966,7 @@ async function aiTool(name,a){
 const AI_LBL={build_loop:a=>tx('Construction de la boucle de {n} km',{n:a.length_km}),geocode:a=>tx('Recherche de « {q} »',{q:a.query}),find_places:a=>tx('Recherche OSM : {k} dans un rayon de {r} km',{k:tx({mountain_pass:'cols',viewpoint:'points de vue',cafe:'cafés',restaurant:'restaurants',fuel:'stations-service',hotel:'hôtels',castle:'châteaux',lake:'lacs',biker_spot:'bars à motards'}[a.kind]||a.kind),r:a.radius_km}),set_waypoints:a=>tx('Pose de {n} étapes',{n:(a.waypoints||[]).length}),set_options:()=>tx('Réglage des options'),compute_routes:a=>a.mode==='quick'?tx('Calcul rapide du tracé'):tx('Calcul complet et analyse des variantes (jusqu’à 2 minutes)'),select_variant:a=>tx('Choix de la variante « {v} »',{v:variants[a.index]?variants[a.index].name:a.index}),get_plan:()=>tx('Lecture du parcours actuel'),my_position:()=>tx('Recherche de ta position'),measure_trip:()=>tx('Mesure du trajet'),plan_route:()=>tx('Calcul des variantes, puis des pauses et des nuits'),set_stop:a=>a.remove?tx('Retrait d’un arrêt'):tx('Arrêt à « {q} »',{q:a.name||'?'})};
 // indicateur d'activité : barre animée, étape en cours et chrono, aussi dans le bandeau quand le panneau est replié ; l'écran reste allumé pendant le travail
 let aiT0=0,aiTick=null,aiLock=null,aiCur='';
-function aiStep(t){aiCur=tx(t);aiShow()}
+function aiStep(t){if(hold)return status(tx(t)+'…');aiCur=tx(t);aiShow()}
 function aiShow(){const s=Math.round((Date.now()-aiT0)/1000),el=$('ai-run');if(!el)return;el.hidden=false;el.querySelector('span').textContent=`${aiCur}… ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!busy){$('pk-s').textContent='Assistant : '+aiCur+'…'}}
 async function aiStart(){aiT0=Date.now();aiCur=tx('Réflexion');aiShow();aiTick=setInterval(aiShow,1000);document.body.classList.add('ai-busy');try{aiLock=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.querySelectorAll('.pane:not(#t-ai)').forEach(p=>{const e=document.createElement('p');e.className='ailock';e.textContent=tx('L’assistant prépare le parcours : les modifications sont bloquées jusqu’à la fin.');p.prepend(e)});
@@ -3012,9 +3115,27 @@ $('ai-form').onsubmit=async e=>{
 };
 aiRender();
 
-loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
+bikeUI();loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
 {const q=new URLSearchParams(location.search),p=q.get('p'),ex=q.get('ex');if(p)openShare(p);else if(ex)openExample(+ex-1);else{let seen=null;try{seen=localStorage.getItem(WELC)}catch(e){}if(!seen&&S.wps.length<2)welcome(true)}}
+// ---------- boucle sans l'assistant : même construction, demandée depuis l'onglet Étapes
+{
+ let cols=0;const D=$('lp'),km=$('lp-km'),lab=()=>$('lp-kmv').textContent=km.value+' km';km.oninput=lab;lab();
+ const from=()=>{const o=$('lp-from').value,W=S.wps;$('lp-from').innerHTML=(W.length?`<option value="w">${esc(W[0].name)}</option>`:'')+`<option value="me">${tx('Ma position')}</option>`+favs().slice(0,30).map((f,i)=>`<option value="f${i}">${esc(f.title)}${f.city&&f.city!==f.title?' · '+esc(f.city):''}</option>`).join('')+`<option value="c">${tx('Centre de la carte')}</option>`;if([...$('lp-from').options].some(x=>x.value===o)&&o!=='w')$('lp-from').value=o};
+ D.addEventListener('toggle',()=>{if(D.open){from();closeCard()}});
+ $('lp-cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;cols=+b.dataset.v;$('lp-cols').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ $('lp-go').onclick=async()=>{
+  if(busy||aiBusy||viewOnly)return;const k=$('lp-from').value,f=k[0]==='f'?favs()[+k.slice(1)]:null,c=mapOK?map.getCenter():null;let at=null;
+  if(k==='w'&&S.wps[0])at={name:S.wps[0].name,lat:S.wps[0].lat,lon:S.wps[0].lon};else if(f)at={name:f.title,lat:f.lat,lon:f.lon};else if(k==='c'&&c)at={name:tx('Départ'),lat:c.lat,lon:c.lng};
+  else{toast(tx('Recherche de votre position…'),12000);at=await gpsPos();$('toast').hidden=true;if(!at)return toast(tx('Position introuvable : choisissez un autre départ.'),5000)}
+  if(busy||aiBusy)return;
+  mark(tx('boucle'));aiBusy=hold=true;setBusy(true);busy=false;tab('t-rt');S.nameManual=false;let err='';
+  try{await buildLoop({at,length_km:+km.value,direction:$('lp-dir').value,cols,cafe:$('lp-cafe').checked,criterion:S.crit,allow_highways:true})}catch(e){err=e.message}
+  hold=aiBusy=false;setBusy(false);D.open=false;renderWps();renderDet();fitAll();peek();saveLast();autoName();
+  if(err)status(tx('Boucle impossible ({e}). Essayez une autre direction ou une autre distance.',{e:err}),true);
+  else{const v=variants[sel];if(cols&&S.wps.filter(w=>w.kind==='col').length<cols)toast(tx('Moins de cols que demandé : il n’y en a pas assez sur cette boucle.'),6000);else if(v)toast(tx('Boucle de {n} km prête.',{n:Math.round(v.dist)}),3000)}
+ };
+}
 window.__moto={S,undo:()=>undo(),setEnd,tool:(n,a)=>aiTool(n,a),days:()=>daySum(),quick:b=>{aiQuick=b},variants:()=>variants,sel:()=>sel,addWp,map:()=>map,rbRows,tulip,buildLoop:a=>buildLoop(a),cali,reroute,gpx,shaping,route,pick,deSpur,twice,autoName,openRoute,routes,favs};
 }
 </script>
