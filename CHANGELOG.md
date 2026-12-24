@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.1.1] — 2026-12-24
+
+### Corrigé
+- Recherche d'adresse sur iPad et iPhone : l'étoile occupait toute la ligne, l'adresse ne pouvait pas être choisie et toucher la ligne retirait le favori. Un retrait par erreur s'annule désormais depuis le message.
+- Toucher un nom de lieu sur la carte prend la position de ce lieu, et non celle du doigt.
+
+### Modifié
+- En tapant, vos adresses favorites et vos recherches récentes qui correspondent passent en tête.
+- La fiche d'un lieu se ferme quand on ouvre la recherche.
+
 ## [1.1.0] — 2026-12-24
 
 ### La carte en main

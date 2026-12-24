@@ -653,6 +653,8 @@ window.I18N={
 "Touchez un repère pour voir son heure et les distances, changer son type, l'ajouter aux favoris ou le supprimer. Dans l'onglet Étapes, renommez une étape ou tirez sa poignée pour changer l'ordre.": "Tap a marker to see its time and distances, change its type, add it to favourites or delete it. In the Stops tab, rename a stop or drag its handle to change the order.",
 "« Annuler » et « Rétablir » reviennent sur vos dernières actions, tracé compris.": "“Undo” and “Redo” step back and forth through your latest actions, route included.",
 "« À éviter » : péages (les autoroutes gratuites restent permises), autoroutes (même gratuites), grands axes, très petites routes, ferries, routes non goudronnées. Une variante qui en garde malgré tout est signalée. Sur les très longs trajets, grands axes et très petites routes ne sont pas vérifiés.": "“To avoid”: tolls (free motorways are still allowed), motorways (even free ones), main roads, very small roads, ferries, unpaved roads. A variant that still uses some is flagged. On very long routes, main roads and very small roads are not checked.",
+"Vos adresses": "Your addresses",
+"Sur la carte": "On the map",
 "Bikap GPX : guide et explications": "Bikap GPX: guide and explanations",
 "Retour à la carte": "Back to the map",
 "Carte": "Map",
@@ -726,7 +728,6 @@ window.I18N={
 "<b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.": "<b>Towns</b>: dense areas over 800 m with many lights and junctions.",
 "<b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.": "<b>+ villages</b>: also small towns with lights or junctions.",
 "L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.": "The app then tries to bypass tiresome crossings and adds “bypass” variants. It never bypasses a crossing that contains one of your stops.",
-"Sur la carte": "On the map",
 "<b>Pause demandée</b> : café ou repas que vous avez demandé. Symbole « Restaurant » dans le GPX.": "<b>Requested break</b>: a coffee or meal you asked for. “Restaurant” symbol in the GPX.",
 "<b>Col demandé</b>. Symbole « Summit » dans le GPX.": "<b>Requested pass</b>. “Summit” symbol in the GPX.",
 "<b>Lieu à voir demandé</b> : point de vue, château, lac. Symbole « Scenic Area » dans le GPX.": "<b>Requested sight</b>: viewpoint, castle, lake. “Scenic Area” symbol in the GPX.",
@@ -764,7 +765,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Shaping points are placed at junctions where the GPS could go wrong and in big bends, rather than at regular intervals. The GPS then follows your route without recalculating another way.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Three densities: Essential, Normal and Dense. The app stays within the usual limits of motorcycle GPS units: about 29 stops and a little over 120 shaping points between two stops.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla.",
-"Bikap GPX version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
+"Bikap GPX version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
 },
 "de": {
 "Balade moto": "Motorradtour",
@@ -1419,6 +1420,8 @@ window.I18N={
 "Touchez un repère pour voir son heure et les distances, changer son type, l'ajouter aux favoris ou le supprimer. Dans l'onglet Étapes, renommez une étape ou tirez sa poignée pour changer l'ordre.": "Tippen Sie auf eine Markierung, um Uhrzeit und Entfernungen zu sehen, ihre Art zu ändern, sie zu den Favoriten hinzuzufügen oder zu löschen. Im Tab Etappen benennen Sie eine Etappe um oder ziehen am Griff, um die Reihenfolge zu ändern.",
 "« Annuler » et « Rétablir » reviennent sur vos dernières actions, tracé compris.": "„Rückgängig“ und „Wiederholen“ gehen Ihre letzten Aktionen zurück und vor, einschließlich der Strecke.",
 "« À éviter » : péages (les autoroutes gratuites restent permises), autoroutes (même gratuites), grands axes, très petites routes, ferries, routes non goudronnées. Une variante qui en garde malgré tout est signalée. Sur les très longs trajets, grands axes et très petites routes ne sont pas vérifiés.": "„Vermeiden“: Maut (mautfreie Autobahnen bleiben erlaubt), Autobahnen (auch mautfreie), Hauptstraßen, sehr kleine Straßen, Fähren, unbefestigte Straßen. Eine Variante, die trotzdem welche enthält, wird gekennzeichnet. Auf sehr langen Strecken werden Hauptstraßen und sehr kleine Straßen nicht geprüft.",
+"Vos adresses": "Ihre Adressen",
+"Sur la carte": "Auf der Karte",
 "Bikap GPX : guide et explications": "Bikap GPX: Anleitung und Erklärungen",
 "Retour à la carte": "Zurück zur Karte",
 "Carte": "Karte",
@@ -1492,7 +1495,6 @@ window.I18N={
 "<b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.": "<b>Städte</b>: dichte Zonen über 800 m mit vielen Ampeln und Kreuzungen.",
 "<b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.": "<b>+ Dörfer</b>: auch Ortschaften mit Ampeln oder Kreuzungen.",
 "L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.": "Die App versucht dann, mühsame Durchfahrten zu umfahren, und fügt „Umfahrung“-Varianten hinzu. Sie umfährt nie eine Durchfahrt mit einer Ihrer Etappen.",
-"Sur la carte": "Auf der Karte",
 "<b>Pause demandée</b> : café ou repas que vous avez demandé. Symbole « Restaurant » dans le GPX.": "<b>Gewünschte Pause</b>: Kaffee oder Essen, das Sie wünschen. Symbol „Restaurant“ im GPX.",
 "<b>Col demandé</b>. Symbole « Summit » dans le GPX.": "<b>Gewünschter Pass</b>. Symbol „Summit“ im GPX.",
 "<b>Lieu à voir demandé</b> : point de vue, château, lac. Symbole « Scenic Area » dans le GPX.": "<b>Gewünschte Sehenswürdigkeit</b>: Aussichtspunkt, Burg, See. Symbol „Scenic Area“ im GPX.",
@@ -1530,7 +1532,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Formpunkte werden an Kreuzungen gesetzt, an denen sich das Navi irren könnte, und in großen Kurven, statt in festen Abständen. So folgt das Navi Ihrer Strecke, ohne einen anderen Weg zu berechnen.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Drei Dichten: Wesentlich, Normal und Dicht. Die App bleibt unter den üblichen Grenzen von Motorrad-Navis: etwa 29 Etappen und etwas über 120 Formpunkte zwischen zwei Etappen.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla.",
-"Bikap GPX version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
+"Bikap GPX version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
 },
 "es": {
 "Balade moto": "Ruta en moto",
@@ -2185,6 +2187,8 @@ window.I18N={
 "Touchez un repère pour voir son heure et les distances, changer son type, l'ajouter aux favoris ou le supprimer. Dans l'onglet Étapes, renommez une étape ou tirez sa poignée pour changer l'ordre.": "Toque un marcador para ver su hora y las distancias, cambiar su tipo, añadirlo a favoritos o eliminarlo. En la pestaña Etapas, cambie el nombre de una etapa o arrastre su asa para cambiar el orden.",
 "« Annuler » et « Rétablir » reviennent sur vos dernières actions, tracé compris.": "«Deshacer» y «Rehacer» recorren sus últimas acciones, incluido el trazado.",
 "« À éviter » : péages (les autoroutes gratuites restent permises), autoroutes (même gratuites), grands axes, très petites routes, ferries, routes non goudronnées. Une variante qui en garde malgré tout est signalée. Sur les très longs trajets, grands axes et très petites routes ne sont pas vérifiés.": "«Evitar»: peajes (las autopistas gratuitas siguen permitidas), autopistas (incluso gratuitas), carreteras principales, carreteras muy pequeñas, ferris, carreteras sin asfaltar. Una variante que aún las use queda señalada. En recorridos muy largos no se comprueban las carreteras principales ni las muy pequeñas.",
+"Vos adresses": "Sus direcciones",
+"Sur la carte": "En el mapa",
 "Bikap GPX : guide et explications": "Bikap GPX: guía y explicaciones",
 "Retour à la carte": "Volver al mapa",
 "Carte": "Mapa",
@@ -2258,7 +2262,6 @@ window.I18N={
 "<b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.": "<b>Ciudades</b>: zonas densas de más de 800 m con muchos semáforos y cruces.",
 "<b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.": "<b>+ pueblos</b>: también los pueblos con semáforos o cruces.",
 "L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.": "La app intenta entonces evitar los cruces pesados y añade variantes «desvío». Nunca evita un cruce que contenga una de tus etapas.",
-"Sur la carte": "En el mapa",
 "<b>Pause demandée</b> : café ou repas que vous avez demandé. Symbole « Restaurant » dans le GPX.": "<b>Parada solicitada</b>: café o comida que has pedido. Símbolo «Restaurant» en el GPX.",
 "<b>Col demandé</b>. Symbole « Summit » dans le GPX.": "<b>Puerto solicitado</b>. Símbolo «Summit» en el GPX.",
 "<b>Lieu à voir demandé</b> : point de vue, château, lac. Symbole « Scenic Area » dans le GPX.": "<b>Lugar solicitado</b>: mirador, castillo, lago. Símbolo «Scenic Area» en el GPX.",
@@ -2296,7 +2299,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Los puntos de forma se colocan en los cruces donde el GPS podría equivocarse y en las curvas grandes, en lugar de a intervalos regulares. Así el GPS sigue tu trazado sin recalcular otro camino.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tres densidades: Esenciales, Normal y Denso. La app se mantiene dentro de los límites habituales de los GPS de moto: unas 29 etapas y algo más de 120 puntos de forma entre dos etapas.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla.",
-"Bikap GPX version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
+"Bikap GPX version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
 },
 "it": {
 "Balade moto": "Giro in moto",
@@ -2951,6 +2954,8 @@ window.I18N={
 "Touchez un repère pour voir son heure et les distances, changer son type, l'ajouter aux favoris ou le supprimer. Dans l'onglet Étapes, renommez une étape ou tirez sa poignée pour changer l'ordre.": "Tocchi un segnaposto per vedere l’ora e le distanze, cambiarne il tipo, aggiungerlo ai preferiti o eliminarlo. Nella scheda Tappe, rinomini una tappa o trascini la maniglia per cambiare l’ordine.",
 "« Annuler » et « Rétablir » reviennent sur vos dernières actions, tracé compris.": "«Annulla» e «Ripristina» ripercorrono le ultime azioni, percorso compreso.",
 "« À éviter » : péages (les autoroutes gratuites restent permises), autoroutes (même gratuites), grands axes, très petites routes, ferries, routes non goudronnées. Une variante qui en garde malgré tout est signalée. Sur les très longs trajets, grands axes et très petites routes ne sont pas vérifiés.": "«Da evitare»: pedaggi (le autostrade gratuite restano permesse), autostrade (anche gratuite), strade principali, strade molto piccole, traghetti, strade non asfaltate. Una variante che ne contiene ancora viene segnalata. Sui percorsi molto lunghi, strade principali e molto piccole non vengono verificate.",
+"Vos adresses": "I suoi indirizzi",
+"Sur la carte": "Sulla mappa",
 "Bikap GPX : guide et explications": "Bikap GPX: guida e spiegazioni",
 "Retour à la carte": "Torna alla mappa",
 "Carte": "Mappa",
@@ -3024,7 +3029,6 @@ window.I18N={
 "<b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.": "<b>Città</b>: zone dense oltre 800 m con molti semafori e incroci.",
 "<b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.": "<b>+ paesi</b>: anche i borghi con semafori o incroci.",
 "L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.": "L'app prova allora ad aggirare gli attraversamenti faticosi e aggiunge le varianti «aggiramento». Non aggira mai un attraversamento che contiene una delle tue tappe.",
-"Sur la carte": "Sulla mappa",
 "<b>Pause demandée</b> : café ou repas que vous avez demandé. Symbole « Restaurant » dans le GPX.": "<b>Sosta richiesta</b>: caffè o pasto che hai chiesto. Simbolo «Restaurant» nel GPX.",
 "<b>Col demandé</b>. Symbole « Summit » dans le GPX.": "<b>Passo richiesto</b>. Simbolo «Summit» nel GPX.",
 "<b>Lieu à voir demandé</b> : point de vue, château, lac. Symbole « Scenic Area » dans le GPX.": "<b>Luogo richiesto</b>: punto panoramico, castello, lago. Simbolo «Scenic Area» nel GPX.",
@@ -3062,6 +3066,6 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "I punti di forma sono posati agli incroci dove il GPS potrebbe sbagliare e nelle curve importanti, invece che a intervalli regolari. Così il GPS segue il tuo tracciato senza ricalcolare un'altra strada.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tre densità: Essenziali, Normale e Denso. L'app resta entro i limiti abituali dei GPS da moto: circa 29 tappe e poco più di 120 punti di forma tra due tappe.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icone: Tabler Icons (licenza MIT). Mappe: OpenFreeMap, dati © contributori OpenStreetMap. Calcolo: Valhalla.",
-"Bikap GPX version 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.1.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
+"Bikap GPX version 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.1.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
 }
 };
