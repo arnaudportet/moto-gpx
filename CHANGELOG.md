@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.3.0] — 2026-12-24
+
+### L'assistant au-delà du trajet
+- « Relire mon parcours » : l'app mesure les faits (heures de route par jour, durée sans arrêt, coucher du soleil, autonomie de la moto, points hauts, fermetures possibles, pays traversés), l'assistant en tire ses conseils et propose des corrections, sans rien changer seul.
+- « Préparer le départ » : liste courte adaptée au voyage, à la saison et à la moto choisie.
+- « Bilan de ma sortie » : quelques questions, puis vos goûts durables sont notés avec vos mots. Visibles et effaçables dans l'onglet Favoris ; ils n'ajoutent jamais rien à une demande.
+- L'assistant sait changer le style d'un seul tronçon.
+
 ## [1.2.0] — 2026-12-24
 
 ### Ajouté
