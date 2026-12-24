@@ -29,6 +29,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Boucle : une seule étiquette d'heures « 09:00 → 12:31 » au départ, au lieu de deux étiquettes superposées.
 
 ### Corrigé
+- Assistant : pauses, nuits, heure limite et pleins ne sont posés que si le motard les demande (ses mots exacts sont vérifiés par l'app) ; sinon l'IA les propose en question. Les ajouter ensuite ne recalcule pas la route.
+- Assistant : l'app refuse toute coordonnée qui ne vient ni du motard, ni d'un outil ; l'IA ne peut plus inventer un lieu ou faire croire qu'elle a ouvert un lien.
+- « Le plus rapide » retient la variante la plus courte en temps. Les réglages changés par l'IA (critère, heure, autoroutes…) sont remis comme avant avec « Nouvelle demande » ou « Tout effacer ».
+- Deux étapes éloignées de plus de 1 450 km sans étape intermédiaire : le trajet est maintenant calculé.
 - « Tout effacer » et « Nouvelle demande » : le parcours effacé ne revient plus au rechargement de la page.
 - Assistant : une réflexion trop longue de l'IA n'affiche plus d'erreur rouge sur un parcours prêt ; l'IA est relancée, sinon l'app écrit le résumé jour par jour.
 - Boucle avec un seul col : ne revient plus par la même route et respecte mieux la longueur demandée.
