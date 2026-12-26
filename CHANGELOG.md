@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.8.2] — 2026-12-26
+
+### Corrigé
+- Téléphone : la loupe restait affichée par-dessus le panneau relevé.
+- Téléphone : le bouton d'aide (?) du panneau ne répondait pas au toucher.
+
 ## [1.8.1] — 2026-12-26
 
 ### Corrigé

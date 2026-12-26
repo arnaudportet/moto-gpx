@@ -191,7 +191,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 #legend details{margin-top:2px;border-top:1px solid var(--line);padding-top:2px}#legend summary{cursor:pointer;font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);list-style-position:inside}
 #legend .dot{width:20px;height:20px;border-radius:50%;background:var(--lime);color:#1d2a36;display:inline-grid;place-items:center;flex:none;margin:0 3px}#legend .dot .ic{width:13px;height:13px}
 #legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}#legend .dot.c{width:16px;height:16px;margin:0 5px}#legend .dot.c .ic{width:11px;height:11px}#legend .dot{border:1.5px solid #1d2a36}#legend details{max-height:40vh;overflow:auto}#legend small{color:var(--mute)}
-#pk-help{flex:none;background:none;border:0;color:#fff;min-height:40px;padding:6px}#pk-help .ic{width:24px;height:24px;margin:0}
+#pk-help{flex:none;display:grid;place-items:center;background:none;border:0;color:#fff;min-width:44px;min-height:44px;padding:0}#pk-help .ic{width:24px;height:24px;margin:0}
 .var .top b{font-size:16px;flex:1}
 .var .score{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--sky);color:#14273a;font-size:26px;font-weight:800;line-height:1}
 .var .score small{display:block;height:16px;margin-top:3px;font-size:11px;line-height:16px;font-weight:700;color:#14273a}
@@ -379,7 +379,8 @@ html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
  #map{inset:0}
- #sbar{left:10px;right:10px;width:auto}
+ /* la recherche passe sous le panneau relevé, sauf pendant la saisie */
+ #sbar{left:10px;right:10px;width:auto;z-index:5}body.srch #sbar,#sbar:has(#q:focus,#sres:not(:empty)){z-index:6}
  #b3,body.fold #b3{left:8px;right:8px;width:auto}
  #poi,body.fold #poi{left:0;right:0;bottom:0;width:auto;max-height:86dvh;border-radius:20px 20px 0 0;padding:4px 14px calc(12px + env(safe-area-inset-bottom))}#poi.res{max-height:52dvh}
  #poi .cgrab{display:block;flex:none;height:20px;margin:0 -14px;touch-action:none;cursor:grab}#poi .cgrab::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:7px auto 0;position:relative;top:7px}
@@ -671,7 +672,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.8.2';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -854,7 +855,7 @@ function setSheet(s){sheet=s;document.body.classList.toggle('mini',s==='mini');i
 {
  // la poignée et le bandeau du haut servent tous deux à tirer le panneau (un toucher simple le fait monter d'un cran)
  const p=$('panel');let y0=0,h0=0,moved=false,down=null;
- const start=(e,el)=>{if(!mob()||e.target.closest('#peek button'))return;down=el;moved=false;y0=e.clientY;h0=p.getBoundingClientRect().height;p.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(x){}};
+ const start=(e,el)=>{if(!mob()||e.target.closest('#peek :is(a,button)'))return;down=el;moved=false;y0=e.clientY;h0=p.getBoundingClientRect().height;p.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(x){}};
  const move=e=>{if(!down)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){e.preventDefault();p.style.setProperty('--sh',Math.max(40,Math.min(innerHeight*.92,h0+dy))+'px')}};
  const end=()=>{if(!down)return;down=null;p.classList.remove('drag');
   if(!moved){setSheet(sheet==='peek'?'half':sheet==='half'?'full':'peek');return}
