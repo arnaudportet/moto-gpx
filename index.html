@@ -691,7 +691,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.9.2';
+const APP_VERSION='1.9.3';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1055,7 +1055,15 @@ function updDays(){
 // entre deux étapes : distance, durée et style du tronçon
 function legRow(i){const st=legSt(i);return`<li class="lg${st?' own':''}"><span class="lk" data-leg="${i}"></span><select data-st="${i}" aria-label="${tx('Style du tronçon jusqu’à « {a} »',{a:esc(S.wps[i].name)})}"><option value="">${tx('Comme le trajet')}</option>${Object.entries(LST).map(([k,o])=>`<option value="${k}"${k===st?' selected':''}>${o[1]()}</option>`).join('')}</select></li>`}
 function updLegs(){const v=variants[sel],n=S.wps.length,ok=v&&!stale&&v.legsEnd&&v.legsEnd.length===n-1,c=ok?cum(v):null,at=k=>k?c[v.legsEnd[k-1]]:0;document.querySelectorAll('#wps .lk').forEach(e=>{const i=+e.dataset.leg;e.textContent=ok?kmT(v,at(i)-at(i-1)):''})}
+// catégorie perdue (étape ajoutée avant la 1.9.2, ou parcours réécrit par l'assistant) : reprise en mémoire, sinon retrouvée dans la tuile de la carte, à la même place et sous le même nom
+const poiMem=new Map(),poiTry=new Set(),poiKey=w=>w.lat.toFixed(4)+','+w.lon.toFixed(4)+norm(w.name||'');
+function poiHeal(){for(const w of S.wps){const k=poiKey(w);if(w.poi){poiMem.set(k,w.poi);continue}
+ if(!KIND[w.kind]||w.soft===1)continue;if(poiMem.has(k)){w.poi=poiMem.get(k);continue}
+ const q=k+w.kind;if(w.kind==='night'||poiTry.has(q))continue;poiTry.add(q);
+ const cats=Object.keys(Lieux.CATS).filter(c=>Lieux.CATS[c].kind===w.kind);
+ places().around(wpp(w),cats,{rings:0}).then(R=>{const x=cats.flatMap(c=>R[c]).find(x=>x.d<120&&x.name&&norm(x.name)===norm(w.name));if(!x)return;poiMem.set(k,x.k);if(S.wps.includes(w)){renderWps();legend();save()}}).catch(()=>poiTry.delete(q))}}
 function renderWps(){
+ poiHeal();
  document.body.classList.toggle('w2',S.wps.length>1);
  const n=S.wps.length;
  const days=dayInfo();
