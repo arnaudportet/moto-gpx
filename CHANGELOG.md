@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.9.1] — 2026-12-26
+
+### Corrigé
+- Grand écran : le zoom, le thème, la langue et le fond de carte suivent le thème clair ou foncé, comme sur téléphone.
+- iPad, app ouverte depuis l'écran d'accueil : ces boutons passaient sous la barre d'état.
+
 ## [1.9.0] — 2026-12-26
 
 ### Ajouté
