@@ -25,6 +25,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+/* app ouverte depuis l'écran d'accueil de l'iPhone : au lancement, iOS donne une page plus courte que l'écran, de la hauteur de la barre d'état, et rien ne se dessine en dessous.
+   Une racine en 100vh (et non 100% ou 100dvh) l'amène à agrandir la page jusqu'en bas. À laisser fixe : si la racine raccourcit ensuite, la bande revient. */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+html.app,html.app body{height:100vh}
 body{--bh:0px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 button{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -100,10 +104,17 @@ body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-
 #sform button{border:0;border-radius:0;background:var(--blue);color:#fff;min-width:56px}
 #sres{list-style:none;margin:6px 0 0;padding:4px;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #0003;max-height:50dvh;overflow:auto}
 #sres:empty{display:none}
-#calc{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--bg);box-shadow:0 3px 14px #0003;font-weight:700;font-size:15px;border:2px solid #E33024}#calc[hidden]{display:none}#calc span{display:grid;gap:1px}#calc small{font-weight:500;font-size:13px;color:var(--mute)}#calc small:empty{display:none}
+/* calcul en cours : tout est figé sous un voile, l'état s'affiche au centre ; à la fin, le voile part et le vert reste un instant au même endroit */
+#calc{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;pointer-events:none}#calc[hidden],body.ride #calc{display:none}
+#calc.on{pointer-events:auto;touch-action:none;background:#0f182147;animation:calcv .25s ease .2s backwards}
+#calc>div{display:flex;align-items:center;gap:14px;max-width:min(340px,100%);padding:16px 20px;border-radius:18px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 28px #0006;font-weight:700;font-size:17px;border:2px solid #E33024}
+#calc span{display:grid;gap:2px}#calc small{font-weight:500;font-size:14px;line-height:1.35}#calc small:empty{display:none}
 #calc i{flex:none;width:18px;height:18px;border-radius:50%;background:#E33024;box-shadow:0 0 0 4px #e3302433,0 0 10px #E33024;animation:calcb 1s ease-in-out infinite alternate}
-#calc.ok{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}
-@keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc i{animation:none}}
+#calc.ok>div{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}#calc.ko i{animation:none}
+/* l'assistant travaille : sa conversation reste lisible, l'état se place en haut et sans voile */
+body.ai-busy #calc{place-items:start center;padding-top:calc(10px + env(safe-area-inset-top));background:none;pointer-events:none}
+@keyframes calcv{from{background:transparent}}
+@keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc,#calc i{animation:none!important}}
 body.calc-busy :is(#sform,#add-mode,#undo,#redo,#card),body.calc-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.calc-busy .maplibregl-marker,body.calc-busy #lang-btn{pointer-events:none}body.calc-busy #lang-btn{opacity:.4}
 body.calc-busy :is(#sform,#add-mode,#undo,#redo,#card),body.calc-busy .pane:not(#t-ai)>*:not(:has(#rt-status)):not(#rt-status){opacity:.55}
 #sres button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;font-weight:400;padding:8px 10px}
@@ -297,6 +308,9 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #legend div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 #legend span{overflow:hidden;text-overflow:ellipsis}
 #legend i{display:inline-block;width:26px;flex:none;border-radius:3px}
+#trip-ask{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top) + var(--bh));width:min(420px,calc(100vw - 20px));display:grid;gap:10px;padding:14px 16px;border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 6px 28px #0006}
+@media(min-width:761px){#trip-ask{left:412px;transform:none}body.fold #trip-ask{left:32px}}
+#trip-ask[hidden],body.ride #trip-ask,body.calc-busy #trip-ask,body.ai-busy #trip-ask{display:none}#trip-ask p{margin:0;display:grid;gap:2px}#trip-ask b{font-size:16px}#trip-ask span{font-size:14px;color:var(--mute)}#trip-ask .row{margin:0}#trip-ask button{flex:1;min-height:46px}
 #toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top) + var(--bh));background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 4px 16px #0005}
 #toast[hidden]{display:none}#toast button{margin-left:12px;min-height:36px;padding:4px 14px;background:var(--sky);border:0;color:#14273a;font-size:14px}
 .me{width:18px;height:18px;border-radius:50%;background:#2D6CB0;border:3px solid #fff;box-shadow:0 0 0 6px #2d6cb055}
@@ -358,7 +372,7 @@ nav button{font-size:13px;padding:10px 2px}
 /* trois lieux au choix : distance du plus proche, en haut de la carte ; en conduite, sous le bandeau du guidage */
 body.b3{--bh:74px}
 #b3{position:fixed;z-index:5;left:412px;width:min(420px,calc(100vw - 480px));top:calc(10px + env(safe-area-inset-top));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 2px 12px #0004;overflow:hidden}
-body.fold #b3{left:32px}body:not(.b3) #b3,body.calc-busy #b3{display:none}body.calc-busy:not(.ride){--bh:0px}
+body.fold #b3{left:32px}body:not(.b3) #b3{display:none}
 #b3 button{display:grid;grid-template-columns:34px 1fr;gap:3px 8px;align-items:center;text-align:left;height:66px;padding:6px 6px 6px 9px;background:none;border:0;border-left:1px solid var(--line);border-radius:0}#b3 button:first-child{border-left:0}
 #b3 b{font-size:17px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}#b3 small{grid-column:1/-1;font-size:12px;font-weight:500;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdot{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#1d2a36;border:1.5px solid #1d2a36}.pdot .ic{width:19px;height:19px;margin:0}
@@ -374,8 +388,6 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
 #poi .pmsg{color:var(--mute);font-size:14px;margin:12px 2px}#poi .pmore{width:100%;margin-top:8px}
 .poimk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#1d2a36;box-shadow:0 1px 5px #0006;cursor:pointer}.poimk .ic{width:15px;height:15px;margin:0}.poimk.big{width:36px;height:36px}.poimk.big .ic{width:21px;height:21px}
 #mini{display:none}#pk-full{display:none}
-/* app ouverte depuis l'écran d'accueil de l'iPhone : la page y est plus courte que l'écran, de la hauteur de la barre d'état ; --gap (mesuré) la prolonge jusqu'en bas */
-html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
  #map{inset:0}
@@ -417,8 +429,6 @@ html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
  body.w2:not(.srch) #mcards{top:calc(10px + env(safe-area-inset-top) + var(--bh));left:62px;max-width:calc(100vw - 124px)}
  /* carte seule : la loupe rejoint la colonne de droite */
  body.mini.w2:not(.srch) #sbar{left:auto;right:10px}body.mini.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(60px + env(safe-area-inset-top) + var(--bh))}body.mini.w2:not(.srch) #fab{top:calc(110px + env(safe-area-inset-top) + var(--bh))}
- body.calc-busy #sform,body.calc-busy #mcards{display:none}body.calc-busy #sbar{right:62px!important}
- #calc{margin:0;padding:8px 12px;border-width:1.5px;font-size:13px}body.w2:not(.srch) #calc.ok{position:absolute;left:52px;top:0;white-space:nowrap;z-index:1}body.mini.w2:not(.srch) #calc.ok{left:auto;right:52px}#calc small{display:none}#calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calc i{width:12px;height:12px}
  #legend .mleg{border-top:0;margin-top:0;padding-top:0}#legend .mleg>summary{font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);cursor:pointer;display:flex;align-items:center;gap:4px;list-style:none}#legend .mleg>summary .ic{width:14px;height:14px}#legend .mleg[open]{max-height:45vh;overflow:auto}#legend .mleg[open]>summary{margin-bottom:4px}#legend .mleg details{border:0;padding:0;margin:0}#legend .mleg details>summary{display:none}
  #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
  #elev{width:min(230px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
@@ -434,8 +444,9 @@ html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 <div id="sbar">
  <form id="sform" role="search"><input id="q" type="search" placeholder="Adresse, ville, col…" autocomplete="off" enterkeyhint="search" aria-label="Chercher une adresse ou un lieu"><button aria-label="Chercher" class="icb" data-ic="search"></button></form>
  <ul id="sres"></ul>
- <div id="calc" hidden role="status" aria-live="polite"><i></i><span><b></b><small></small></span></div>
 </div>
+<div id="trip-ask" role="dialog" aria-labelledby="ta-t" hidden></div>
+<div id="calc" hidden role="status" aria-live="polite"><div><i></i><span><b></b><small></small></span></div></div>
 <div id="b3" role="group" aria-label="Lieux les plus proches"></div>
 <div id="poi" role="dialog" aria-label="Lieux" hidden></div>
 <button id="mini" aria-label="Ouvrir le panneau"></button>
@@ -672,7 +683,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.8.2';
+const APP_VERSION='1.9.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -705,12 +716,7 @@ document.querySelectorAll('nav button[data-tic]').forEach(b=>b.insertAdjacentHTM
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
-let fitGap;
-// iPhone, app ouverte depuis l'écran d'accueil : le bas de la page s'arrête avant le bas de l'écran, d'où une bande vide. innerHeight n'en dit rien :
-// on mesure où tombe vraiment le bas de la page avec un repère invisible, placé hors de body pour ne pas suivre la correction
-{const R=document.documentElement,pr=document.createElement('i');pr.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
- const fit=()=>{if(navigator.standalone!==true)return;if(!pr.isConnected)R.append(pr);const land=innerWidth>innerHeight,H=(land?Math.min:Math.max)(screen.width,screen.height),g=Math.round(H-pr.getBoundingClientRect().bottom),ok=g>=15&&g<=75;R.classList.toggle('gap',ok);R.style.setProperty('--gap',(ok?g:0)+'px');if(mapOK)map.resize()};
- fitGap=fit;addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
+if(navigator.standalone===true)document.documentElement.classList.add('app');
 
 // ---------- état
 let viewOnly=false;
@@ -1325,7 +1331,7 @@ function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,po
 $('poi-go').onclick=()=>poiOpen();
 // carte seule au démarrage : la mention des sources se replie derrière son « i » après quelques secondes, sinon elle passe sous la pastille
 setTimeout(()=>{if(sheet==='mini')document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')},5000);
-b3Paint();quietPos();fitGap();setTimeout(fitGap,800);
+b3Paint();quietPos();
 
 // ---------- recherche (Photon, numéros de rue compris ; Nominatim en secours)
 let sTimer,sSeq=0,sAbort=null;const sMem=new Map();
@@ -1482,12 +1488,12 @@ async function api(path,body){
  return d;
 }
 function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek();if(busy||hold)$('calc').querySelector('small').textContent=t}
-// pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale sous l'adresse, vert à la fin
+// pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale au centre, vert à la fin
 let calcT=0;
 let hold=false;
 function setBusy(b){busy=b;if(!b&&hold)return;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);
- if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours… les modifications sont bloquées.');c.querySelector('small').textContent=''}
- else{c.className='ok';c.querySelector('b').textContent=tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,3000)}}
+ if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours');c.querySelector('small').textContent=''}
+ else{const er=$('rt-status').querySelector('.err');c.className=er?'ko':'ok';c.querySelector('b').textContent=er?er.textContent:tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,er?5000:1800)}}
 function costing(p){
  const co={...p.co,use_trails:0,use_ferry:S.opts.ferry?0:.5,exclude_unpaved:S.opts.unpaved};
  if(S.opts.toll)co.use_tolls=0;if(S.opts.hwy)co.use_highways=0;
@@ -2755,11 +2761,15 @@ $('routes').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('.fm
 };
 function openRoute(x){
  closeCard();if(!viewOnly)mark(tx('parcours ouvert'));
- S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;S.nameManual=true;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
- planKey=planKeyNow();variants=[unpackV(x.v)];sel=0;picked=true;
- repaint.forEach(f=>f());avoidNote();optBoxes();$('g-name').value=S.name;
- renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();$('rt-status').innerHTML='<p class="status">'+tx('Parcours enregistré rechargé. Recalculez pour obtenir de nouvelles variantes.')+'</p>';
+ S.nameManual=true;putTrip(x);$('rt-status').innerHTML='<p class="status">'+tx('Parcours enregistré rechargé. Recalculez pour obtenir de nouvelles variantes.')+'</p>';
  tab('t-gpx');fitAll();toast(tx('Parcours « {name} » chargé.',{name:x.name}),2500);
+}
+// remplace le trajet affiché par x (étapes, réglages, et la variante choisie si elle est connue)
+function putTrip(x){
+ S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
+ planKey=planKeyNow();stale=!!x.stale;if(detMk){detMk.remove();detMk=null}variants=x.v?[unpackV(x.v)]:[];imported=variants[0]&&variants[0].imported?variants[0]:null;sel=x.v?0:-1;picked=!!x.v;
+ repaint.forEach(f=>f());avoidNote();optBoxes();$('g-name').value=S.name||'';
+ renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
  const v=variants[0];if(v&&!v.an&&!v.far){analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();detLoad()}).catch(()=>{})}
 }
 
@@ -2795,7 +2805,7 @@ async function call(path,body,method){
 }
 let swa;
 function loadSWA(){return swa||(swa=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/@simplewebauthn/browser@14.2.0/dist/bundle/index.umd.min.js';s.onload=()=>res(window.SimpleWebAuthnBrowser);s.onerror=()=>{swa=null;rej(new Error('module de connexion introuvable'))};document.head.append(s)}))}
-function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'Linux':'Appareil';const br=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return os+(br?' · '+br:'')}
+function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'Linux':'Appareil';const br=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return os+(br?' · '+br:'')}
 const passErr=e=>e&&e.name==='NotAllowedError'?tx('Opération annulée ou délai dépassé.'):e&&e.name==='InvalidStateError'?tx('Cet appareil a déjà une passkey pour ce compte : utilisez « Me connecter ».'):(e&&e.message)||String(e);
 async function acctDo(kind){
  const em=($('ac-email')||{}).value?.trim()||'';
@@ -2819,7 +2829,7 @@ const dropSets=()=>ldel(FAV,ROUTES,GAR,TAS);
 // trajet en cours, annulations, recherches récentes et conversation : effacés quand on change de compte
 function wipeTrip(){
  if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';delete S.poi3;b3Load();changed();undoUI()}
- aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';ldel(LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
+ aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';tripHide();ldel(TRIP,LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
 }
 function claim(email){
  const sy=lget(SYNC),ow=lget(OWN)||sy;
@@ -2899,7 +2909,45 @@ async function acctInit(){
  else if(lget(SYNC)){dropSets();ldel(SYNC);showSets();toast(tx('Connexion expirée : reconnectez-vous pour retrouver vos favoris.'),7000)}
  renderAcct();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)acctInit()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return tripPush();if(acct)acctInit().then(tripPull)});
+
+// ---------- trajet en cours, d'un appareil à l'autre d'un même compte : le dernier modifié fait foi, mais rien n'est remplacé ici sans un toucher.
+// TRIP = {k : trajet déjà partagé ou volontairement gardé pour cet appareil, seen : version du compte déjà traitée}
+const TRIP='motogpx.trip',DEV='motogpx.dev';
+const devId=(()=>{let d=lget(DEV);if(!d){d=Math.random().toString(36).slice(2,12);lset(DEV,d)}return d})();
+let tripNew=null,tripAt='',tripBusy=false,tripLast='',tripN=0;
+const tripMem=()=>{try{return JSON.parse(lget(TRIP))||{}}catch(e){return{}}},tripSet=o=>lset(TRIP,JSON.stringify({...tripMem(),...o}));
+// ce qui compte comme une modification : les étapes, les réglages et la variante choisie ; ni les noms trouvés après coup, ni l'analyse
+function tripKey(){const v=variants[sel],o=S.opts;return JSON.stringify([S.wps.map(w=>[w.lat,w.lon,w.kind||'',w.dep||'',w.st||'']),S.dep||'',S.crit,S.avoid,Object.keys(o).sort().map(k=>[k,o[k]]),v?[v.preset&&v.preset.id,Math.round(v.dist*10),v.pts.length]:0])}
+const tripOK=()=>!!acct&&apiOK&&!viewOnly&&!busy&&!aiBusy&&!hold&&!document.body.classList.contains('ride');
+async function tripPush(){
+ if(!tripOK()||tripBusy||S.wps.length<2)return;const k=tripKey(),m=tripMem();
+ // une proposition est affichée : seule une nouvelle modification faite ici reprend la main
+ if(k===m.k||tripNew&&k===tripAt)return;
+ tripBusy=true;const v=variants[sel],who=acct.email;
+ try{const d=await call('items',{who,items:[{kind:'pref',key:'trip',data:{id:'trip',dev:devId,on:devName().split(' · ')[0],k,wps:S.wps,dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:S.opts,dens:S.dens,name:S.name||'',man:!!S.nameManual,stale,v:v?packLite(v):null}}]},'PUT');
+  if(acct&&acct.email===who){tripHide();tripSet({k,seen:d.t||Date.now()})}
+ }catch(e){}finally{tripBusy=false}
+}
+async function tripPull(){
+ if(!tripOK()||tripBusy)return;tripBusy=true;const who=acct.email;
+ try{const m=tripMem(),d=await call('trip?dev='+devId+'&since='+(tripNew?tripNew.at:m.seen||0));
+  if(!acct||acct.email!==who||!tripOK()||!d.data)return;
+  const x=d.data;if(x.k===tripKey())return tripHide(),tripSet({k:x.k,seen:d.updated});
+  tripNew={...x,at:d.updated};tripAt=tripKey();tripAsk();
+ }catch(e){}finally{tripBusy=false}
+}
+function tripHide(){tripNew=null;$('trip-ask').hidden=true}
+function tripAsk(){const x=tripNew,b=$('trip-ask'),d=new Date(x.at),W=x.wps,nm=w=>esc(String(w.name||'').split(',')[0]);
+ const when=(d.toDateString()===new Date().toDateString()?'':d.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+ b.innerHTML=`<p><b id="ta-t">${esc(tx('Trajet modifié sur {d}',{d:x.on}))}</b><span>${nm(W[0])} – ${nm(W[W.length-1])}${x.v?` · ${x.v.dist.toFixed(0)} km`:''} · ${when}</span></p><div class="row"><button type="button" class="pri">${tx('Reprendre ici')}</button><button type="button">${S.wps.length<2?tx('Ignorer'):tx('Garder le mien')}</button></div>`;
+ const[y,n]=b.querySelectorAll('button');y.onclick=tripTake;n.onclick=()=>{tripSet({k:tripKey(),seen:x.at});tripHide()};b.hidden=false}
+function tripTake(){const x=tripNew;if(!x||!tripOK())return;tripHide();closeCard();const had=S.wps.length>1;mark(tx('trajet repris'));
+ S.nameManual=!!x.man;putTrip(x);$('rt-status').innerHTML='';peek();fitAll();tripSet({k:tripKey(),seen:x.at});
+ toast(tx('Trajet repris de {d}.',{d:x.on}),6000,had?()=>{undo();tripSet({k:tripKey()})}:null);
+ const v=variants[0];if(v&&!v.an&&!v.far)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();detLoad()}).catch(()=>{})}
+// toutes les 4 s : envoi dès que le trajet ne bouge plus ; toutes les 24 s : regarde si un autre appareil l'a modifié
+setInterval(()=>{if(document.hidden||!tripOK())return;const k=tripKey(),still=k===tripLast;tripLast=k;if(tripN++%6===0)tripPull().then(()=>{if(still)tripPush()});else if(still)tripPush()},4000);
 
 // ---------- assistant IA : un LLM open source (Workers AI, via le Worker) pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AICONS='motogpx.aiconsent',AIMOD='motogpx.aimodel2';
