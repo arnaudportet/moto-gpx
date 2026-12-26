@@ -354,10 +354,6 @@ nav button{font-size:13px;padding:10px 2px}
 .maplibregl-popup-content button:not(.maplibregl-popup-close-button){display:block;width:100%;text-align:center;min-height:36px;padding:6px 10px;margin-top:6px;background:var(--wine);color:#fff;border:0;font-size:13px}
 .maplibregl-popup-content button.fv{background:#2D6CB0}
 .mset{display:none}
-#mopt{position:fixed;z-index:8;right:10px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 30px #0006}#mopt[hidden]{display:none}
-#mopt h3{font-size:13px;margin:12px 0 6px;color:var(--mute)}#mopt h3:first-child{margin-top:0}#mopt div{display:grid;gap:6px;grid-template-columns:1fr 1fr}#mopt .t3{grid-template-columns:repeat(3,1fr)}
-#mopt button{padding:6px 8px;font-size:14px;line-height:1.2}#mopt button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-body.ride #mopt{display:none}
 #arw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#arw button{padding:6px;display:grid;gap:4px;justify-items:center;font-size:14px}#arw button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);box-shadow:0 0 0 1px var(--blue)}#arw span{display:grid;place-items:center;width:100%;height:78px;border-radius:9px;background:#B9CBAA;overflow:hidden}#arw i{position:relative;width:96px;height:96px;flex:none;transform-style:preserve-3d;transform:scale(.85) rotateX(45deg)}#arw svg{position:absolute;inset:0}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
@@ -374,7 +370,10 @@ body.ride #mopt{display:none}
  nav button{padding:4px 2px 5px;font-size:12px;gap:0;min-height:48px}
  /* la carte d'abord : boutons en colonne à droite, réglages repliés, recherche réduite à sa loupe dès que le trajet a un départ et une arrivée (w2) */
  .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
- .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}
+ .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}body.mopen .maplibregl-ctrl-top-right .mopt{display:block}
+ .maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0;color:#1d2a36}.mopt .ic{width:22px!important;height:22px!important}
+ /* la rangée ouverte prend la place des pastilles : rien ne doit la recouvrir */
+ body.mopen #mcards{display:none}
  .mset{display:block;border-radius:12px;overflow:hidden}.mset button{width:44px!important;height:44px!important;min-height:0;padding:0;display:grid!important;place-items:center;color:#1d2a36}.mset button .ic{width:22px;height:22px;margin:0}
  .mset button[aria-expanded=true],.mset button[aria-expanded=true]:hover{background:var(--blue);color:#fff}
  #mcards{pointer-events:none}#mcards>*{pointer-events:auto}
@@ -626,7 +625,7 @@ const VAL='https://valhalla1.openstreetmap.de/';
 const rasterStyle=(tiles,attribution,maxzoom)=>({version:8,sources:{bg:{type:'raster',tiles,tileSize:256,maxzoom,attribution}},layers:[{id:'bg',type:'raster',source:'bg'}]});
 const BASES={
  road:{t:'Routière',st:'https://tiles.openfreemap.org/styles/liberty'},
- pay:{t:'Paysage (essai)',st:'https://tiles.openfreemap.org/styles/liberty'},
+ pay:{t:'Paysage',st:'https://tiles.openfreemap.org/styles/liberty'},
  light:{t:'Claire',st:'https://tiles.openfreemap.org/styles/positron'},
  topo:{t:'Topo (relief)',st:rasterStyle(['a','b','c'].map(s=>`https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`),'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © contributeurs OpenStreetMap',17)},
  sat:{t:'Satellite',st:rasterStyle(['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> par EOX (CC BY-NC-SA 4.0), données Copernicus Sentinel 2020',15)},
@@ -714,36 +713,28 @@ catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 // téléphone : thème, langue et fond de carte se rangent derrière un seul bouton
 const optBtn=document.createElement('button');optBtn.type='button';optBtn.innerHTML=ico('adjustments-horizontal');optBtn.title=tx('Réglages de la carte');optBtn.setAttribute('aria-label',tx('Réglages de la carte'));
-// le menu est hors de la carte : il suit le thème de l'app, passe au-dessus des autres boutons et ses choix sont écrits en toutes lettres
-const optBox=document.createElement('div');optBox.id='mopt';optBox.hidden=true;optBox.setAttribute('role','dialog');optBox.setAttribute('aria-label',tx('Réglages de la carte'));document.body.append(optBox);
-function mapOptUI(){const g=(k,cur,L)=>L.map(([v,t])=>`<button type="button" data-${k}="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
- optBox.innerHTML=`<h3>${tx('Fond de carte')}</h3><div>${g('base',BASES[S.base]?S.base:'road',Object.entries(BASES).map(([k,b])=>[k,tx(b.t)]))}</div><h3>${tx('Thème')}</h3><div class="t3">${g('theme',S.theme||'auto',[['auto',tx('Auto')],['light',tx('Clair')],['dark',tx('Sombre')]])}</div><h3>${tx('Langue')}</h3><div class="t3">${g('lang',S.lang||'auto',[['auto',tx('Auto')],...Object.entries(LANGS)])}</div>`}
-const optOpen=o=>{if(o){mapOptUI();optBox.style.top=optBtn.getBoundingClientRect().bottom+8+'px'}optBox.hidden=!o;optBtn.setAttribute('aria-expanded',o)};optOpen(false);
-optBtn.onclick=()=>optOpen(optBox.hidden);document.addEventListener('pointerdown',e=>{if(!optBox.hidden&&!e.target.closest('#mopt,.mset'))optOpen(false)});
-optBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.base){optOpen(false);if(d.base!==S.base)setBase(d.base)}
- else if(d.theme){S.theme=d.theme;applyTheme();save();mapOptUI()}
- else if(d.lang)setLang(d.lang)};
+const optOpen=o=>{document.body.classList.toggle('mopen',o);optBtn.setAttribute('aria-expanded',o)};optOpen(false);
+optBtn.onclick=()=>optOpen(!document.body.classList.contains('mopen'));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.maplibregl-ctrl-top-right'))optOpen(false)});
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mset';d.append(optBtn);return d},onRemove(){}},'top-right');
 // choix du thème sous le zoom : Automatique → Clair → Sombre
 const THEMES={auto:['sun-moon',tx('Thème automatique')],light:['sun',tx('Thème clair')],dark:['moon',tx('Thème sombre')]};
 const themeBtn=document.createElement('button');themeBtn.type='button';themeBtn.id='theme-btn';
 function paintThemeBtn(){const [ic,t]=THEMES[S.theme||'auto'];themeBtn.innerHTML=ico(ic);themeBtn.title=tx('{t} (toucher pour changer)',{t});themeBtn.setAttribute('aria-label',tx('{t} (toucher pour changer)',{t}))}
 themeBtn.onclick=()=>{const o=['auto','light','dark'];S.theme=o[(o.indexOf(S.theme||'auto')+1)%3];applyTheme();save();paintThemeBtn()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(themeBtn);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(themeBtn);return d},onRemove(){}},'top-right');
 // langue : sous le thème ; la liste native du téléphone s'ouvre au toucher, la page se recharge dans la langue choisie
 const langBox=document.createElement('label');langBox.id='lang-btn';langBox.title=tx('Langue');
 langBox.innerHTML=`<span>${LANG.toUpperCase()}</span><select aria-label="${tx('Langue')}">${[['auto',tx('Automatique')],...Object.entries(LANGS)].map(([k,n])=>`<option value="${k}"${(S.lang||'auto')===k?' selected':''}>${n}</option>`).join('')}</select>`;
 // changer de langue recharge la page : interdit pendant un calcul, qui serait perdu
 function setLang(l){if(busy)return toast(tx('Attendez la fin du calcul pour changer de langue.'),3000);S.lang=l;save();location.reload()}
 langBox.querySelector('select').onchange=e=>{const l=e.target.value;if(busy)e.target.value=S.lang||'auto';setLang(l)};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(langBox);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(langBox);return d},onRemove(){}},'top-right');
 // fond de carte : sous la langue ; changer de fond recharge le style, les tracés sont redessinés ensuite
 const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.title=tx('Fond de carte');
 baseBox.innerHTML=`${ico('stack-2')}<select aria-label="${tx('Fond de carte')}">${Object.entries(BASES).map(([k,b])=>`<option value="${k}"${(S.base||'road')===k?' selected':''}>${tx(b.t)}</option>`).join('')}</select>`;
 function setBase(k){S.base=k;baseBox.querySelector('select').value=k;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false});legend()}
 baseBox.querySelector('select').onchange=e=>setBase(e.target.value);
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(baseBox);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(baseBox);return d},onRemove(){}},'top-right');
 map.on('click','alt',e=>{lastMk=Date.now();if(aiBusy||riding())return;pick(e.features[0].properties.i,false)});
 map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
 map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
@@ -756,9 +747,9 @@ map.on('style.load',()=>{
  const L={'line-cap':'round','line-join':'round'};
  map.addLayer({id:'alt',type:'line',source:'vars',filter:['!=',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':4,'line-opacity':.7},layout:L});
  // mode conduite : le trajet guidé en rose, le parcours préparé en trait fin par-dessus
- map.addSource('guide',{type:'geojson',data:fc([])});const GW=(a,b,c)=>['interpolate',['linear'],['zoom'],7,a,12,b,17,c];
- map.addLayer({id:'guide-case',type:'line',source:'guide',paint:{'line-color':'#9C1FA8','line-width':GW(7,12,22)},layout:L});
- map.addLayer({id:'guide',type:'line',source:'guide',paint:{'line-color':'#E65AF0','line-width':GW(5,9,18)},layout:L});
+ map.addSource('guide',{type:'geojson',data:fc([])});const lab=map.getStyle().layers.find(l=>l.type==='symbol')?.id;const GW=(a,b,c)=>['interpolate',['linear'],['zoom'],7,a,12,b,17,c];
+ map.addLayer({id:'guide-case',type:'line',source:'guide',paint:{'line-color':'#9C1FA8','line-width':GW(7,12,22)},layout:L},lab);
+ map.addLayer({id:'guide',type:'line',source:'guide',paint:{'line-color':'#E65AF0','line-width':GW(5,9,18)},layout:L},lab);
  map.addLayer({id:'sel-case',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#fff','line-width':11},layout:L});
  map.addLayer({id:'sel',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':7},layout:L});
  map.addLayer({id:'sel-hit',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#000','line-width':26,'line-opacity':0.01},layout:L});

@@ -110,6 +110,6 @@ function arrow(k){
  return o+lay(11,`<path d="M48 21L23 70Q21 75 26 73L48 63Z" fill="${c.left}"/><path d="M48 21L73 70Q75 75 70 73L48 63Z" fill="${c.right}"/>`);
 }
 // taille de la flèche selon le zoom de la carte : petite de loin pour ne pas cacher la route, plus grande de près
-const arrowScale=z=>clamp(.3+(z-10)*.045,.28,.58);
+const arrowScale=z=>clamp(.48+(z-10)*.05,.45,.8);
 root.Ride={arrow,ARROWS,arrowScale,core,target,join,sim,hav,bearing,dAng};
 })(typeof window!=='undefined'?window:globalThis);
