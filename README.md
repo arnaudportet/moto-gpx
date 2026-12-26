@@ -9,7 +9,7 @@ Prototype perso : placer des étapes sur une carte, calculer plusieurs variantes
 - Recherche de lieux : Nominatim (OpenStreetMap)
 - Export GPX : points d'étape (`wpt`), itinéraire avec points de passage et points de forme (extension de trajet `trp:ViaPoint` / `trp:ShapingPoint`, reconnue par la plupart des GPS moto) tous les N km, trace dense (`trk`)
 
-Tout tient dans `index.html` (aucune compilation). Publié via GitHub Pages.
+L'app tient dans `index.html` (aucune compilation), avec les traductions dans `i18n.js` et le guidage du mode conduite dans `ride.js`, sans dépendance à la page ni à la carte (tests : `npm test`). Publié via GitHub Pages.
 
 ## Comment les variantes sont notées
 

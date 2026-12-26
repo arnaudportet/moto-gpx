@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.4.0] — 2026-12-26
+
+### Ajouté
+- « Mode conduite » (essai) : l'app guide sur la variante choisie, avec la vignette du prochain carrefour, la distance, la voix, la vitesse, les kilomètres restants et l'heure d'arrivée. La carte tourne dans le sens de la marche. En voyage de plusieurs jours, le but affiché est l'étape du soir.
+- Hors du parcours ou en sens inverse, l'app prévient et montre la direction du tracé. Elle ne recalcule pas d'itinéraire.
+- « Essayer en simulation » : le même écran sans rouler, jusqu'à 20 fois plus vite.
+- Limites : écran allumé et app au premier plan ; la carte a besoin du réseau, les indications non.
+
 ## [1.3.2] — 2026-12-26
 
 ### Corrigé
