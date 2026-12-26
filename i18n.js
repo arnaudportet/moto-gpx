@@ -961,7 +961,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Shaping points are placed at junctions where the GPS could go wrong and in big bends, rather than at regular intervals. The GPS then follows your route without recalculating another way.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Three densities: Essential, Normal and Dense. The app stays within the usual limits of motorcycle GPS units: about 29 stops and a little over 120 shaping points between two stops.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla.",
-"Bikap GPX version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
+"Bikap GPX version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
 },
 "de": {
 "Conduire": "Fahren",
@@ -1924,7 +1924,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Formpunkte werden an Kreuzungen gesetzt, an denen sich das Navi irren könnte, und in großen Kurven, statt in festen Abständen. So folgt das Navi Ihrer Strecke, ohne einen anderen Weg zu berechnen.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Drei Dichten: Wesentlich, Normal und Dicht. Die App bleibt unter den üblichen Grenzen von Motorrad-Navis: etwa 29 Etappen und etwas über 120 Formpunkte zwischen zwei Etappen.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla.",
-"Bikap GPX version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
+"Bikap GPX version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
 },
 "es": {
 "Conduire": "Conducir",
@@ -2887,7 +2887,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Los puntos de forma se colocan en los cruces donde el GPS podría equivocarse y en las curvas grandes, en lugar de a intervalos regulares. Así el GPS sigue tu trazado sin recalcular otro camino.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tres densidades: Esenciales, Normal y Denso. La app se mantiene dentro de los límites habituales de los GPS de moto: unas 29 etapas y algo más de 120 puntos de forma entre dos etapas.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla.",
-"Bikap GPX version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
+"Bikap GPX version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
 },
 "it": {
 "Conduire": "Guida",
@@ -3850,6 +3850,6 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "I punti di forma sono posati agli incroci dove il GPS potrebbe sbagliare e nelle curve importanti, invece che a intervalli regolari. Così il GPS segue il tuo tracciato senza ricalcolare un'altra strada.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tre densità: Essenziali, Normale e Denso. L'app resta entro i limiti abituali dei GPS da moto: circa 29 tappe e poco più di 120 punti di forma tra due tappe.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icone: Tabler Icons (licenza MIT). Mappe: OpenFreeMap, dati © contributori OpenStreetMap. Calcolo: Valhalla.",
-"Bikap GPX version 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.8.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
+"Bikap GPX version 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.8.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
 }
 };
