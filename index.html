@@ -254,7 +254,7 @@ body.fold #card{left:32px}body.card-on #mcards{visibility:hidden}
 #card .rol{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px}#card .rol button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:66px;padding:6px 2px;font-size:13px;font-weight:600;border-radius:14px}#card .rol button[aria-expanded=true]{border-color:var(--blue);background:var(--tint)}
 #card .rol .n{width:26px;height:26px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:#fff}#card .rol .n.req{background:var(--lime);color:#1d2a36;border:2px solid #1d2a36}#card .rol .n .ic{width:15px;height:15px;margin:0}
 #card .sub{display:grid;gap:6px;margin-top:8px}#card .sub button{min-height:46px;text-align:left;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}#card .sub small{margin-left:auto;font-weight:400;color:var(--mute)}
-#card .kin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}#card .kin button{min-height:46px;padding:4px 6px;font-size:13px;line-height:1.15}#card .kin button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#card .kq{margin:12px 0 0;font-size:14px;font-weight:600}#card .kin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}#card .kin button{min-height:46px;padding:4px 6px;font-size:13px;line-height:1.15}#card .kin button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 #card .leg{display:grid;gap:4px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:13.5px}#card .leg b{font-weight:700}
 #card .cft{display:flex;align-items:center;gap:8px;margin-top:10px}#card .cft button{min-height:42px;font-size:13px;padding:6px 12px;font-weight:500}#card .cft .rm{margin-left:auto;color:var(--wine)}
 .pinmk{width:30px;height:30px;border-radius:50%;border:3px solid #2D6CB0;background:#ffffff66;box-shadow:0 0 0 2px #fff,0 2px 8px #0006;pointer-events:none}.pinmk::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#2D6CB0}
@@ -691,7 +691,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.9.1';
+const APP_VERSION='1.9.2';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -999,6 +999,9 @@ function flag(k,h){
 }
 // arrêts demandés par l'utilisateur (pause, col, lieu à voir) : icône sur fond vert clair ; les autres étapes restent numérotées
 const KIND={pause:{ic:'coffee',t:tx('Pause demandée'),sym:'Restaurant'},col:{ic:'mountain',t:tx('Col demandé'),sym:'Summit'},poi:{ic:'binoculars',t:tx('Lieu demandé'),sym:'Scenic Area'},night:{ic:'bed',t:tx('Fin de journée (nuit)'),sym:'Lodging'},fuel:{ic:'gas-station',t:tx('Plein'),sym:'Gas Station'}};
+// icône, nom et couleur d'une étape avec arrêt : ceux du lieu choisi (w.poi, catégorie de lieux.js) tant que son type n'a pas été changé, sinon ceux du type
+const kdOf=w=>{const k=KIND[w.kind],p=k&&Lieux.CATS[w.poi];return p&&p.kind===w.kind?{ic:p.ic,t:tx(p.t),c:p.c}:k};
+const kdBg=k=>k&&k.c?` style="background:${k.c}"`:'';
 // fin de journée : double drapeau (jaune derrière, orange devant, contour foncé) et pastille lit en bas à droite
 const BEDP='M3 6a1 1 0 0 1 .993 .883l.007 .117v6h6v-5a1 1 0 0 1 .883 -.993l.117 -.007h8a3 3 0 0 1 2.995 2.824l.005 .176v8a1 1 0 0 1 -1.993 .117l-.007 -.117v-3h-16v3a1 1 0 0 1 -1.993 .117l-.007 -.117v-11a1 1 0 0 1 1 -1zM7 8a2 2 0 1 1 -1.995 2.15l-.005 -.15l.005 -.15a2 2 0 0 1 1.995 -1.85z';
 function nightSvg(h){
@@ -1056,7 +1059,7 @@ function renderWps(){
  document.body.classList.toggle('w2',S.wps.length>1);
  const n=S.wps.length;
  const days=dayInfo();
- $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}${i?legRow(i):''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button><button type="button" class="grip" data-i="${i}" aria-label="${tx('Changer l’ordre (tirer, ou flèches du clavier)')}">${ico('grip')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
+ $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}${i?legRow(i):''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?kdOf(w).t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}"${w.kind==='night'?'':kdBg(kdOf(w))} class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(kdOf(w).ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button><button type="button" class="grip" data-i="${i}" aria-label="${tx('Changer l’ordre (tirer, ou flèches du clavier)')}">${ico('grip')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
  if(stale&&variants.length)$('wps').insertAdjacentHTML('afterbegin',`<li class="stale"><span>${tx('Étapes modifiées : le tracé n’est pas encore mis à jour.')}</span><button type="button" class="pri" data-a="recalc">${ico('refresh')} ${tx('Recalculer')}</button></li>`);
  markers.forEach(m=>m.remove());
  markers=!mapOK?[]:S.wps.map((w,i)=>{
@@ -1064,7 +1067,7 @@ function renderWps(){
   const el=document.createElement('div');
   const tl=document.createElement('span');tl.className='tlab';tl.dataset.i=i;
   if(kind==='v'&&w.kind==='night'){el.className='flagmk nt';el.innerHTML=nightSvg(42);el.title=KIND.night.t+' : '+w.name}
-  else if(kind==='v'&&KIND[w.kind]){el.className='mk req';el.innerHTML=ico(KIND[w.kind].ic);el.title=KIND[w.kind].t+' : '+w.name}
+  else if(kind==='v'&&KIND[w.kind]){const kd=kdOf(w);el.className='mk req';el.innerHTML=ico(kd.ic);if(kd.c)el.style.background=kd.c;el.title=kd.t+' : '+w.name}
   else if(kind==='v'){el.className='mk';el.textContent=lbl(i,n);el.title=w.name}else{el.className='flagmk';el.innerHTML=flag(kind,38)}
   // départ et arrivée au même endroit (boucle) : on écarte les deux drapeaux
   // le mât est posé sur le point ; en boucle, les deux mâts s'écartent un peu et les drapeaux partent chacun de leur côté
@@ -1190,7 +1193,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 let cardMk=null,cardW=null;
 function closeCard(){if($('card').hidden)return;$('card').hidden=true;$('card').style.transform='';document.body.classList.remove('card-on');cardW=null;if(cardMk){cardMk.remove();cardMk=null}}
 // nom écrit sur la carte sous le doigt (village, col, commerce) : affiché tout de suite, sans attendre l'adresse
-function nameAt(pt){try{const f=map.queryRenderedFeatures([[pt.x-14,pt.y-14],[pt.x+14,pt.y+14]]).find(f=>f.layer.type==='symbol'&&f.properties.name&&/poi|place|peak|park/.test(f.sourceLayer||''));if(!f)return{};const g=f.geometry,o={name:f.properties['name:'+LANG]||f.properties.name};if(g&&g.type==='Point'){o.lon=g.coordinates[0];o.lat=g.coordinates[1]}return o}catch(e){return{}}}
+function nameAt(pt){try{const f=map.queryRenderedFeatures([[pt.x-14,pt.y-14],[pt.x+14,pt.y+14]]).find(f=>f.layer.type==='symbol'&&f.properties.name&&/poi|place|peak|park/.test(f.sourceLayer||''));if(!f)return{};const g=f.geometry,o={name:f.properties['name:'+LANG]||f.properties.name};if(f.sourceLayer==='poi')o.poi=Object.keys(PC).find(k=>PC[k].sub.includes(f.properties.subclass));if(g&&g.type==='Point'){o.lon=g.coordinates[0];o.lat=g.coordinates[1]}return o}catch(e){return{}}}
 const kmT=(v,m)=>{const c=cum(v);return`${(m/1000).toFixed(m<1e4?1:0)} km · ${fmtT(v.dur*m/Math.max(1,c[c.length-1]))}`};
 function showCard(w,html){poiClose();const c=$('card');cardW=w;c.innerHTML='<div class="cgrab"></div>'+html;c.hidden=false;c.scrollTop=0;c.style.transform='';c.style.animation='none';void c.offsetWidth;c.style.animation='';document.body.classList.add('card-on');
  if(mapOK){// le point reste visible : la carte glisse seulement s'il est sous la fiche
@@ -1200,9 +1203,9 @@ function showCard(w,html){poiClose();const c=$('card');cardW=w;c.innerHTML='<div
 const chd=(t,sub,w)=>`<div class="chd"><div><b class="ct">${esc(t)}</b><small class="cs">${esc(sub)}</small></div><button type="button" class="star${isFav(w)?' on':''}" data-c="fav" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button type="button" data-c="close" aria-label="${tx('Fermer')}">${ico('x')}</button></div>`;
 const cft=(w,x='')=>`<div class="cft"><button type="button" data-c="copy" title="${tx('Copier les coordonnées')}">${ico('copy')} ${w.lat.toFixed(5)}, ${w.lon.toFixed(5)}</button>${x}</div>`;
 function openPlace(p){
- const w=newWp(p.lon,p.lat,p.name,p.city),n=S.wps.length,R=[];
+ const w=newWp(p.lon,p.lat,p.name,p.city),n=S.wps.length,R=[],q=PC[p.poi];if(q)w.poi=p.poi;
  R.push(['start',flag('s',26),tx('Départ')]);
- if(n>1)R.push(['via','<span class="n">•</span>',tx('Passage')],['stop',`<span class="n req">${ico('coffee')}</span>`,tx('Arrêt')]);
+ if(n>1)R.push(['via','<span class="n">•</span>',tx('Passage')],['stop',`<span class="n req"${q?` style="background:${q.c}"`:''}>${ico(q?q.ic:'coffee')}</span>`,tx('Arrêt')]);
  if(n)R.push(['end',flag('e',26),tx('Arrivée')]);
  if(p.city)ADDR.set(w,p.city);
  showCard(w,chd(p.name||tx('Lieu choisi'),p.city||tx('Recherche de l’adresse…'),w)+`<div class="rol">${R.map(([k,i,t])=>`<button type="button" data-r="${k}">${i}${t}</button>`).join('')}</div><div class="more"></div>`+cft(w));
@@ -1231,12 +1234,14 @@ $('card').onclick=e=>{const b=e.target.closest('button'),w=cardW;if(!b||!w)retur
  if(d.x){closeCard();return setEnd(w,d.x[0]==='e',d.x[1]==='x')}
  if(!d.r)return;const n=S.wps.length;
  if(d.r==='via'){closeCard();return insWp(w)}
+ // lieu de catégorie connue : le type d'arrêt est déjà connu, rien d'autre à choisir
+ if(d.r==='stop'&&PC[w.poi]){w.kind=PC[w.poi].kind;closeCard();insWp(w);return toast(tx('« {t} » ajoutée aux étapes.',{t:w.name}),2500)}
  const end=d.r==='end';
  if(d.r!=='stop'&&(!n||end&&n===1)){closeCard();return setEnd(w,end,false)}
  // un choix de plus : il s'ouvre dans la fiche, sans quitter la carte
  $('card').querySelectorAll('.rol button').forEach(x=>x.setAttribute('aria-expanded',x===b));
  const o=end?S.wps[n-1]:S.wps[0];
- $('card').querySelector('.more').innerHTML=d.r==='stop'?`<div class="kin">${KSHORT().filter(k=>k[0]&&k[0]!=='col').map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`:
+ $('card').querySelector('.more').innerHTML=d.r==='stop'?`<p class="kq">${tx('Choisissez le type d’arrêt pour l’ajouter :')}</p><div class="kin">${KSHORT().filter(k=>k[0]&&k[0]!=='col').map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`:
   `<div class="sub"><button type="button" data-x="${end?'er':'sr'}">${ico('refresh')} ${end?tx('Remplacer l’arrivée'):tx('Remplacer le départ')}<small>${esc(o.name.slice(0,24))}</small></button><button type="button" data-x="${end?'ex':'sx'}">${ico('route')} ${end?tx('Prolonger jusqu’ici'):tx('Partir d’ici, puis passer par')}<small>${esc(end?'':o.name.slice(0,18))}</small></button></div>`;
 };
 // téléphone : la fiche se ferme en la tirant vers le bas
@@ -1286,7 +1291,7 @@ $('b3').onclick=e=>{const b=e.target.closest('button'),c=b&&b3Cells[+b.dataset.i
 // repères des résultats sur la carte
 let poiMk=[];
 function poiMarks(L,big){poiMk.forEach(m=>m.remove());poiMk=!mapOK?[]:L.slice(0,40).map(x=>{const el=document.createElement('div');el.className='poimk'+(big?' big':'');el.style.background=PC[x.k].c;el.innerHTML=ico(PC[x.k].ic);el.title=poiName(x);el.onclick=e=>{e.stopPropagation();if(!riding())poiShow(x)};return new maplibregl.Marker({element:el}).setLngLat([x.lon,x.lat]).addTo(map)})}
-function poiShow(x){if(mapOK)map.jumpTo({center:[x.lon,x.lat],zoom:Math.max(map.getZoom(),14)});if(!busy&&!aiBusy&&!viewOnly)openPlace({lon:x.lon,lat:x.lat,name:poiName(x)})}
+function poiShow(x){if(mapOK)map.jumpTo({center:[x.lon,x.lat],zoom:Math.max(map.getZoom(),14)});if(!busy&&!aiBusy&&!viewOnly)openPlace({lon:x.lon,lat:x.lat,name:poiName(x),poi:x.k})}
 const PQ={mode:'me',k:null,edit:false,list:[],seq:0,to:0};
 function poiClose(){if($('poi').hidden)return;$('poi').hidden=true;$('poi').style.transform='';PQ.seq++;PQ.k=null;PQ.edit=false;document.body.classList.remove('poi-on');poiMarks([])}
 function poiOpen(k){closeCard();const c=$('poi');if(mob()&&sheet!=='mini')setSheet('peek');c.hidden=false;document.body.classList.add('poi-on');PQ.edit=false;if(!variants[sel])PQ.mode='me';if(k)poiFind(k);else poiHome()}
@@ -1321,7 +1326,7 @@ async function poiFind(k,more){
  }catch(e){if(seq===PQ.seq)msg(PQ.mode==='me'&&!here?e.message:tx('Lieux indisponibles pour le moment. Vérifiez le réseau, puis réessayez.'))}
 }
 // ajoute le lieu comme arrêt, à sa place dans le parcours
-function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,poiName(x));w.kind=PC[x.k].kind;poiClose();insWp(w);toast(tx('« {t} » ajoutée aux étapes.',{t:poiName(x)}),2500)}
+function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,poiName(x));w.kind=PC[x.k].kind;w.poi=x.k;poiClose();insWp(w);toast(tx('« {t} » ajoutée aux étapes.',{t:poiName(x)}),2500)}
 {const c=$('poi');let hold=null,held=false;
  c.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(held){held=false;return}
   if(d.c==='close')return poiClose();if(d.c==='back')return poiHome();if(d.c==='edit'){PQ.edit=!PQ.edit;return poiHome()}
@@ -1945,11 +1950,11 @@ $('elev').open=!mob();
 function passOn(v){const wn=new Set(S.wps.map(w=>String(w.name||'').toLowerCase()));return(v?.osm?.pass||[]).filter(p=>p.m<=(v.dist*1000+50)&&!wn.has(String(p.name).toLowerCase()))}
 // bloc POI : tout ce qui est repéré sur le trajet en cours (étapes demandées, cols traversés, repères de la carte)
 function poiLegend(v){
- const mid=S.wps.slice(1,-1),kinds=Object.keys(KIND).filter(k=>mid.some(w=>w.kind===k)),guide=mid.some(w=>!KIND[w.kind]);
+ const mid=S.wps.slice(1,-1),kinds=[...new Map(Object.keys(KIND).flatMap(k=>mid.filter(w=>w.kind===k).map(w=>k==='night'?{night:1,...KIND.night}:kdOf(w))).map(k=>[k.t,k])).values()],guide=mid.some(w=>!KIND[w.kind]);
  const ps=v?passOn(v):[],dk=v?[...new Set(detItems(v).map(x=>x.k))].filter(k=>FEAT[k]):[];
  if(!kinds.length&&!guide&&!ps.length&&!dk.length)return'';
  const n=kinds.length+(guide?1:0)+ps.length+dk.length;
- return`<details${legOpen?' open':''}><summary>${tx('POI')} (${n})</summary>`+kinds.map(k=>`<div>${k==='night'?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot">${ico(KIND[k].ic)}</span>`}<span>${KIND[k].t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')
+ return`<details${legOpen?' open':''}><summary>${tx('POI')} (${n})</summary>`+kinds.map(k=>`<div>${k.night?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot"${kdBg(k)}>${ico(k.ic)}</span>`}<span>${k.t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')
   +ps.map(p=>`<div><span class="dot c">${ico('mountain')}</span><span>${esc(p.name)}${p.ele?' '+p.ele+' m':''} <small>· km ${Math.round(p.m/1000)}</small></span></div>`).join('')
   +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${tx(FEAT[k].t)}</span></div>`).join('')+'</details>';
 }
@@ -2603,7 +2608,7 @@ function rbRows(v){
 }
 const MANT={9:'Légèrement à droite',10:'À droite',11:'Fort à droite',12:'Demi-tour',13:'Demi-tour',14:'Fort à gauche',15:'À gauche',16:'Légèrement à gauche',17:'Tout droit',18:'Bretelle à droite',19:'Bretelle à gauche',20:'Sortie à droite',21:'Sortie à gauche',22:'Tout droit',23:'Serrez à droite',24:'Serrez à gauche',25:'Insérez-vous',37:'Insérez-vous à droite',38:'Insérez-vous à gauche',28:'Prenez le bac',29:'Quittez le bac',8:'Continuez'};
 function rbText(r){
- if(r.k==='wp'){const kd=KIND[r.w.kind];const lab=r.first?tx('Départ'):r.last?tx('Arrivée'):kd?kd.t:tx('Étape');
+ if(r.k==='wp'){const kd=kdOf(r.w);const lab=r.first?tx('Départ'):r.last?tx('Arrivée'):kd?kd.t:tx('Étape');
   return`<b>${esc(r.w.name)}</b><span>${lab}</span>`+(r.man?`<span>${rbMan(r.man)}</span>`:'')}
  if(r.k==='info'){if(r.f==='pass')return`<b>${esc(r.label)}</b><span>${tx('Col')}${r.ele?' · '+r.ele+' m':''}</span>`;const f=FEAT[r.f];
   return`<b>${tx(f.t)}</b><span>${r.len>50?fmtLen(r.len):''}${r.label?' · '+esc(r.label):''}${r.cond?' · '+esc(r.cond):''}</span>`}
@@ -2620,7 +2625,7 @@ function tulip(r){
  const pt=(a,l)=>[(50+l*Math.sin(rad(a))).toFixed(1),(52-l*Math.cos(rad(a))).toFixed(1)];
  const svg=x=>`<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${x}</svg>`;
  if(r.k==='wp'){const w=r.w;const big=r.first?flag('s',60):r.last?flag('e',60):w.kind==='night'?nightSvg(60):'';
-  if(big)return`<div class="tbig">${big}</div>`;const kd=KIND[w.kind];return dot('#DDE58A','#111',kd?kd.ic:'map-pin')}
+  if(big)return`<div class="tbig">${big}</div>`;const kd=kdOf(w);return dot(kd&&kd.c||'#DDE58A','#111',kd?kd.ic:'map-pin')}
  if(r.k==='info'){const f=r.f==='pass'?{ic:'mountain',c:'#3C4F62'}:FEAT[r.f];return dot(f.c,'#fff',f.ic)}
  const arrow=(a,l)=>{const[e1,e2]=pt(a,l),[h1,h2]=pt(a-24,l-11),[k1,k2]=pt(a+24,l-11);return`<polygon points="${e1},${e2} ${h1},${h2} ${k1},${k2}" fill="#111"/>`};
  let g='';
@@ -3601,7 +3606,7 @@ S.wps.filter(w=>!w.city).forEach(place);
    else if(r.k==='man'&&r.type!==8)o.push(r)}
   const tot=cum(v)[v.pts.length-1];if(!o.length||!o[o.length-1].last)o.push({k:'wp',m:tot,last:true,w:S.wps[S.wps.length-1]||{name:tx('Arrivée')}});return o};
  const manT=r=>r.type===26?tx('Rond-point : sortie {x}',{x:r.x||'?'}):tx(MANT[r.type]||'Continuez');
- const cueT=r=>r.k==='man'?manT(r):r.last?tx('Arrivée'):KIND[r.w.kind]?KIND[r.w.kind].t:tx('Étape');
+ const cueT=r=>r.k==='man'?manT(r):r.last?tx('Arrivée'):KIND[r.w.kind]?kdOf(r.w).t:tx('Étape');
  const cueSub=r=>r.k==='wp'?r.w.name+(r.man?' · '+manT(r.man):''):[r.s,r.d&&tx('direction {d}',{d:r.d})].filter(Boolean).join(' · ');
  const cueSay=r=>r.k==='wp'?`${cueT(r)}, ${r.w.name}`+(r.man?`. ${manT(r.man)}`:''):manT(r)+(r.s?', '+tx('sur {s}',{s:r.s.split(' / ')[0]}):'');
  const synth=window.speechSynthesis;

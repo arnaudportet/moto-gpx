@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.9.2] — 2026-12-26
+
+### Modifié
+- Un lieu ajouté garde son icône et sa couleur (pharmacie, restaurant, château…) : bouton « Arrêt » de sa fiche, repère sur la carte, liste des étapes, légende et roadbook.
+
+### Corrigé
+- Fiche d'un lieu touché sur la carte : « Arrêt » l'ajoute tout de suite aux étapes. Avant, il fallait encore choisir un type d'arrêt, sans que ce soit dit. Pour un point sans catégorie, ce choix est maintenant annoncé.
+
 ## [1.9.1] — 2026-12-26
 
 ### Corrigé
