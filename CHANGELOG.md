@@ -4,6 +4,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.6.0] — 2026-12-26
+
+### Modifié
+- Téléphone, préparation du trajet : la carte d'abord. La recherche se réduit à sa loupe dès qu'il y a un départ et une arrivée, le thème, la langue et le fond de carte se rangent derrière un bouton, les autres boutons passent en colonne à droite, le panneau du bas est plus fin.
+- Téléphone, mode conduite : bandeau du haut deux fois moins haut (un toucher l'agrandit), barre du bas plus fine.
+- Nouvelle flèche de position en relief, avec un anneau, qui garde son volume quand la carte tourne.
+
+### Ajouté
+- Flèche du mode conduite au choix, sous « Mon garage » : lime (par défaut), bleue ou orange. Avec un compte, le choix suit l'utilisateur sur ses appareils.
+- Mode conduite : « + » et « − », ou deux doigts, règlent la zone affichée. Le réglage est gardé.
+
 ## [1.5.0] — 2026-12-26
 
 ### Ajouté

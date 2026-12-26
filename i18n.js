@@ -317,6 +317,17 @@ window.I18N={
 "Routière": "Road",
 "Claire": "Light",
 "Topo (relief)": "Topo (terrain)",
+"Flèche du mode conduite": "Riding mode arrow",
+"Lime": "Lime",
+"Bleue": "Blue",
+"Orange": "Orange",
+"La flèche de position existe en lime, bleu et orange : choisissez-la dans l'onglet Favoris, sous « Mon garage ».": "The position arrow comes in lime, blue and orange: choose it in the Favourites tab, under “My garage”.",
+"Réglages de la carte": "Map settings",
+"Voir de plus près": "Zoom in",
+"Voir plus loin": "Zoom out",
+"Puis": "Then",
+"En conduite, « + » et « − » (ou deux doigts) agrandissent ou réduisent la zone affichée ; le réglage est gardé. Sur téléphone, touchez le bandeau du haut pour l'agrandir ou le réduire.": "While riding, “+” and “−” (or two fingers) enlarge or reduce the area shown; the setting is kept. On a phone, tap the top banner to enlarge or shrink it.",
+"Sur téléphone, la loupe ouvre la recherche et le bouton en haut à droite de la carte regroupe le thème, la langue et le fond de carte.": "On a phone, the magnifier opens the search and the button at the top right of the map groups theme, language and base map.",
 "Paysage (essai)": "Landscape (trial)",
 "Route sinueuse": "Winding road",
 "Route très sinueuse": "Very winding road",
@@ -900,7 +911,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Shaping points are placed at junctions where the GPS could go wrong and in big bends, rather than at regular intervals. The GPS then follows your route without recalculating another way.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Three densities: Essential, Normal and Dense. The app stays within the usual limits of motorcycle GPS units: about 29 stops and a little over 120 shaping points between two stops.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla.",
-"Bikap GPX version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
+"Bikap GPX version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
 },
 "de": {
 "Conduire": "Fahren",
@@ -1219,6 +1230,17 @@ window.I18N={
 "Routière": "Straße",
 "Claire": "Hell",
 "Topo (relief)": "Topo (Relief)",
+"Flèche du mode conduite": "Pfeil im Fahrmodus",
+"Lime": "Limette",
+"Bleue": "Blau",
+"Orange": "Orange",
+"La flèche de position existe en lime, bleu et orange : choisissez-la dans l'onglet Favoris, sous « Mon garage ».": "Den Positionspfeil gibt es in Limette, Blau und Orange: Auswahl im Tab Favoriten unter „Meine Garage“.",
+"Réglages de la carte": "Karteneinstellungen",
+"Voir de plus près": "Näher heran",
+"Voir plus loin": "Weiter weg",
+"Puis": "Dann",
+"En conduite, « + » et « − » (ou deux doigts) agrandissent ou réduisent la zone affichée ; le réglage est gardé. Sur téléphone, touchez le bandeau du haut pour l'agrandir ou le réduire.": "Beim Fahren vergrößern oder verkleinern „+“ und „−“ (oder zwei Finger) den gezeigten Ausschnitt; die Einstellung bleibt erhalten. Auf dem Handy das obere Banner antippen, um es zu vergrößern oder zu verkleinern.",
+"Sur téléphone, la loupe ouvre la recherche et le bouton en haut à droite de la carte regroupe le thème, la langue et le fond de carte.": "Auf dem Handy öffnet die Lupe die Suche; die Schaltfläche oben rechts auf der Karte enthält Design, Sprache und Kartenhintergrund.",
 "Paysage (essai)": "Landschaft (Test)",
 "Route sinueuse": "Kurvige Straße",
 "Route très sinueuse": "Sehr kurvige Straße",
@@ -1802,7 +1824,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Formpunkte werden an Kreuzungen gesetzt, an denen sich das Navi irren könnte, und in großen Kurven, statt in festen Abständen. So folgt das Navi Ihrer Strecke, ohne einen anderen Weg zu berechnen.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Drei Dichten: Wesentlich, Normal und Dicht. Die App bleibt unter den üblichen Grenzen von Motorrad-Navis: etwa 29 Etappen und etwas über 120 Formpunkte zwischen zwei Etappen.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla.",
-"Bikap GPX version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
+"Bikap GPX version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
 },
 "es": {
 "Conduire": "Conducir",
@@ -2121,6 +2143,17 @@ window.I18N={
 "Routière": "Carreteras",
 "Claire": "Clara",
 "Topo (relief)": "Topo (relieve)",
+"Flèche du mode conduite": "Flecha del modo conducción",
+"Lime": "Lima",
+"Bleue": "Azul",
+"Orange": "Naranja",
+"La flèche de position existe en lime, bleu et orange : choisissez-la dans l'onglet Favoris, sous « Mon garage ».": "La flecha de posición existe en lima, azul y naranja: elíjala en la pestaña Favoritos, bajo «Mi garaje».",
+"Réglages de la carte": "Ajustes del mapa",
+"Voir de plus près": "Acercar",
+"Voir plus loin": "Alejar",
+"Puis": "Luego",
+"En conduite, « + » et « − » (ou deux doigts) agrandissent ou réduisent la zone affichée ; le réglage est gardé. Sur téléphone, touchez le bandeau du haut pour l'agrandir ou le réduire.": "En marcha, «+» y «−» (o dos dedos) amplían o reducen la zona mostrada; el ajuste se guarda. En el teléfono, toque la banda superior para agrandarla o reducirla.",
+"Sur téléphone, la loupe ouvre la recherche et le bouton en haut à droite de la carte regroupe le thème, la langue et le fond de carte.": "En el teléfono, la lupa abre la búsqueda y el botón de arriba a la derecha del mapa reúne el tema, el idioma y el mapa base.",
 "Paysage (essai)": "Paisaje (prueba)",
 "Route sinueuse": "Carretera sinuosa",
 "Route très sinueuse": "Carretera muy sinuosa",
@@ -2704,7 +2737,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Los puntos de forma se colocan en los cruces donde el GPS podría equivocarse y en las curvas grandes, en lugar de a intervalos regulares. Así el GPS sigue tu trazado sin recalcular otro camino.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tres densidades: Esenciales, Normal y Denso. La app se mantiene dentro de los límites habituales de los GPS de moto: unas 29 etapas y algo más de 120 puntos de forma entre dos etapas.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla.",
-"Bikap GPX version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
+"Bikap GPX version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
 },
 "it": {
 "Conduire": "Guida",
@@ -3023,6 +3056,17 @@ window.I18N={
 "Routière": "Stradale",
 "Claire": "Chiara",
 "Topo (relief)": "Topo (rilievo)",
+"Flèche du mode conduite": "Freccia della modalità guida",
+"Lime": "Lime",
+"Bleue": "Blu",
+"Orange": "Arancione",
+"La flèche de position existe en lime, bleu et orange : choisissez-la dans l'onglet Favoris, sous « Mon garage ».": "La freccia di posizione esiste in lime, blu e arancione: sceglietela nella scheda Preferiti, sotto «Il mio garage».",
+"Réglages de la carte": "Impostazioni della mappa",
+"Voir de plus près": "Ingrandisci",
+"Voir plus loin": "Riduci",
+"Puis": "Poi",
+"En conduite, « + » et « − » (ou deux doigts) agrandissent ou réduisent la zone affichée ; le réglage est gardé. Sur téléphone, touchez le bandeau du haut pour l'agrandir ou le réduire.": "In guida, «+» e «−» (o due dita) ingrandiscono o riducono l'area mostrata; la regolazione viene mantenuta. Sul telefono, toccate la fascia in alto per ingrandirla o ridurla.",
+"Sur téléphone, la loupe ouvre la recherche et le bouton en haut à droite de la carte regroupe le thème, la langue et le fond de carte.": "Sul telefono, la lente apre la ricerca e il pulsante in alto a destra della mappa raccoglie tema, lingua e mappa di base.",
 "Paysage (essai)": "Paesaggio (prova)",
 "Route sinueuse": "Strada tortuosa",
 "Route très sinueuse": "Strada molto tortuosa",
@@ -3606,6 +3650,6 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "I punti di forma sono posati agli incroci dove il GPS potrebbe sbagliare e nelle curve importanti, invece che a intervalli regolari. Così il GPS segue il tuo tracciato senza ricalcolare un'altra strada.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tre densità: Essenziali, Normale e Denso. L'app resta entro i limiti abituali dei GPS da moto: circa 29 tappe e poco più di 120 punti di forma tra due tappe.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icone: Tabler Icons (licenza MIT). Mappe: OpenFreeMap, dati © contributori OpenStreetMap. Calcolo: Valhalla.",
-"Bikap GPX version 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.5.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
+"Bikap GPX version 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.6.0 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
 }
 };
