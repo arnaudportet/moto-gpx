@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.8.3] — 2026-12-26
+
+### Modifié
+- Pendant un calcul, l'app entière est figée sous un voile translucide et l'état s'affiche au centre, avec son avancement. « Prêt » apparaît en vert au même endroit, ou l'erreur s'il y en a une.
+
+### Corrigé
+- iPhone, app ouverte depuis l'écran d'accueil : bande vide en bas. La page est maintenant dimensionnée pour qu'iOS l'agrandisse jusqu'au bord ; la correction par mesure des 1.8.0 et 1.8.1 est retirée.
+
 ## [1.8.2] — 2026-12-26
 
 ### Corrigé

@@ -25,6 +25,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+/* app ouverte depuis l'écran d'accueil de l'iPhone : au lancement, iOS donne une page plus courte que l'écran, de la hauteur de la barre d'état, et rien ne se dessine en dessous.
+   Une racine en 100vh (et non 100% ou 100dvh) l'amène à agrandir la page jusqu'en bas. À laisser fixe : si la racine raccourcit ensuite, la bande revient. */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+html.app,html.app body{height:100vh}
 body{--bh:0px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 button{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -100,10 +104,17 @@ body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-
 #sform button{border:0;border-radius:0;background:var(--blue);color:#fff;min-width:56px}
 #sres{list-style:none;margin:6px 0 0;padding:4px;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #0003;max-height:50dvh;overflow:auto}
 #sres:empty{display:none}
-#calc{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--bg);box-shadow:0 3px 14px #0003;font-weight:700;font-size:15px;border:2px solid #E33024}#calc[hidden]{display:none}#calc span{display:grid;gap:1px}#calc small{font-weight:500;font-size:13px;color:var(--mute)}#calc small:empty{display:none}
+/* calcul en cours : tout est figé sous un voile, l'état s'affiche au centre ; à la fin, le voile part et le vert reste un instant au même endroit */
+#calc{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;pointer-events:none}#calc[hidden],body.ride #calc{display:none}
+#calc.on{pointer-events:auto;touch-action:none;background:#0f182147;animation:calcv .25s ease .2s backwards}
+#calc>div{display:flex;align-items:center;gap:14px;max-width:min(340px,100%);padding:16px 20px;border-radius:18px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 28px #0006;font-weight:700;font-size:17px;border:2px solid #E33024}
+#calc span{display:grid;gap:2px}#calc small{font-weight:500;font-size:14px;line-height:1.35}#calc small:empty{display:none}
 #calc i{flex:none;width:18px;height:18px;border-radius:50%;background:#E33024;box-shadow:0 0 0 4px #e3302433,0 0 10px #E33024;animation:calcb 1s ease-in-out infinite alternate}
-#calc.ok{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}
-@keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc i{animation:none}}
+#calc.ok>div{border-color:#2b9a3d}#calc.ok i{background:#2b9a3d;box-shadow:0 0 0 4px #2b9a3d33,0 0 10px #2b9a3d;animation:none}#calc.ko i{animation:none}
+/* l'assistant travaille : sa conversation reste lisible, l'état se place en haut et sans voile */
+body.ai-busy #calc{place-items:start center;padding-top:calc(10px + env(safe-area-inset-top));background:none;pointer-events:none}
+@keyframes calcv{from{background:transparent}}
+@keyframes calcb{from{opacity:1}to{opacity:.45}}@media(prefers-reduced-motion:reduce){#calc,#calc i{animation:none!important}}
 body.calc-busy :is(#sform,#add-mode,#undo,#redo,#card),body.calc-busy .pane:not(#t-ai) :is(button,input,select,textarea,label,a,.var,#wps li),body.calc-busy .maplibregl-marker,body.calc-busy #lang-btn{pointer-events:none}body.calc-busy #lang-btn{opacity:.4}
 body.calc-busy :is(#sform,#add-mode,#undo,#redo,#card),body.calc-busy .pane:not(#t-ai)>*:not(:has(#rt-status)):not(#rt-status){opacity:.55}
 #sres button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;font-weight:400;padding:8px 10px}
@@ -358,7 +369,7 @@ nav button{font-size:13px;padding:10px 2px}
 /* trois lieux au choix : distance du plus proche, en haut de la carte ; en conduite, sous le bandeau du guidage */
 body.b3{--bh:74px}
 #b3{position:fixed;z-index:5;left:412px;width:min(420px,calc(100vw - 480px));top:calc(10px + env(safe-area-inset-top));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 2px 12px #0004;overflow:hidden}
-body.fold #b3{left:32px}body:not(.b3) #b3,body.calc-busy #b3{display:none}body.calc-busy:not(.ride){--bh:0px}
+body.fold #b3{left:32px}body:not(.b3) #b3{display:none}
 #b3 button{display:grid;grid-template-columns:34px 1fr;gap:3px 8px;align-items:center;text-align:left;height:66px;padding:6px 6px 6px 9px;background:none;border:0;border-left:1px solid var(--line);border-radius:0}#b3 button:first-child{border-left:0}
 #b3 b{font-size:17px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}#b3 small{grid-column:1/-1;font-size:12px;font-weight:500;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdot{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#1d2a36;border:1.5px solid #1d2a36}.pdot .ic{width:19px;height:19px;margin:0}
@@ -374,8 +385,6 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
 #poi .pmsg{color:var(--mute);font-size:14px;margin:12px 2px}#poi .pmore{width:100%;margin-top:8px}
 .poimk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#1d2a36;box-shadow:0 1px 5px #0006;cursor:pointer}.poimk .ic{width:15px;height:15px;margin:0}.poimk.big{width:36px;height:36px}.poimk.big .ic{width:21px;height:21px}
 #mini{display:none}#pk-full{display:none}
-/* app ouverte depuis l'écran d'accueil de l'iPhone : la page y est plus courte que l'écran, de la hauteur de la barre d'état ; --gap (mesuré) la prolonge jusqu'en bas */
-html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
  #map{inset:0}
@@ -417,8 +426,6 @@ html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
  body.w2:not(.srch) #mcards{top:calc(10px + env(safe-area-inset-top) + var(--bh));left:62px;max-width:calc(100vw - 124px)}
  /* carte seule : la loupe rejoint la colonne de droite */
  body.mini.w2:not(.srch) #sbar{left:auto;right:10px}body.mini.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(60px + env(safe-area-inset-top) + var(--bh))}body.mini.w2:not(.srch) #fab{top:calc(110px + env(safe-area-inset-top) + var(--bh))}
- body.calc-busy #sform,body.calc-busy #mcards{display:none}body.calc-busy #sbar{right:62px!important}
- #calc{margin:0;padding:8px 12px;border-width:1.5px;font-size:13px}body.w2:not(.srch) #calc.ok{position:absolute;left:52px;top:0;white-space:nowrap;z-index:1}body.mini.w2:not(.srch) #calc.ok{left:auto;right:52px}#calc small{display:none}#calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calc i{width:12px;height:12px}
  #legend .mleg{border-top:0;margin-top:0;padding-top:0}#legend .mleg>summary{font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);cursor:pointer;display:flex;align-items:center;gap:4px;list-style:none}#legend .mleg>summary .ic{width:14px;height:14px}#legend .mleg[open]{max-height:45vh;overflow:auto}#legend .mleg[open]>summary{margin-bottom:4px}#legend .mleg details{border:0;padding:0;margin:0}#legend .mleg details>summary{display:none}
  #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
  #elev{width:min(230px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
@@ -434,8 +441,8 @@ html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 <div id="sbar">
  <form id="sform" role="search"><input id="q" type="search" placeholder="Adresse, ville, col…" autocomplete="off" enterkeyhint="search" aria-label="Chercher une adresse ou un lieu"><button aria-label="Chercher" class="icb" data-ic="search"></button></form>
  <ul id="sres"></ul>
- <div id="calc" hidden role="status" aria-live="polite"><i></i><span><b></b><small></small></span></div>
 </div>
+<div id="calc" hidden role="status" aria-live="polite"><div><i></i><span><b></b><small></small></span></div></div>
 <div id="b3" role="group" aria-label="Lieux les plus proches"></div>
 <div id="poi" role="dialog" aria-label="Lieux" hidden></div>
 <button id="mini" aria-label="Ouvrir le panneau"></button>
@@ -672,7 +679,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.8.2';
+const APP_VERSION='1.8.3';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -705,12 +712,7 @@ document.querySelectorAll('nav button[data-tic]').forEach(b=>b.insertAdjacentHTM
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
-let fitGap;
-// iPhone, app ouverte depuis l'écran d'accueil : le bas de la page s'arrête avant le bas de l'écran, d'où une bande vide. innerHeight n'en dit rien :
-// on mesure où tombe vraiment le bas de la page avec un repère invisible, placé hors de body pour ne pas suivre la correction
-{const R=document.documentElement,pr=document.createElement('i');pr.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
- const fit=()=>{if(navigator.standalone!==true)return;if(!pr.isConnected)R.append(pr);const land=innerWidth>innerHeight,H=(land?Math.min:Math.max)(screen.width,screen.height),g=Math.round(H-pr.getBoundingClientRect().bottom),ok=g>=15&&g<=75;R.classList.toggle('gap',ok);R.style.setProperty('--gap',(ok?g:0)+'px');if(mapOK)map.resize()};
- fitGap=fit;addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
+if(navigator.standalone===true)document.documentElement.classList.add('app');
 
 // ---------- état
 let viewOnly=false;
@@ -1325,7 +1327,7 @@ function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,po
 $('poi-go').onclick=()=>poiOpen();
 // carte seule au démarrage : la mention des sources se replie derrière son « i » après quelques secondes, sinon elle passe sous la pastille
 setTimeout(()=>{if(sheet==='mini')document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')},5000);
-b3Paint();quietPos();fitGap();setTimeout(fitGap,800);
+b3Paint();quietPos();
 
 // ---------- recherche (Photon, numéros de rue compris ; Nominatim en secours)
 let sTimer,sSeq=0,sAbort=null;const sMem=new Map();
@@ -1482,12 +1484,12 @@ async function api(path,body){
  return d;
 }
 function status(t,err){$('rt-status').innerHTML=`<p class="status${err?' err':''}">${esc(t)}</p>`;peek();if(busy||hold)$('calc').querySelector('small').textContent=t}
-// pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale sous l'adresse, vert à la fin
+// pendant un calcul, tout ce qui modifie le parcours est verrouillé (liste, boutons, recherche, carte, repères, trait) ; un feu rouge le signale au centre, vert à la fin
 let calcT=0;
 let hold=false;
 function setBusy(b){busy=b;if(!b&&hold)return;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);
- if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours… les modifications sont bloquées.');c.querySelector('small').textContent=''}
- else{c.className='ok';c.querySelector('b').textContent=tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,3000)}}
+ if(b){c.hidden=false;c.className='on';c.querySelector('b').textContent=tx('Calcul en cours');c.querySelector('small').textContent=''}
+ else{const er=$('rt-status').querySelector('.err');c.className=er?'ko':'ok';c.querySelector('b').textContent=er?er.textContent:tx('Prêt');c.querySelector('small').textContent='';calcT=setTimeout(()=>c.hidden=true,er?5000:1800)}}
 function costing(p){
  const co={...p.co,use_trails:0,use_ferry:S.opts.ferry?0:.5,exclude_unpaved:S.opts.unpaved};
  if(S.opts.toll)co.use_tolls=0;if(S.opts.hwy)co.use_highways=0;
