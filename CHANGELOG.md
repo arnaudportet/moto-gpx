@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.4.1] — 2026-12-26
+
+### Corrigé
+- Une étape au bout d'un aller-retour n'est plus sautée : la route y va et en revient, et la partie parcourue deux fois reste signalée. Seuls les petits écarts (étape posée à moins de 500 m de la route) et les points de passage posés par l'app pour une boucle sont encore coupés.
+
 ## [1.4.0] — 2026-12-26
 
 ### Ajouté
