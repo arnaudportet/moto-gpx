@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.9.3] — 2026-12-26
+
+### Corrigé
+- L'icône d'un lieu se perdait quand l'assistant réécrivait le parcours, et manquait sur les étapes ajoutées avant la 1.9.2. Elle est maintenant gardée, ou retrouvée d'après la carte.
+
 ## [1.9.2] — 2026-12-26
 
 ### Modifié
