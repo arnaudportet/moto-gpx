@@ -25,7 +25,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+body{--bh:0px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 button{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button:disabled{opacity:.45;cursor:default}
@@ -61,7 +61,7 @@ h2:first-child{margin-top:0}
 #fab #ride-go{background:var(--blue);color:#fff}
 #ride[hidden],#ride [hidden]{display:none!important}
 body.ride{--rb:calc(80px + env(safe-area-inset-bottom))}body.ride #map,body.ride.fold #map{left:0;bottom:var(--rb)}
-body.ride :is(aside,#sbar,#fab,#mcards,#fold,#card),body.ride .maplibregl-ctrl-top-right{display:none}
+body.ride :is(aside,#sbar,#fab,#mcards,#fold,#card,#poi,#mini),body.ride .maplibregl-ctrl-top-right{display:none}
 body.ride .maplibregl-marker:not(.rdpos){pointer-events:none}
 body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-size:16px;width:max-content}
 #rd-pre{position:fixed;z-index:8;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100vw);max-height:100dvh;overflow:auto;display:grid;gap:10px;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0005}
@@ -91,9 +91,9 @@ body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-
  #rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot button{height:46px;width:48px;border-radius:12px}
  #rd-center{right:auto;left:10px;bottom:calc(var(--rb) + 12px);min-height:50px;font-size:16px}
 }
-@media(max-height:480px){body.ride{--rb:calc(56px + env(safe-area-inset-bottom))}#rd-zoom{bottom:calc(var(--rb) + 12px);right:calc(48px + env(safe-area-inset-right))}#rd-top{right:auto;width:min(46vw,420px)}#rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}#rd-top{left:max(10px,env(safe-area-inset-left))}}
+@media(max-height:480px){body.ride #b3{right:auto;width:min(46vw,420px)}body.ride{--rb:calc(56px + env(safe-area-inset-bottom))}#rd-zoom{bottom:calc(var(--rb) + 12px);right:calc(48px + env(safe-area-inset-right))}#rd-top{right:auto;width:min(46vw,420px)}#rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}#rd-top{left:max(10px,env(safe-area-inset-left))}}
 /* recherche flottante */
-#sbar{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));left:412px;width:min(420px,calc(100vw - 480px))}
+#sbar{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top) + var(--bh));left:412px;width:min(420px,calc(100vw - 480px))}
 #sform{display:flex;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #0003;overflow:hidden}
 #q{border:0;border-radius:0;min-height:52px;padding-left:16px;font-size:18px}
 #q::placeholder{font-size:17px}
@@ -297,7 +297,7 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #legend div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 #legend span{overflow:hidden;text-overflow:ellipsis}
 #legend i{display:inline-block;width:26px;flex:none;border-radius:3px}
-#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 4px 16px #0005}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top) + var(--bh));background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 4px 16px #0005}
 #toast[hidden]{display:none}#toast button{margin-left:12px;min-height:36px;padding:4px 14px;background:var(--sky);border:0;color:#14273a;font-size:14px}
 .me{width:18px;height:18px;border-radius:50%;background:#2D6CB0;border:3px solid #fff;box-shadow:0 0 0 6px #2d6cb055}
 #sres li.r{display:flex;align-items:center}
@@ -355,10 +355,40 @@ nav button{font-size:13px;padding:10px 2px}
 .maplibregl-popup-content button.fv{background:#2D6CB0}
 .mset{display:none}
 #arw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#arw button{padding:6px;display:grid;gap:4px;justify-items:center;font-size:14px}#arw button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);box-shadow:0 0 0 1px var(--blue)}#arw span{display:grid;place-items:center;width:100%;height:78px;border-radius:9px;background:#B9CBAA;overflow:hidden}#arw i{position:relative;width:96px;height:96px;flex:none;transform-style:preserve-3d;transform:scale(.85) rotateX(45deg)}#arw svg{position:absolute;inset:0}
+/* trois lieux au choix : distance du plus proche, en haut de la carte ; en conduite, sous le bandeau du guidage */
+body.b3{--bh:74px}
+#b3{position:fixed;z-index:5;left:412px;width:min(420px,calc(100vw - 480px));top:calc(10px + env(safe-area-inset-top));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 2px 12px #0004;overflow:hidden}
+body.fold #b3{left:32px}body:not(.b3) #b3,body.calc-busy #b3{display:none}body.calc-busy:not(.ride){--bh:0px}
+#b3 button{display:grid;grid-template-columns:34px 1fr;gap:3px 8px;align-items:center;text-align:left;height:66px;padding:6px 6px 6px 9px;background:none;border:0;border-left:1px solid var(--line);border-radius:0}#b3 button:first-child{border-left:0}
+#b3 b{font-size:17px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}#b3 small{grid-column:1/-1;font-size:12px;font-weight:500;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdot{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#1d2a36;border:1.5px solid #1d2a36}.pdot .ic{width:19px;height:19px;margin:0}
+body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(--rt,120px);background:#1d2a36;color:#fff}body.ride #b3 button{border-color:#ffffff30;color:#fff}body.ride #b3 small{color:#c3d0dc;font-size:13px}
+/* liste des lieux */
+#poi{position:fixed;z-index:7;left:412px;bottom:28px;width:min(400px,calc(100vw - 424px));max-height:calc(100dvh - 60px);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:0 6px 28px #0005;padding:12px 14px 14px;animation:cardin .18s ease-out}#poi[hidden]{display:none}body.fold #poi{left:32px}
+#poi .cgrab{display:none}#poi .phd{display:flex;align-items:center;gap:4px;margin-bottom:8px}#poi .phd b{flex:1;font-size:18px}#poi .phd button{background:none;border:0;min-width:44px;padding:6px;color:var(--mute)}
+#poi .psr{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-weight:400;color:var(--mute)}#poi .seg{margin:10px 0}#poi .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}#poi .pbody{overflow:auto;overscroll-behavior:contain;min-height:0}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pgrid button{position:relative;display:grid;justify-items:center;gap:5px;padding:10px 1px 8px;font-size:12px;line-height:1.15;border-radius:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pgrid .pdot{width:38px;height:38px}
+.pgrid .fst{position:absolute;top:3px;right:4px;color:#C0841A}.pgrid .fst .ic{width:15px;height:15px}.pgrid.edit button{border-style:dashed;border-color:var(--blue)}
+.pedit{display:flex;align-items:center;gap:10px;margin-top:10px}.pedit small{flex:1;color:var(--mute);font-size:13px}.pedit button{flex:none;min-height:40px;padding:6px 12px;font-size:14px}
+.plist{list-style:none;margin:0;padding:0}.plist li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.plist li:first-child{border-top:0}.plist .go{flex:1;display:flex;align-items:center;gap:11px;text-align:left;background:none;border:0;padding:9px 0;min-width:0}.plist .go span:last-child{min-width:0}.plist .go b{display:block;font-size:15.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist .go small{color:var(--mute);font-weight:400;font-size:13px}.plist .add{flex:none;font-size:14px;padding:8px 12px}
+#poi .pmsg{color:var(--mute);font-size:14px;margin:12px 2px}#poi .pmore{width:100%;margin-top:8px}
+.poimk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#1d2a36;box-shadow:0 1px 5px #0006;cursor:pointer}.poimk .ic{width:15px;height:15px;margin:0}.poimk.big{width:36px;height:36px}.poimk.big .ic{width:21px;height:21px}
+#mini{display:none}#pk-full{display:none}
+/* app ouverte depuis l'écran d'accueil de l'iPhone : la page y est plus courte que l'écran, de la hauteur de la barre d'état ; --gap (mesuré) la prolonge jusqu'en bas */
+html.gap body{height:calc(100% + var(--gap));transform:translateZ(0)}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
  #map{inset:0}
  #sbar{left:10px;right:10px;width:auto}
+ #b3,body.fold #b3{left:8px;right:8px;width:auto}
+ #poi,body.fold #poi{left:0;right:0;bottom:0;width:auto;max-height:86dvh;border-radius:20px 20px 0 0;padding:4px 14px calc(12px + env(safe-area-inset-bottom))}#poi.res{max-height:52dvh}
+ #poi .cgrab{display:block;flex:none;height:20px;margin:0 -14px;touch-action:none;cursor:grab}#poi .cgrab::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:7px auto 0;position:relative;top:7px}
+ /* carte seule : le panneau se réduit à une pastille, il ne reste que les boutons utiles en route */
+ #peek #pk-full{display:grid;place-items:center;flex:none;width:40px;min-height:40px;padding:0;background:none;border:0;color:#fff}#pk-full .ic{width:24px;height:24px;margin:0}
+ body.mini aside{transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+ body.mini:not(.ride) #mini{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:0;border-radius:23px;min-height:46px;padding:8px 18px;font-size:16px;white-space:nowrap;box-shadow:0 2px 12px #0005}
+ body.mini :is(#mcards,#undo,#redo,#add-mode,#fit){display:none!important}body.card-on #mini,body.poi-on #mini{visibility:hidden}
+ body.w2 #poi-go{display:none!important}
  aside{top:auto;width:auto;right:0;height:var(--sh,var(--sheet-peek));border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0003;transition:height .22s ease;overflow:hidden}
  aside.drag{transition:none}
  #fold{display:none}
@@ -369,7 +399,7 @@ nav button{font-size:13px;padding:10px 2px}
  #peek{padding:1px 14px 5px;touch-action:none;cursor:grab}#pk-logo{width:32px;height:32px}#peek b{font-size:16px}#peek small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  nav button{padding:4px 2px 5px;font-size:12px;gap:0;min-height:48px}
  /* la carte d'abord : boutons en colonne à droite, réglages repliés, recherche réduite à sa loupe dès que le trajet a un départ et une arrivée (w2) */
- .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
+ .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top) + var(--bh));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
  .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}body.mopen .maplibregl-ctrl-top-right .mopt{display:block}
  .maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0;background-color:var(--bg)!important;color:var(--ink)!important}.mopt .ic{width:22px!important;height:22px!important}
  /* la rangée ouverte prend la place des pastilles : rien ne doit la recouvrir */
@@ -378,14 +408,16 @@ nav button{font-size:13px;padding:10px 2px}
  /* !important : après un toucher, l'état « survolé » reste actif et la carte y met un fond presque transparent */
  .mset button[aria-expanded=true]{background-color:var(--blue)!important;color:#fff}
  #mcards{pointer-events:none}#mcards>*{pointer-events:auto}
- #fab{bottom:auto;right:10px;left:auto;top:calc(120px + env(safe-area-inset-top));gap:6px}
+ #fab{bottom:auto;right:10px;left:auto;top:calc(120px + env(safe-area-inset-top) + var(--bh));gap:6px}
  #fab button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center}#fab button[hidden]{display:none}#fab .t{display:none}#fab button .ic{margin:0}
- #mcards{left:10px;bottom:auto;top:calc(70px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;max-width:calc(100vw - 74px)}
+ #mcards{left:10px;bottom:auto;top:calc(70px + env(safe-area-inset-top) + var(--bh));flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;max-width:calc(100vw - 74px)}
  body.w2:not(.srch) #q{display:none}body.w2:not(.srch) #sbar{right:auto}body.w2:not(.srch) #sform button{min-width:44px;width:44px;height:44px;min-height:0;padding:0}
- body.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(10px + env(safe-area-inset-top))}body.w2:not(.srch) #fab{top:calc(60px + env(safe-area-inset-top))}
- body.w2:not(.srch) #mcards{top:calc(10px + env(safe-area-inset-top));left:62px;max-width:calc(100vw - 124px)}
+ body.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(10px + env(safe-area-inset-top) + var(--bh))}body.w2:not(.srch) #fab{top:calc(60px + env(safe-area-inset-top) + var(--bh))}
+ body.w2:not(.srch) #mcards{top:calc(10px + env(safe-area-inset-top) + var(--bh));left:62px;max-width:calc(100vw - 124px)}
+ /* carte seule : la loupe rejoint la colonne de droite */
+ body.mini.w2:not(.srch) #sbar{left:auto;right:10px}body.mini.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(60px + env(safe-area-inset-top) + var(--bh))}body.mini.w2:not(.srch) #fab{top:calc(110px + env(safe-area-inset-top) + var(--bh))}
  body.calc-busy #sform,body.calc-busy #mcards{display:none}body.calc-busy #sbar{right:62px!important}
- #calc{margin:0;padding:8px 12px;border-width:1.5px;font-size:13px}body.w2:not(.srch) #calc.ok{position:absolute;left:52px;top:0;white-space:nowrap;z-index:1}#calc small{display:none}#calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calc i{width:12px;height:12px}
+ #calc{margin:0;padding:8px 12px;border-width:1.5px;font-size:13px}body.w2:not(.srch) #calc.ok{position:absolute;left:52px;top:0;white-space:nowrap;z-index:1}body.mini.w2:not(.srch) #calc.ok{left:auto;right:52px}#calc small{display:none}#calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calc i{width:12px;height:12px}
  #legend .mleg{border-top:0;margin-top:0;padding-top:0}#legend .mleg>summary{font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);cursor:pointer;display:flex;align-items:center;gap:4px;list-style:none}#legend .mleg>summary .ic{width:14px;height:14px}#legend .mleg[open]{max-height:45vh;overflow:auto}#legend .mleg[open]>summary{margin-bottom:4px}#legend .mleg details{border:0;padding:0;margin:0}#legend .mleg details>summary{display:none}
  #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
  #elev{width:min(230px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
@@ -403,7 +435,11 @@ nav button{font-size:13px;padding:10px 2px}
  <ul id="sres"></ul>
  <div id="calc" hidden role="status" aria-live="polite"><i></i><span><b></b><small></small></span></div>
 </div>
+<div id="b3" role="group" aria-label="Lieux les plus proches"></div>
+<div id="poi" role="dialog" aria-label="Lieux" hidden></div>
+<button id="mini" aria-label="Ouvrir le panneau"></button>
 <div id="fab">
+ <button id="poi-go" data-ic="map-search" aria-label="Lieux"><span class="t">Lieux</span></button>
  <button id="undo" data-ic="arrow-back-up" aria-label="Annuler" hidden><span class="t">Annuler</span></button>
  <button id="redo" data-ic="arrow-forward-up" aria-label="Rétablir" hidden></button>
  <button id="add-mode" data-ic="map-pin-plus" aria-pressed="false" title="Ajouter une étape dès le toucher, sans ouvrir la fiche du lieu" aria-label="Ajout direct"><span class="t">Ajout direct</span></button>
@@ -465,7 +501,7 @@ nav button{font-size:13px;padding:10px 2px}
 </div>
 <aside id="panel">
  <button id="grab" aria-label="Agrandir ou réduire le panneau"></button>
- <div id="peek"><img id="pk-logo" src="favicon.svg" width="40" height="40" alt="Bikap GPX"><div class="t"><b id="pk-t">Bikap GPX</b><small id="pk-s">Touchez la carte ou cherchez une adresse.</small></div><a id="pk-help" href="guide.html" aria-label="Guide et explications" title="Guide et explications"></a><button id="pk-btn" hidden></button></div>
+ <div id="peek"><img id="pk-logo" src="favicon.svg" width="40" height="40" alt="Bikap GPX"><div class="t"><b id="pk-t">Bikap GPX</b><small id="pk-s">Touchez la carte ou cherchez une adresse.</small></div><a id="pk-help" href="guide.html" aria-label="Guide et explications" title="Guide et explications"></a><button id="pk-btn" hidden></button><button id="pk-full" aria-label="Carte seule" title="Carte seule"></button></div>
  <nav role="tablist">
   <button role="tab" data-tab="t-ai" data-tic="sparkles" aria-selected="false">Assistant</button>
   <button role="tab" data-tab="t-wp" data-tic="map-pins" aria-selected="true">Étapes</button>
@@ -619,6 +655,7 @@ nav button{font-size:13px;padding:10px 2px}
 <script src="i18n.js"></script>
 <script src="ride.js"></script>
 <script src="paysage.js"></script>
+<script src="lieux.js"></script>
 <script>
 {
 const VAL='https://valhalla1.openstreetmap.de/';
@@ -634,7 +671,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.7.1';
+const APP_VERSION='1.8.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -655,7 +692,7 @@ function txDom(root){
  };walk(root);
 }
 txDom(document.body);
-const IC={"volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","volume-off":"<path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/><path d=\"M16 10l4 4m0 -4l-4 4\"/>","motorbike":"<path d=\"M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M7.5 14h5l4 -4h-10.5m1.5 4l4 -4\"/><path d=\"M13 6h2l1.5 3l2 4\"/>","charging-pile":"<path d=\"M18 7l-1 1\"/><path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M9 11.5l-1.5 2.5h3l-1.5 2.5\"/><path d=\"M3 20l12 0\"/><path d=\"M4 8l10 0\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","grip":"<path d=\"M5 9h14\"/><path d=\"M5 15h14\"/>","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>","folder-symlink":"<path d=\"M3 21v-4a3 3 0 0 1 3 -3h5\"/><path d=\"M9 17l3 -3l-3 -3\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5\"/>","history":"<path d=\"M12 8l0 4l2 2\"/><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\"/>","file-spreadsheet":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\"/><path d=\"M8 11h8v7h-8z\"/><path d=\"M8 15h8\"/><path d=\"M11 11v7\"/>","bed":"<path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M22 17v-3h-20\"/><path d=\"M2 8v9\"/><path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\"/>","messages":"<path d=\"M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10\"/><path d=\"M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2\"/>","navigation":"<path d=\"M12 18.5l7.265 2.463c.196 .077 .42 .032 .57 -.116a.548 .548 0 0 0 .134 -.572l-7.969 -17.275l-7.97 17.275a.547 .547 0 0 0 .135 .572c.15 .148 .374 .193 .57 .116l7.265 -2.463\"/>","printer":"<path d=\"M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4\"/><path d=\"M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z\"/>","gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M3 20l12 0\"/><path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/><path d=\"M4 11l10 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","building-tunnel":"<path d=\"M5 21h14a2 2 0 0 0 2 -2v-7a9 9 0 0 0 -18 0v7a2 2 0 0 0 2 2\"/><path d=\"M8 21v-9a4 4 0 1 1 8 0v9\"/><path d=\"M3 17h4\"/><path d=\"M17 17h4\"/><path d=\"M21 12h-4\"/><path d=\"M7 12h-4\"/><path d=\"M12 3v5\"/><path d=\"M6 6l3 3\"/><path d=\"M15 9l3 -3l-3 3\"/>","road":"<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","ship":"<path d=\"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1\"/><path d=\"M4 18l-1 -5h18l-2 4\"/><path d=\"M5 13v-6h8l4 6\"/><path d=\"M7 7v-4h-1\"/>","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>","barrier-block":"<path d=\"M4 8a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -7\"/><path d=\"M7 16v4\"/><path d=\"M7.5 16l9 -9\"/><path d=\"M13.5 16l6.5 -6.5\"/><path d=\"M4 13.5l6.5 -6.5\"/><path d=\"M17 16v4\"/><path d=\"M5 20h4\"/><path d=\"M15 20h4\"/><path d=\"M17 7v-2\"/><path d=\"M7 7v-2\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","trending-down":"<path d=\"M3 7l6 6l4 -4l8 8\"/><path d=\"M21 10l0 7l-7 0\"/>","traffic-cone":"<path d=\"M4 20l16 0\"/><path d=\"M9.4 10l5.2 0\"/><path d=\"M7.8 15l8.4 0\"/><path d=\"M6 20l5 -15h2l5 15\"/>","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
+const IC={"tools-kitchen-2": "<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>", "tent": "<path d=\"M11 14l4 6h6l-9 -16l-9 16h6l4 -6\"/>", "first-aid-kit": "<path d=\"M8 8v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2\"/><path d=\"M4 10a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -8\"/><path d=\"M10 14h4\"/><path d=\"M12 12v4\"/>", "pill": "<path d=\"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7\"/><path d=\"M8.5 8.5l7 7\"/>", "shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M17 17h-11v-14h-2\"/><path d=\"M6 5l14 1l-1 7h-13\"/>", "parking": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\"/><path d=\"M10 16v-8h2.667c.736 0 1.333 .895 1.333 2s-.597 2 -1.333 2h-2.667\"/>", "building-castle": "<path d=\"M15 19v-2a3 3 0 0 0 -6 0v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-14h4v3h3v-3h4v3h3v-3h4v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1\"/><path d=\"M3 11l18 0\"/>", "toilet-paper": "<path d=\"M3 10a3 7 0 1 0 6 0a3 7 0 1 0 -6 0\"/><path d=\"M21 10c0 -3.866 -1.343 -7 -3 -7\"/><path d=\"M6 3h12\"/><path d=\"M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10\"/><path d=\"M6 10h.01\"/>", "map-search": "<path d=\"M11 18l-2 -1l-6 3v-13l6 -3l6 3l6 -3v7.5\"/><path d=\"M9 4v13\"/><path d=\"M15 7v5\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M20.2 20.2l1.8 1.8\"/>", "chevron-up": "<path d=\"M6 15l6 -6l6 6\"/>", "chevron-down": "<path d=\"M6 9l6 6l6 -6\"/>","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","volume-off":"<path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/><path d=\"M16 10l4 4m0 -4l-4 4\"/>","motorbike":"<path d=\"M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M7.5 14h5l4 -4h-10.5m1.5 4l4 -4\"/><path d=\"M13 6h2l1.5 3l2 4\"/>","charging-pile":"<path d=\"M18 7l-1 1\"/><path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M9 11.5l-1.5 2.5h3l-1.5 2.5\"/><path d=\"M3 20l12 0\"/><path d=\"M4 8l10 0\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","grip":"<path d=\"M5 9h14\"/><path d=\"M5 15h14\"/>","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>","folder-symlink":"<path d=\"M3 21v-4a3 3 0 0 1 3 -3h5\"/><path d=\"M9 17l3 -3l-3 -3\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5\"/>","history":"<path d=\"M12 8l0 4l2 2\"/><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\"/>","file-spreadsheet":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\"/><path d=\"M8 11h8v7h-8z\"/><path d=\"M8 15h8\"/><path d=\"M11 11v7\"/>","bed":"<path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M22 17v-3h-20\"/><path d=\"M2 8v9\"/><path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\"/>","messages":"<path d=\"M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10\"/><path d=\"M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2\"/>","navigation":"<path d=\"M12 18.5l7.265 2.463c.196 .077 .42 .032 .57 -.116a.548 .548 0 0 0 .134 -.572l-7.969 -17.275l-7.97 17.275a.547 .547 0 0 0 .135 .572c.15 .148 .374 .193 .57 .116l7.265 -2.463\"/>","printer":"<path d=\"M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4\"/><path d=\"M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z\"/>","gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/><path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/><path d=\"M3 20l12 0\"/><path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/><path d=\"M4 11l10 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","building-tunnel":"<path d=\"M5 21h14a2 2 0 0 0 2 -2v-7a9 9 0 0 0 -18 0v7a2 2 0 0 0 2 2\"/><path d=\"M8 21v-9a4 4 0 1 1 8 0v9\"/><path d=\"M3 17h4\"/><path d=\"M17 17h4\"/><path d=\"M21 12h-4\"/><path d=\"M7 12h-4\"/><path d=\"M12 3v5\"/><path d=\"M6 6l3 3\"/><path d=\"M15 9l3 -3l-3 3\"/>","road":"<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","ship":"<path d=\"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1\"/><path d=\"M4 18l-1 -5h18l-2 4\"/><path d=\"M5 13v-6h8l4 6\"/><path d=\"M7 7v-4h-1\"/>","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>","barrier-block":"<path d=\"M4 8a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -7\"/><path d=\"M7 16v4\"/><path d=\"M7.5 16l9 -9\"/><path d=\"M13.5 16l6.5 -6.5\"/><path d=\"M4 13.5l6.5 -6.5\"/><path d=\"M17 16v4\"/><path d=\"M5 20h4\"/><path d=\"M15 20h4\"/><path d=\"M17 7v-2\"/><path d=\"M7 7v-2\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","trending-down":"<path d=\"M3 7l6 6l4 -4l8 8\"/><path d=\"M21 10l0 7l-7 0\"/>","traffic-cone":"<path d=\"M4 20l16 0\"/><path d=\"M9.4 10l5.2 0\"/><path d=\"M7.8 15l8.4 0\"/><path d=\"M6 20l5 -15h2l5 15\"/>","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\"/><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\"/><path d=\"M3 12h1\"/><path d=\"M12 3v1\"/><path d=\"M5.6 5.6l.7 .7\"/><path d=\"M3 21l18 -18\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","map-pins":"<path d=\"M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M8 7l0 .01\"/><path d=\"M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829\"/><path d=\"M16 15l0 .01\"/>","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","switch-vertical":"<path d=\"M3 8l4 -4l4 4\"/><path d=\"M7 4l0 9\"/><path d=\"M13 16l4 4l4 -4\"/><path d=\"M17 10l0 10\"/>","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\"/><path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","file-import":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3\"/>","link":"<path d=\"M9 15l6 -6\"/><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"/><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.7 10.7l6.6 -3.4\"/><path d=\"M8.7 13.3l6.6 3.4\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","map-pin-plus":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M12.794 21.322a2 2 0 0 1 -2.207 -.422l-4.244 -4.243a8 8 0 1 1 13.59 -4.616\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","focus-centered":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\"/><path d=\"M12 2l0 2\"/><path d=\"M12 20l0 2\"/><path d=\"M20 12l2 0\"/><path d=\"M2 12l2 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","chevron-right":"<path d=\"M9 6l6 6l-6 6\"/>","arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","binoculars":"<path d=\"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38\"/><path d=\"M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6\"/><path d=\"M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38\"/><path d=\"M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6\"/><path d=\"M10 12h4v2h-4l0 -2\"/>","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","award":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/><path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\"/><path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","ruler-measure":"<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"/><path d=\"M9 12v2\"/><path d=\"M6 12v3\"/><path d=\"M12 12v3\"/><path d=\"M18 12v3\"/><path d=\"M15 12v2\"/><path d=\"M3 3v4\"/><path d=\"M3 5h18\"/><path d=\"M21 3v4\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\"/><path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","building-community":"<path d=\"M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8\"/><path d=\"M13 7l0 .01\"/><path d=\"M17 7l0 .01\"/><path d=\"M17 11l0 .01\"/><path d=\"M17 15l0 .01\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","flag":"<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\"/><path d=\"M5 21v-7\"/>","flag-3":"<path d=\"M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","sparkles#f":"<path d=\"M16 19a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/><path d=\"M3 11a5 5 0 0 0 5 -5c0 -1.333 2 -1.333 2 0a5 5 0 0 0 5 5c1.333 0 1.333 2 0 2a5 5 0 0 0 -5 5a1 1 0 0 1 -2 0a5 5 0 0 0 -5 -5c-1.333 0 -1.333 -2 0 -2\"/><path d=\"M16 7a1 1 0 0 1 0 -2a1 1 0 0 0 1 -1c0 -1.333 2 -1.333 2 0a1 1 0 0 0 1 1c1.333 0 1.333 2 0 2a1 1 0 0 0 -1 1c0 1.333 -2 1.333 -2 0a1 1 0 0 0 -1 -1\"/>","map-pins#f":"<path d=\"M11.535 10.535l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm8 8l-2.828 2.829a1 1 0 0 1 -1.414 0l-2.828 -2.829a5 5 0 1 1 7.07 0zm-12.535 -11.535a1 1 0 1 0 2 0a1 1 0 1 0 -2 0m8 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","download#f":"<path d=\"M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1\"/>","star#f":"<path d=\"M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z\"/>","help-circle#f":"<path d=\"M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z\"/>"};
 const ico=(n,cls='')=>{const f=n.endsWith('#f');const b=IC[n]||IC[n.replace('#f','')]||'';return`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" ${f?'fill="currentColor" stroke="none"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${b}</svg>`};
 // boutons marqués data-ic : l'icône se place avant le libellé
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.ic)));
@@ -667,6 +704,8 @@ document.querySelectorAll('nav button[data-tic]').forEach(b=>b.insertAdjacentHTM
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
+// iPhone, app ouverte depuis l'écran d'accueil : iOS annonce une page trop courte, d'où une bande vide en bas. On mesure le manque et le style le comble
+{const fit=()=>{const land=innerWidth>innerHeight,H=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=navigator.standalone===true?H-innerHeight:0,R=document.documentElement;const ok=g>=15&&g<=75;R.classList.toggle('gap',ok);R.style.setProperty('--gap',(ok?g:0)+'px')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 
 // ---------- état
 let viewOnly=false;
@@ -806,24 +845,25 @@ async function liveAdjust(v){
 
 // ---------- panneau glissant (téléphone)
 let sheet='peek';
-function sheetH(s){const h=innerHeight;return s==='peek'?null:s==='half'?Math.round(h*.46)+'px':Math.round(h*.88)+'px'}
-function setSheet(s){sheet=s;const p=$('panel');const v=sheetH(s);if(v)p.style.setProperty('--sh',v);else p.style.removeProperty('--sh')}
+function sheetH(s){const h=innerHeight;return s==='peek'||s==='mini'?null:s==='half'?Math.round(h*.46)+'px':Math.round(h*.88)+'px'}
+function setSheet(s){sheet=s;document.body.classList.toggle('mini',s==='mini');if(s==='mini')document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');const p=$('panel');const v=sheetH(s);if(v)p.style.setProperty('--sh',v);else p.style.removeProperty('--sh')}
 {
  // la poignée et le bandeau du haut servent tous deux à tirer le panneau (un toucher simple le fait monter d'un cran)
  const p=$('panel');let y0=0,h0=0,moved=false,down=null;
  const start=(e,el)=>{if(!mob()||e.target.closest('#peek button'))return;down=el;moved=false;y0=e.clientY;h0=p.getBoundingClientRect().height;p.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(x){}};
- const move=e=>{if(!down)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){e.preventDefault();p.style.setProperty('--sh',Math.max(100,Math.min(innerHeight*.92,h0+dy))+'px')}};
+ const move=e=>{if(!down)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){e.preventDefault();p.style.setProperty('--sh',Math.max(40,Math.min(innerHeight*.92,h0+dy))+'px')}};
  const end=()=>{if(!down)return;down=null;p.classList.remove('drag');
   if(!moved){setSheet(sheet==='peek'?'half':sheet==='half'?'full':'peek');return}
-  const h=p.getBoundingClientRect().height,c=[['peek',110],['half',innerHeight*.46],['full',innerHeight*.88]];
+  const h=p.getBoundingClientRect().height,c=[['mini',40],['peek',110],['half',innerHeight*.46],['full',innerHeight*.88]];
   setSheet(c.reduce((b,x)=>Math.abs(x[1]-h)<Math.abs(b[1]-h)?x:b)[0])};
  ['grab','peek'].forEach(id=>{const el=$(id);el.addEventListener('pointerdown',e=>start(e,el));el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
  addEventListener('resize',()=>setSheet(sheet));
+ $('pk-full').innerHTML=ico('chevron-down');$('pk-full').onclick=()=>setSheet('mini');$('mini').onclick=()=>setSheet('peek');
 }
 function tab(id,open=true){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==id);
- if(open&&mob()&&sheet==='peek')setSheet('half');
+ if(open&&mob()&&(sheet==='peek'||sheet==='mini'))setSheet('half');
  if(id==='t-gpx')renderGpxInfo();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -1074,7 +1114,7 @@ $('me').onclick=()=>{
  if(!navigator.geolocation)return toast(tx('Ce navigateur ne donne pas accès à la position.'));
  toast(tx('Recherche de votre position…'),15000);
  navigator.geolocation.getCurrentPosition(p=>{
-  $('toast').hidden=true;const c=[p.coords.longitude,p.coords.latitude];
+  $('toast').hidden=true;const c=[p.coords.longitude,p.coords.latitude];herePos(c);
   if(mapOK){if(!meMk){const el=document.createElement('div');el.className='me';meMk=new maplibregl.Marker({element:el})}meMk.setLngLat(c).addTo(map);map.flyTo({center:c,zoom:Math.max(map.getZoom(),13)});
    if(!viewOnly&&!aiBusy&&!busy)openPlace({lon:c[0],lat:c[1],name:tx('Ma position')})}
  },e=>{
@@ -1087,8 +1127,8 @@ function fitAll(){
  if(!pts.length||!mapOK)return;
  if(pts.length===1)return map.flyTo({center:pts[0],zoom:12});
  const b=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
- const sh=mob()?$('panel').getBoundingClientRect().height:0;
- map.fitBounds(b,{padding:mob()?{top:80,bottom:sh+20,left:24,right:60}:60,duration:600});
+ const sh=mob()?sheet==='mini'?60:$('panel').getBoundingClientRect().height:0;
+ map.fitBounds(b,{padding:mob()?{top:document.body.classList.contains('b3')?150:80,bottom:sh+20,left:24,right:60}:60,duration:600});
 }
 function peek(){
  $('ride-go').hidden=$('ride-go2').hidden=busy||!variants[sel];
@@ -1098,6 +1138,7 @@ function peek(){
  $('pk-s').textContent=busy?$('rt-status').textContent:v?`${v.name}`+(v.cali!=null?' · '+tx('indice virages {n}',{n:v.cali}):'')+(v.an?' · '+tx('{n} km en ville',{n:v.an.urbanKm.toFixed(1)}):''):n>=2?tx('Prêt pour le calcul.'):tx('Touchez la carte ou cherchez une adresse.');
  b.hidden=busy||n<2||!!v;b.textContent=tx('Calculer');
  b.onclick=()=>{tab('t-rt');goCalc()};
+ $('mini').innerHTML=esc(busy?tx('Calcul en cours'):$('pk-t').textContent)+' '+ico('chevron-up');
 }
 
 // ---------- annuler / rétablir : une photo du parcours avant chaque action (les tracés sont partagés, jamais modifiés sur place)
@@ -1132,7 +1173,7 @@ function closeCard(){if($('card').hidden)return;$('card').hidden=true;$('card').
 // nom écrit sur la carte sous le doigt (village, col, commerce) : affiché tout de suite, sans attendre l'adresse
 function nameAt(pt){try{const f=map.queryRenderedFeatures([[pt.x-14,pt.y-14],[pt.x+14,pt.y+14]]).find(f=>f.layer.type==='symbol'&&f.properties.name&&/poi|place|peak|park/.test(f.sourceLayer||''));if(!f)return{};const g=f.geometry,o={name:f.properties['name:'+LANG]||f.properties.name};if(g&&g.type==='Point'){o.lon=g.coordinates[0];o.lat=g.coordinates[1]}return o}catch(e){return{}}}
 const kmT=(v,m)=>{const c=cum(v);return`${(m/1000).toFixed(m<1e4?1:0)} km · ${fmtT(v.dur*m/Math.max(1,c[c.length-1]))}`};
-function showCard(w,html){const c=$('card');cardW=w;c.innerHTML='<div class="cgrab"></div>'+html;c.hidden=false;c.scrollTop=0;c.style.transform='';c.style.animation='none';void c.offsetWidth;c.style.animation='';document.body.classList.add('card-on');
+function showCard(w,html){poiClose();const c=$('card');cardW=w;c.innerHTML='<div class="cgrab"></div>'+html;c.hidden=false;c.scrollTop=0;c.style.transform='';c.style.animation='none';void c.offsetWidth;c.style.animation='';document.body.classList.add('card-on');
  if(mapOK){// le point reste visible : la carte glisse seulement s'il est sous la fiche
   const p=map.project(wpp(w)),r=c.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect(),x=p.x+m.left,y=p.y+m.top;
   if(x>r.left-20&&x<r.right+20&&y>r.top-40)map.panBy([0,y-r.top+90],{duration:250})}
@@ -1185,6 +1226,102 @@ $('card').onclick=e=>{const b=e.target.closest('button'),w=cardW;if(!b||!w)retur
  c.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);c.style.transform=`translateY(${dy}px)`});
  const end=()=>{if(y0==null)return;y0=null;if(dy>70)closeCard();else c.style.transform=''};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
 
+// ---------- lieux : trois au choix en haut de la carte, et la liste par catégorie (lieux.js)
+const PC=Lieux.CATS,kmL=m=>m>=9950?`${Math.round(m/1000)} km`:m>=950?`${(m/1000).toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})} km`:`${Math.max(10,Math.round(m/50)*50)} m`;
+const offTx=(off,court)=>{const d=Lieux.detour(off);return d?tx(court?'détour {d}':'détour env. {d}',{d:kmL(d)}):tx('sur la route')};
+const fav3=()=>(S.poi3==null?'fuel,food,view':S.poi3).split(',').filter(k=>PC[k]).slice(0,3);
+const pdot=k=>`<span class="pdot" style="background:${PC[k].c}">${ico(PC[k].ic)}</span>`;
+const poiName=x=>x.name||tx(PC[x.k].t);
+let plS=null,rideShow=()=>{};
+const places=()=>plS||(plS=Lieux.store({lang:LANG,
+ base:async()=>{const r=await fetch('https://tiles.openfreemap.org/planet',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).tiles[0]},
+ get:async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(r.status===404||r.status===204)return new ArrayBuffer(0);if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}}));
+// trop peu dans les tuiles proches (campagne) : une seule demande à la recherche de secours, plus loin
+async function farPlaces(k,p){
+ const d=await photon(`reverse?lat=${p[1].toFixed(4)}&lon=${p[0].toFixed(4)}&radius=60&limit=15&lang=${PLANG}&`+PC[k].ph.map(t=>'osm_tag='+encodeURIComponent(t)).join('&'));
+ return Lieux.uniq(d.features.map(f=>{const[lon,lat]=f.geometry.coordinates;return{k,lon,lat,name:f.properties.name||'',d:hav(p,[lon,lat])}}).sort((a,b)=>a.d-b.d));
+}
+async function nearPlaces(p,cats,want){const r=await places().around(p,cats,{want});await Promise.all(cats.map(async k=>{if(r[k].length<Math.min(want,5))try{r[k]=Lieux.uniq(r[k].concat(await farPlaces(k,p)).sort((a,b)=>a.d-b.d))}catch(e){}}));return r}
+// position du motard : demandée au premier toucher, puis relue sans question tant que l'autorisation tient
+let here=null,b3L=null,b3Seq=0;
+function herePos(c){const far=!here||hav(here,c)>150;here=c;if(far||!b3L)b3Load()}
+const askPos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error(tx('Ce navigateur ne donne pas accès à la position.')));
+ navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.longitude,p.coords.latitude];herePos(c);ok(c)},e=>no(new Error(e.code===1?tx("Position refusée. Autorisez la localisation pour ce site dans les réglages de votre appareil et de votre navigateur, puis rechargez la page et acceptez la demande."):tx("Position introuvable pour le moment (signal GPS ou réseau). Réessayez dans quelques secondes."))),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
+const quietPos=async()=>{try{if(!riding()&&fav3().length&&(here||(await navigator.permissions.query({name:'geolocation'})).state==='granted'))await askPos()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')quietPos()});
+setInterval(()=>{if(document.visibilityState==='visible'&&here)quietPos()},120000);
+async function b3Load(){const F=fav3(),n=++b3Seq;b3L=null;b3Paint();if(!here||!F.length)return;
+ try{const r=await nearPlaces(here,F,1);if(n===b3Seq)b3L=r}catch(e){if(n===b3Seq)b3L={err:1}}b3Paint()}
+let b3Cells=[];
+// les boutons restent en place et seul leur texte change : en conduite, un toucher ne tombe jamais sur un bouton en train d'être remplacé
+function b3Draw(L){const B=$('b3'),K=L.map(c=>c.k).join();b3Cells=L;document.body.classList.toggle('b3',!!L.length);
+ if(B.dataset.k!==K){B.dataset.k=K;B.innerHTML=L.map((c,i)=>`<button type="button" data-i="${i}">${pdot(c.k)}<b></b><small></small></button>`).join('')}
+ L.forEach((c,i)=>{const e=B.children[i],b=e.children[1],m=e.children[2];if(b.textContent!==c.b)b.textContent=c.b;if(m.textContent!==c.s)m.textContent=c.s;e.setAttribute('aria-label',tx(PC[c.k].t)+' : '+c.b+', '+c.s)})}
+function b3Paint(){if(riding())return;
+ b3Draw(fav3().map(k=>{const x=b3L&&b3L[k]&&b3L[k][0];return x?{k,x,b:kmL(x.d),s:poiName(x)}:{k,b:'–',s:!here?tx('Me localiser'):!b3L?tx('recherche…'):b3L.err?tx('indisponible'):tx('aucun trouvé')}}))}
+$('b3').onclick=e=>{const b=e.target.closest('button'),c=b&&b3Cells[+b.dataset.i];if(!c)return;
+ if(riding())return c.x&&rideShow(c.x);
+ if(c.x)return poiShow(c.x);
+ if(!here){toast(tx('Recherche de votre position…'),12000);return askPos().then(()=>{$('toast').hidden=true}).catch(e=>toast(e.message,14000))}
+ poiOpen(c.k)};
+// repères des résultats sur la carte
+let poiMk=[];
+function poiMarks(L,big){poiMk.forEach(m=>m.remove());poiMk=!mapOK?[]:L.slice(0,40).map(x=>{const el=document.createElement('div');el.className='poimk'+(big?' big':'');el.style.background=PC[x.k].c;el.innerHTML=ico(PC[x.k].ic);el.title=poiName(x);el.onclick=e=>{e.stopPropagation();if(!riding())poiShow(x)};return new maplibregl.Marker({element:el}).setLngLat([x.lon,x.lat]).addTo(map)})}
+function poiShow(x){if(mapOK)map.jumpTo({center:[x.lon,x.lat],zoom:Math.max(map.getZoom(),14)});if(!busy&&!aiBusy&&!viewOnly)openPlace({lon:x.lon,lat:x.lat,name:poiName(x)})}
+const PQ={mode:'me',k:null,edit:false,list:[],seq:0,to:0};
+function poiClose(){if($('poi').hidden)return;$('poi').hidden=true;$('poi').style.transform='';PQ.seq++;PQ.k=null;PQ.edit=false;document.body.classList.remove('poi-on');poiMarks([])}
+function poiOpen(k){closeCard();const c=$('poi');if(mob()&&sheet!=='mini')setSheet('peek');c.hidden=false;document.body.classList.add('poi-on');PQ.edit=false;if(!variants[sel])PQ.mode='me';if(k)poiFind(k);else poiHome()}
+const poiSeg=()=>`<div class="seg" style="--n:2"><button type="button" data-m="me" aria-pressed="${PQ.mode==='me'}">${tx('Autour de moi')}</button><button type="button" data-m="route" aria-pressed="${PQ.mode==='route'}"${variants[sel]?'':' disabled'}>${tx('Sur le parcours')}</button></div>`;
+const poiHd=(t,back)=>`<div class="cgrab"></div><div class="phd">${back?`<button type="button" data-c="back" aria-label="${tx('Retour')}">${ico('chevron-left')}</button>`:''}<b>${esc(t)}</b><button type="button" data-c="close" aria-label="${tx('Fermer')}">${ico('x')}</button></div>`;
+function poiHome(){PQ.k=null;PQ.seq++;poiMarks([]);const F=fav3();$('poi').classList.remove('res');
+ $('poi').innerHTML=poiHd(tx('Lieux'))+`<button type="button" class="psr" data-c="find">${ico('search')} ${tx('Adresse, ville, col…')}</button>`+poiSeg()+`<div class="pbody"><div class="pgrid${PQ.edit?' edit':''}">${Object.keys(PC).map(k=>`<button type="button" data-k="${k}"${PQ.edit?` aria-pressed="${F.includes(k)}"`:''}>${F.includes(k)?`<span class="fst">${ico('star#f')}</span>`:''}${pdot(k)}${esc(tx(PC[k].t))}</button>`).join('')}</div><div class="pedit"><small>${PQ.edit?tx('Touchez les lieux à garder en haut de la carte, trois au plus.'):tx('Les lieux avec une étoile restent en haut de la carte.')}</small><button type="button" data-c="edit">${PQ.edit?tx('Terminé'):tx('Choisir')}</button></div></div>`}
+function poiStar(k){const F=fav3(),i=F.indexOf(k),old=[{id:'places',v:F.join(',')}];if(i>=0)F.splice(i,1);else if(F.length>2)return toast(tx('Trois lieux au plus : retirez d’abord une étoile.'),3000);else F.push(k);
+ S.poi3=F.join(',');save();pushDiff('pref',old,[{id:'places',v:S.poi3}]);b3Load();poiHome()}
+async function poiFind(k,more){
+ const c=$('poi'),seq=++PQ.seq;PQ.k=k;c.classList.add('res');
+ const head=()=>poiHd(tx(PC[k].t),true)+poiSeg(),v=variants[sel],msg=t=>{c.innerHTML=head()+`<p class="pmsg">${esc(t)}</p>`};
+ if(!more){PQ.list=[];PQ.to=0;msg(tx('recherche…'))}else{const b=c.querySelector('.pmore');if(b){b.disabled=true;b.textContent=tx('recherche…')}}
+ try{
+  let tail='';
+  if(PQ.mode==='me'){const p=await askPos().catch(e=>{if(here)return here;throw e});if(seq!==PQ.seq)return;const r=await nearPlaces(p,[k],8);if(seq!==PQ.seq)return;PQ.list=r[k].slice(0,30);PQ.base=0}
+  else{
+   const path=Ride.core({pts:v.pts,cues:[],dur:v.dur});
+   // déjà en chemin : on compte depuis la position, sinon depuis le départ
+   if(!more){const n=here&&path.near(here,0,path.tot);PQ.base=n&&n.d<400&&n.m<path.tot-1000?n.m:0;PQ.to=PQ.base}
+   // par tranches de 40 km, jusqu'à trouver quelque chose
+   let found=0;do{const a=PQ.to,L=await places().along(path,a,a+40000,[k]);if(seq!==PQ.seq)return;PQ.to=Math.min(path.tot,a+40000);PQ.list=Lieux.uniq(PQ.list.concat(L));found+=L.length}while(!found&&PQ.to<path.tot);
+   if(PQ.to<path.tot)tail=`<button type="button" class="pmore" data-c="more">${tx('Chercher après le km {n}',{n:Math.round(PQ.to/1000)})}</button>`;
+  }
+  const L=PQ.list,top=c.querySelector('.pbody')?.scrollTop||0;
+  if(!L.length)return msg(PQ.mode==='me'?tx('Aucun lieu trouvé à proximité.'):tx('Aucun lieu trouvé à moins de 1,5 km du parcours.'));
+  const sub=x=>PQ.mode==='me'?tx('à {d}, à vol d’oiseau',{d:kmL(x.d)}):(PQ.base?tx('dans {d}',{d:kmL(x.m-PQ.base)}):tx('au km {n}',{n:(x.m/1000).toLocaleString(LOC,{maximumFractionDigits:x.m<1e4?1:0})}))+' · '+offTx(x.off);
+  const can=S.wps.length>1&&!viewOnly;
+  c.innerHTML=head()+`<div class="pbody"><ul class="plist">${L.map((x,i)=>`<li><button type="button" class="go" data-i="${i}">${pdot(k)}<span><b>${esc(poiName(x))}</b><small>${esc(sub(x))}</small></span></button>${can?`<button type="button" class="pri add" data-a="${i}">${tx('Ajouter')}</button>`:''}</li>`).join('')}</ul>${tail}</div>`;
+  if(more)c.querySelector('.pbody').scrollTop=top;poiMarks(L);
+  if(!more&&mapOK){const P=(PQ.mode==='me'?[here,...L.slice(0,5).map(wpp)]:L.slice(0,12).map(wpp)).filter(Boolean),b=P.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(P[0],P[0]));map.fitBounds(b,{padding:mob()?{top:document.body.classList.contains('b3')?150:80,bottom:innerHeight*.52+20,left:40,right:70}:80,maxZoom:14,duration:500})}
+ }catch(e){if(seq===PQ.seq)msg(PQ.mode==='me'&&!here?e.message:tx('Lieux indisponibles pour le moment. Vérifiez le réseau, puis réessayez.'))}
+}
+// ajoute le lieu comme arrêt, à sa place dans le parcours
+function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,poiName(x));w.kind=PC[x.k].kind;poiClose();insWp(w);toast(tx('« {t} » ajoutée aux étapes.',{t:poiName(x)}),2500)}
+{const c=$('poi');let hold=null,held=false;
+ c.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(held){held=false;return}
+  if(d.c==='close')return poiClose();if(d.c==='back')return poiHome();if(d.c==='edit'){PQ.edit=!PQ.edit;return poiHome()}
+  if(d.c==='find'){poiClose();srch(true);return $('q').focus()}
+  if(d.c==='more')return poiFind(PQ.k,true);
+  if(d.m){PQ.mode=d.m;return PQ.k?poiFind(PQ.k):poiHome()}
+  if(d.k)return PQ.edit?poiStar(d.k):poiFind(d.k);
+  if(d.a!=null)return poiAdd(PQ.list[+d.a]);if(d.i!=null)return poiShow(PQ.list[+d.i])};
+ // appui long sur une catégorie : l'étoile, sans passer par « Choisir »
+ c.addEventListener('pointerdown',e=>{const b=e.target.closest('.pgrid button');held=false;clearTimeout(hold);if(b&&!PQ.edit)hold=setTimeout(()=>{held=true;poiStar(b.dataset.k)},550)});
+ for(const t of['pointerup','pointercancel','pointerleave'])c.addEventListener(t,()=>clearTimeout(hold));c.addEventListener('contextmenu',e=>{if(e.target.closest('.pgrid'))e.preventDefault()});
+ let y0=null,dy=0;c.addEventListener('pointerdown',e=>{if(!e.target.closest('.cgrab'))return;y0=e.clientY;dy=0;c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(Math.abs(e.movementY)>4)clearTimeout(hold);if(y0==null)return;dy=Math.max(0,e.clientY-y0);c.style.transform=`translateY(${dy}px)`});
+ const end=()=>{if(y0==null)return;y0=null;if(dy>70)poiClose();else c.style.transform=''};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+$('poi-go').onclick=()=>poiOpen();
+// carte seule au démarrage : la mention des sources se replie derrière son « i » après quelques secondes, sinon elle passe sous la pastille
+setTimeout(()=>{if(sheet==='mini')document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')},5000);
+b3Paint();quietPos();
+
 // ---------- recherche (Photon, numéros de rue compris ; Nominatim en secours)
 let sTimer,sSeq=0,sAbort=null;const sMem=new Map();
 const HIST='motogpx.hist';
@@ -1207,7 +1344,7 @@ function showHist(){
 $('q').addEventListener('focus',()=>{closeCard();showHist()});
 // téléphone : la loupe seule ouvre le champ ; il se replie quand on touche ailleurs ou qu'un lieu est choisi
 const srch=o=>document.body.classList.toggle('srch',o);
-$('sform').querySelector('button').addEventListener('click',e=>{if($('q').offsetParent)return;e.preventDefault();srch(true);$('q').focus()});
+$('sform').querySelector('button').addEventListener('click',e=>{if($('q').offsetParent)return;e.preventDefault();poiOpen()});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sbar')){$('sres').innerHTML='';srch(false)}});
 $('q').addEventListener('input',()=>{clearTimeout(sTimer);const q=$('q').value.trim();if(q.length<3){$('sres').innerHTML='';if(!q)showHist();return}sTimer=setTimeout(()=>search(q),220)});
 $('sform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(sTimer);const q=$('q').value.trim();if(q)search(q)});
@@ -2676,7 +2813,7 @@ const localSets=()=>({fav:favs(),route:routes(),bike:bikes(),taste:tastes()}),an
 const dropSets=()=>ldel(FAV,ROUTES,GAR,TAS);
 // trajet en cours, annulations, recherches récentes et conversation : effacés quand on change de compte
 function wipeTrip(){
- if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';changed();undoUI()}
+ if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';delete S.poi3;b3Load();changed();undoUI()}
  aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';ldel(LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
 }
 function claim(email){
@@ -2710,6 +2847,7 @@ async function syncAll(){
   const me=acct.email,d=await call('items');if(!acct||acct.email!==me)return;if(d.user&&d.user!==me)return acctInit();
   claim(me);const of=k=>d.items.filter(x=>x.kind===k).map(x=>x.data);
   const pa=of('pref').find(x=>x.id==='arrow');if(pa&&ARN[pa.v]&&pa.v!==S.arw){S.arw=pa.v;save()}
+  const p3=of('pref').find(x=>x.id==='places');if(p3&&typeof p3.v==='string'&&p3.v!==S.poi3){S.poi3=p3.v;save();b3Load()}
   lset(TAS,JSON.stringify(of('taste')));lset(GAR,JSON.stringify(of('bike')));lset(FAV,JSON.stringify(of('fav')));
   putRoutes(of('route').sort((a,b)=>b.date-a.date),true);showSets();
  }catch(e){if(e.status===401)return acctInit();toast('Synchronisation impossible : '+e.message)}
@@ -3366,7 +3504,7 @@ $('ai-form').onsubmit=async e=>{
 };
 aiReady=true;aiRender();
 
-bikeUI();tasteUI();loadLast();renderWps();if(variants.length){scoreAll();renderVars()}renderGpxInfo();renderFavs();renderRoutes();acctInit();
+bikeUI();tasteUI();loadLast();renderWps();if(variants.length){scoreAll();renderVars();if(mob())setSheet('mini')}renderGpxInfo();renderFavs();renderRoutes();acctInit();
 S.wps.filter(w=>!w.city).forEach(place);
 {const q=new URLSearchParams(location.search),p=q.get('p'),ex=q.get('ex');if(p)openShare(p);else if(ex)openExample(+ex-1);else{let seen=null;try{seen=localStorage.getItem(WELC)}catch(e){}if(!seen&&S.wps.length<2)welcome(true)}}
 // ---------- boucle sans l'assistant : même construction, demandée depuis l'onglet Étapes
@@ -3441,7 +3579,7 @@ S.wps.filter(w=>!w.city).forEach(place);
   document.body.classList.add('ride');$('rd-pre').hidden=true;$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=false;document.body.classList.toggle('rdbig',!!S.rideBig);$('rd-center').hidden=true;$('rd-x1').hidden=!isSim;voiceUI();
   $('rd-top').className='';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Recherche de votre position…');$('rd-road').textContent='';$('rd-then').hidden=true;
   $('rd-spd').textContent='0';$('rd-left').textContent=kmTx(v.dist*1000);$('rd-to').textContent=$('rd-eta').textContent=$('rd-time').textContent='';
-  vis(false);slim(true);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  rideB3(null);vis(false);slim(true);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   // la première phrase part au toucher : l'iPhone n'autorise la voix qu'à cette condition
   say(tx(isSim?'Simulation':'Mode conduite'),true);
   wake().then(ok=>{if(on&&!ok)toast(tx('Cet appareil ne permet pas de garder l’écran allumé : allongez la mise en veille dans ses réglages.'),9000)});
@@ -3451,7 +3589,7 @@ S.wps.filter(w=>!w.city).forEach(place);
  }
  function stop(){
   on=false;if(watch!=null)navigator.geolocation.clearWatch(watch);clearInterval(simT);clearInterval(tick);clearTimeout(turnT);watch=simT=tick=null;try{synth&&synth.cancel();lock&&lock.release()}catch(e){}lock=null;
-  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=$('rd-center').hidden=true;vis(true);slim(false);guide();backId++;map.getSource('drg')?.setData(fc([]));
+  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');poiMarks([]);b3Paint();close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=$('rd-center').hidden=true;vis(true);slim(false);guide();backId++;map.getSource('drg')?.setData(fc([]));
   if(mapOK){map.stop();map.jumpTo({pitch:0,bearing:0});map.resize();setTimeout(fitAll,50)}
  }
  function lost(){$('rd-top').className='off';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Signal GPS perdu');$('rd-road').textContent=tx('Suivez la route en attendant.');$('rd-then').hidden=true}
@@ -3493,6 +3631,7 @@ S.wps.filter(w=>!w.city).forEach(place);
   // but affiché : la prochaine nuit s'il y en a une, sinon l'arrivée
   const goal=cues.slice(s.k).find(c=>c.last||c.k==='wp'&&c.w.kind==='night'),left=Math.max(0,goal.m-s.m),sec=cur.dur*left/core.tot,d=new Date(Date.now()+sec*1000);
   $('rd-spd').textContent=Math.round(s.speed*3.6);$('rd-left').textContent=kmTx(left);$('rd-to').textContent=goal.w.name;$('rd-eta').textContent=d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});$('rd-time').textContent=fmtT(sec);
+  rideB3(s);
   if(!mapOK)return;
   if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML=`<div>${Ride.arrow(S.arw)}</div>`;mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map);arwSize()}
   mk.setLngLat(s.pos);if(s.head!=null)mk.setRotation(s.head);
@@ -3511,9 +3650,25 @@ S.wps.filter(w=>!w.city).forEach(place);
  const clampZ=s=>s.off?Math.max(11,Math.min(16,16-Math.log2(Math.max(1,s.away/250)))):s.dist<250?16.5:s.speed>25?14.2:s.speed>15?15:15.8;
  // la carte déplacée à la main cesse de suivre ; elle reprend seule après 12 secondes
  const free=e=>{if(!on||!e.originalEvent)return;follow=false;$('rd-center').hidden=false;clearTimeout(turnT);turnT=setTimeout(back,12000)};
- function back(){clearTimeout(turnT);follow=true;$('rd-center').hidden=true;if(on&&st&&mapOK)cam(st,500)}
+ function back(){clearTimeout(turnT);poiMarks([]);follow=true;$('rd-center').hidden=true;if(on&&st&&mapOK)cam(st,500)}
  ['dragstart','zoomstart','rotatestart','pitchstart'].forEach(k=>map.on(k,free));
  map.on('zoomend',e=>{if(on&&st&&e.originalEvent)setZ(map.getZoom()-clampZ(st))});
+ // trois lieux devant soi : cherchés le long du parcours préparé, par tranches de 40 km, et renouvelés en route
+ let ahead=null;
+ const rideB3=s=>{
+  const F=fav3();if(!on||!F.length)return document.body.classList.remove('b3');
+  if(!s)ahead=null;const m=planM||0;
+  if(!ahead||m>ahead.to-15000&&ahead.to<path.tot||ahead.err&&Date.now()>ahead.err){
+   const A={from:Math.max(0,m-50),to:Math.min(path.tot,m+40000),list:ahead?ahead.list:null,P:path};ahead=A;
+   places().along(path,A.from,A.to,F).then(L=>{A.list=L;if(L.bad)A.err=Date.now()+60000}).catch(()=>{A.err=Date.now()+30000}).then(()=>{if(on&&ahead===A)rideB3(st)});
+  }
+  b3Draw(F.map(k=>{const x=ahead.list&&ahead.list.find(x=>x.k===k&&x.m>m+20);
+   return x?{k,x,b:kmTx(x.m-m),s:offTx(x.off,true)}:ahead.list?{k,b:'> '+kmTx(Math.max(1000,ahead.to-m)),s:tx('aucun avant')}:{k,b:'–',s:tx(ahead.err?'indisponible':'recherche…')}}));
+ };
+ // un toucher montre le lieu et la position ensemble ; le suivi reprend tout seul
+ rideShow=x=>{if(!on||!st||!mapOK)return;follow=false;$('rd-center').hidden=false;clearTimeout(turnT);turnT=setTimeout(back,8000);poiMarks([x],true);
+  const b=new maplibregl.LngLatBounds(st.pos,st.pos).extend([x.lon,x.lat]);map.fitBounds(b,{padding:{top:200,bottom:60,left:50,right:70},pitch:0,maxZoom:16,duration:600})};
+ new ResizeObserver(()=>{const r=$('rd-top').getBoundingClientRect();if(r.height)document.body.style.setProperty('--rt',Math.round(r.bottom+6)+'px')}).observe($('rd-top'));
  $('rd-in').onclick=()=>step(.7);$('rd-out').onclick=()=>step(-.7);
  // un toucher sur le bandeau l'agrandit ou le réduit (petit écran seulement : ailleurs il est toujours grand)
  $('rd-top').onclick=()=>{S.rideBig=!S.rideBig;save();document.body.classList.toggle('rdbig',S.rideBig)};
