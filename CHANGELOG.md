@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.8.1] — 2026-12-26
+
+### Corrigé
+- Mode conduite : l'app se figeait au lancement quand les lieux du parcours étaient déjà en mémoire.
+- iPhone, app ouverte depuis l'écran d'accueil : la bande vide du bas restait affichée, la mesure de la page était fausse.
+
 ## [1.8.0] — 2026-12-26
 
 ### Ajouté
