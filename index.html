@@ -585,6 +585,7 @@ nav button{font-size:13px;padding:10px 2px}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="i18n.js"></script>
 <script src="ride.js"></script>
+<script src="paysage.js"></script>
 <script>
 {
 const VAL='https://valhalla1.openstreetmap.de/';
@@ -592,6 +593,7 @@ const VAL='https://valhalla1.openstreetmap.de/';
 const rasterStyle=(tiles,attribution,maxzoom)=>({version:8,sources:{bg:{type:'raster',tiles,tileSize:256,maxzoom,attribution}},layers:[{id:'bg',type:'raster',source:'bg'}]});
 const BASES={
  road:{t:'Routière',st:'https://tiles.openfreemap.org/styles/liberty'},
+ pay:{t:'Paysage (essai)',st:'https://tiles.openfreemap.org/styles/liberty'},
  light:{t:'Claire',st:'https://tiles.openfreemap.org/styles/positron'},
  topo:{t:'Topo (relief)',st:rasterStyle(['a','b','c'].map(s=>`https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`),'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © contributeurs OpenStreetMap',17)},
  sat:{t:'Satellite',st:rasterStyle(['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> par EOX (CC BY-NC-SA 4.0), données Copernicus Sentinel 2020',15)},
@@ -599,7 +601,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.4.1';
+const APP_VERSION='1.5.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -692,7 +694,7 @@ map.addControl({onAdd(){const d=document.createElement('div');d.className='mapli
 // fond de carte : sous la langue ; changer de fond recharge le style, les tracés sont redessinés ensuite
 const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.title=tx('Fond de carte');
 baseBox.innerHTML=`${ico('stack-2')}<select aria-label="${tx('Fond de carte')}">${Object.entries(BASES).map(([k,b])=>`<option value="${k}"${(S.base||'road')===k?' selected':''}>${tx(b.t)}</option>`).join('')}</select>`;
-baseBox.querySelector('select').onchange=e=>{S.base=e.target.value;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false})};
+baseBox.querySelector('select').onchange=e=>{S.base=e.target.value;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false});legend()};
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(baseBox);return d},onRemove(){}},'top-right');
 map.on('click','alt',e=>{lastMk=Date.now();if(aiBusy||riding())return;pick(e.features[0].properties.i,false)});
 map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
@@ -700,6 +702,7 @@ map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
 let firstStyle=true;
 map.on('style.load',()=>{
  if(map.getSource('vars'))return;
+ if(S.base==='pay'){Paysage.apply(map,LANG);if(riding())map.setLayoutProperty('bends','visibility','none')}
  map.addSource('vars',{type:'geojson',data:fc([])});
  map.addSource('towns',{type:'geojson',data:fc([])});map.addSource('det',{type:'geojson',data:fc([])});map.addSource('twice',{type:'geojson',data:fc([])});
  const L={'line-cap':'round','line-join':'round'};
@@ -1747,10 +1750,11 @@ function poiLegend(v){
   +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${tx(FEAT[k].t)}</span></div>`).join('')+'</details>';
 }
 function legend(){
- const L=$('legend'),v=variants[sel];if(!variants.length){L.hidden=true;return}
+ const L=$('legend'),v=variants[sel],pay=mapOK&&S.base==='pay'?[tx('Route sinueuse'),tx('Route très sinueuse')].map((t,i)=>`<div><i style="height:7px;background:${Paysage.COL[i]}"></i><span>${t}</span></div>`).join(''):'';
+ if(!variants.length&&!pay){L.hidden=true;return}
  L.hidden=false;
  const M=mob(),lo=legOpen;if(M)legOpen=true;
- L.innerHTML=`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+poiLegend(v);
+ L.innerHTML=!v?pay:`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+pay+poiLegend(v);
  if(M){legOpen=lo;const n=(L.querySelector('details summary')?.textContent.match(/\((\d+)\)/)||[])[1];
   // smartphone : toute la légende tient dans une pastille repliée ; elle et le dénivelé ne s'ouvrent pas en même temps
   L.innerHTML=`<details class="mleg"${mlegOpen?' open':''}><summary>${ico('map-pins')} ${tx('Légende')}${n?` · ${tx('POI')} ${n}`:''}</summary>${L.innerHTML}</details>`;
@@ -3348,7 +3352,7 @@ S.wps.filter(w=>!w.city).forEach(place);
  const voiceUI=()=>{const b=$('rd-voice');b.innerHTML=ico(S.rideMute?'volume-off':'volume');b.setAttribute('aria-label',tx(S.rideMute?'Activer la voix':'Couper la voix'));b.setAttribute('aria-pressed',!S.rideMute)};
  async function wake(){try{if(on&&document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}return!!lock}
  document.addEventListener('visibilitychange',()=>{if(on)wake()});
- const vis=k=>['alt','sel-hit'].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',k?'visible':'none')});
+ const vis=k=>['alt','sel-hit','bends'].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',k?'visible':'none')});
  function open(){
   v=variants[sel];if(!v||busy||aiBusy)return;
   if(stale)return toast(tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.'),5000);

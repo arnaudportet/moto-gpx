@@ -4,7 +4,7 @@
 
 Prototype perso : placer des étapes sur une carte, calculer plusieurs variantes d'itinéraire moto, les noter (sinuosité, part d'autoroute, durée) et exporter un GPX pour un GPS moto.
 
-- Carte : MapLibre GL JS + tuiles OpenFreeMap
+- Carte : MapLibre GL JS + tuiles OpenFreeMap ; relief du fond « Paysage » : Terrain Tiles (données ouvertes AWS, sans clé)
 - Routage : serveur public Valhalla de FOSSGIS (`valhalla1.openstreetmap.de`, profil `motorcycle`, usage raisonnable : 1 requête/s)
 - Recherche de lieux : Nominatim (OpenStreetMap)
 - Export GPX : points d'étape (`wpt`), itinéraire avec points de passage et points de forme (extension de trajet `trp:ViaPoint` / `trp:ShapingPoint`, reconnue par la plupart des GPS moto) tous les N km, trace dense (`trk`)
