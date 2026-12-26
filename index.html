@@ -671,7 +671,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.8.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -704,8 +704,12 @@ document.querySelectorAll('nav button[data-tic]').forEach(b=>b.insertAdjacentHTM
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='motogpx.v1';
 const mob=()=>innerWidth<=760;
-// iPhone, app ouverte depuis l'écran d'accueil : iOS annonce une page trop courte, d'où une bande vide en bas. On mesure le manque et le style le comble
-{const fit=()=>{const land=innerWidth>innerHeight,H=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=navigator.standalone===true?H-innerHeight:0,R=document.documentElement;const ok=g>=15&&g<=75;R.classList.toggle('gap',ok);R.style.setProperty('--gap',(ok?g:0)+'px')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
+let fitGap;
+// iPhone, app ouverte depuis l'écran d'accueil : le bas de la page s'arrête avant le bas de l'écran, d'où une bande vide. innerHeight n'en dit rien :
+// on mesure où tombe vraiment le bas de la page avec un repère invisible, placé hors de body pour ne pas suivre la correction
+{const R=document.documentElement,pr=document.createElement('i');pr.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
+ const fit=()=>{if(navigator.standalone!==true)return;if(!pr.isConnected)R.append(pr);const land=innerWidth>innerHeight,H=(land?Math.min:Math.max)(screen.width,screen.height),g=Math.round(H-pr.getBoundingClientRect().bottom),ok=g>=15&&g<=75;R.classList.toggle('gap',ok);R.style.setProperty('--gap',(ok?g:0)+'px');if(mapOK)map.resize()};
+ fitGap=fit;addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 
 // ---------- état
 let viewOnly=false;
@@ -1320,7 +1324,7 @@ function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,po
 $('poi-go').onclick=()=>poiOpen();
 // carte seule au démarrage : la mention des sources se replie derrière son « i » après quelques secondes, sinon elle passe sous la pastille
 setTimeout(()=>{if(sheet==='mini')document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')},5000);
-b3Paint();quietPos();
+b3Paint();quietPos();fitGap();setTimeout(fitGap,800);
 
 // ---------- recherche (Photon, numéros de rue compris ; Nominatim en secours)
 let sTimer,sSeq=0,sAbort=null;const sMem=new Map();
@@ -3579,7 +3583,7 @@ S.wps.filter(w=>!w.city).forEach(place);
   document.body.classList.add('ride');$('rd-pre').hidden=true;$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=false;document.body.classList.toggle('rdbig',!!S.rideBig);$('rd-center').hidden=true;$('rd-x1').hidden=!isSim;voiceUI();
   $('rd-top').className='';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Recherche de votre position…');$('rd-road').textContent='';$('rd-then').hidden=true;
   $('rd-spd').textContent='0';$('rd-left').textContent=kmTx(v.dist*1000);$('rd-to').textContent=$('rd-eta').textContent=$('rd-time').textContent='';
-  rideB3(null);vis(false);slim(true);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  ahead=null;rideB3();vis(false);slim(true);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   // la première phrase part au toucher : l'iPhone n'autorise la voix qu'à cette condition
   say(tx(isSim?'Simulation':'Mode conduite'),true);
   wake().then(ok=>{if(on&&!ok)toast(tx('Cet appareil ne permet pas de garder l’écran allumé : allongez la mise en veille dans ses réglages.'),9000)});
@@ -3631,7 +3635,7 @@ S.wps.filter(w=>!w.city).forEach(place);
   // but affiché : la prochaine nuit s'il y en a une, sinon l'arrivée
   const goal=cues.slice(s.k).find(c=>c.last||c.k==='wp'&&c.w.kind==='night'),left=Math.max(0,goal.m-s.m),sec=cur.dur*left/core.tot,d=new Date(Date.now()+sec*1000);
   $('rd-spd').textContent=Math.round(s.speed*3.6);$('rd-left').textContent=kmTx(left);$('rd-to').textContent=goal.w.name;$('rd-eta').textContent=d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});$('rd-time').textContent=fmtT(sec);
-  rideB3(s);
+  rideB3();
   if(!mapOK)return;
   if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML=`<div>${Ride.arrow(S.arw)}</div>`;mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map);arwSize()}
   mk.setLngLat(s.pos);if(s.head!=null)mk.setRotation(s.head);
@@ -3655,12 +3659,12 @@ S.wps.filter(w=>!w.city).forEach(place);
  map.on('zoomend',e=>{if(on&&st&&e.originalEvent)setZ(map.getZoom()-clampZ(st))});
  // trois lieux devant soi : cherchés le long du parcours préparé, par tranches de 40 km, et renouvelés en route
  let ahead=null;
- const rideB3=s=>{
+ const rideB3=()=>{
   const F=fav3();if(!on||!F.length)return document.body.classList.remove('b3');
-  if(!s)ahead=null;const m=planM||0;
+  const m=planM||0;
   if(!ahead||m>ahead.to-15000&&ahead.to<path.tot||ahead.err&&Date.now()>ahead.err){
    const A={from:Math.max(0,m-50),to:Math.min(path.tot,m+40000),list:ahead?ahead.list:null,P:path};ahead=A;
-   places().along(path,A.from,A.to,F).then(L=>{A.list=L;if(L.bad)A.err=Date.now()+60000}).catch(()=>{A.err=Date.now()+30000}).then(()=>{if(on&&ahead===A)rideB3(st)});
+   places().along(path,A.from,A.to,F).then(L=>{A.list=L;if(L.bad)A.err=Date.now()+60000}).catch(()=>{A.err=Date.now()+30000}).then(()=>{if(on&&ahead===A)rideB3()});
   }
   b3Draw(F.map(k=>{const x=ahead.list&&ahead.list.find(x=>x.k===k&&x.m>m+20);
    return x?{k,x,b:kmTx(x.m-m),s:offTx(x.off,true)}:ahead.list?{k,b:'> '+kmTx(Math.max(1000,ahead.to-m)),s:tx('aucun avant')}:{k,b:'–',s:tx(ahead.err?'indisponible':'recherche…')}}));
