@@ -1,5 +1,5 @@
 // Mode conduite de Bikap GPX : suit la position sur le tracé choisi et annonce la prochaine manœuvre.
-// Le tracé n'est jamais recalculé ici. Le cœur (Ride.core, Ride.sim) ne touche ni à la page ni à la carte : il se teste avec Node et resservira ailleurs.
+// Le parcours préparé n'est jamais modifié : en cas d'écart, un chemin de retour est calculé par l'app et cousu devant ce qui reste à faire (Ride.join). Le cœur (Ride.core, Ride.sim) ne touche ni à la page ni à la carte : il se teste avec Node et resservira ailleurs.
 (root=>{
 const R=6371008.8,rad=d=>d*Math.PI/180;
 const hav=(a,b)=>{const dl=rad(b[1]-a[1]),dn=rad(b[0]-a[0]),h=Math.sin(dl/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -13,7 +13,8 @@ const CONFIRM=4;   // s : durée à tenir avant d'annoncer une sortie ou un sens
 const BADACC=100;  // m : position trop imprécise pour conclure
 
 // pts : [lon,lat][] ; cues : [{m,...}] triés, m = distance depuis le départ (la dernière est l'arrivée) ; dur : durée en secondes
-function core({pts,cues,dur}){
+// from : distance déjà parcourue, quand on reprend un parcours en route
+function core({pts,cues,dur,from=null}){
  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1],pts[i]));
  const tot=cum[cum.length-1];
  const idx=m=>{let a=0,b=cum.length-1;while(a<b){const k=(a+b+1)>>1;if(cum[k]<=m)a=k;else b=k-1}return Math.min(a,pts.length-2)};
@@ -31,7 +32,7 @@ function core({pts,cues,dur}){
   }
   return best;
  }
- let prog=null,last=null,offT=null,off=false,wrongT=null,wrong=false,done=false;const said=new Set();
+ let prog=from,last=null,offT=null,off=false,wrongT=null,wrong=false,done=false;const said=new Set();
  function update(fix){
   const p=[fix.lon,fix.lat],v=Math.max(0,fix.speed||0),dt=last?clamp((fix.t-last.t)/1000,0,60):0,weak=fix.acc>BADACC;
   const head=v>1.5&&fix.heading!=null&&isFinite(fix.heading)?fix.heading:null;
@@ -61,7 +62,28 @@ function core({pts,cues,dur}){
   if(s.dist<=far&&s.dist>=200&&s.dist>near*1.6&&!said.has(b)){said.add(b);return{when:'far',cue:s.cue,dist:s.dist}}
   return null;
  }
- return{update,speak,at,dirAt,tot};
+ // point du tracé le plus proche de p entre deux distances : {m, d, q}
+ const near=(p,m0,m1)=>proj(p,m0,m1,null,null);
+ return{update,speak,at,dirAt,near,idx,tot};
+}
+
+// où reprendre le parcours après un écart. path : cœur du parcours préparé ; prog : dernière distance atteinte (null : jamais rejoint) ;
+// stop : distance du prochain arrêt, qu'on ne saute jamais ; n : essais déjà faits, on vise plus loin à chaque fois
+function target(path,p,prog,stop,n=0){
+ const near=path.near(p,prog||0,prog==null?path.tot:Math.max(prog,stop));
+ // pas encore parti : si le départ est à peu près aussi proche que le reste, on commence par lui (boucle)
+ if(prog==null&&hav(p,path.at(0))<near.d+1500)return 0;
+ return Math.min(prog==null?path.tot:stop,near.m+Math.min(5000,400*2**n));
+}
+// coud un chemin de retour (conn) devant la fin du parcours, à partir de la distance m
+function join(plan,path,conn,m){
+ const L=core({pts:conn.pts,cues:[],dur:conn.dur}).tot,i=path.idx(m),J=path.at(m),pts=conn.pts.concat([J],plan.pts.slice(i+1)),gap=hav(conn.pts[conn.pts.length-1],J),off=L+gap-m;
+ const cues=conn.cues.filter(c=>c.m<L-15);
+ // virage au point de jonction : aucun des deux calculs ne l'annonce
+ const a=bearing(conn.pts[Math.max(0,conn.pts.length-2)],conn.pts[conn.pts.length-1]),rel=((path.dirAt(m)-a)%360+540)%360-180;
+ if(Math.abs(rel)>40&&L>30&&m<path.tot-30)cues.push({k:'man',m:L+gap,type:Math.abs(rel)>150?12:rel>0?10:15,rel});
+ for(const c of plan.cues)if(c.m>m+5||c.last||c.k==='wp'&&c.m>=m-5&&m>0)cues.push({...c,m:Math.max(c.m,m)+off});
+ return{pts,cues,dur:conn.dur+plan.dur*(path.tot-m)/path.tot,L:L+gap,m};
 }
 
 // trajet simulé : une position par seconde le long du tracé, à la vitesse moyenne du parcours et plus lentement dans les virages
@@ -73,18 +95,21 @@ function sim({pts,cues,dur}){
 // flèche de position : posée à plat sur la carte, en couches empilées, donc son épaisseur reste juste quand la carte s'incline ou tourne.
 // Tracé propre à Bikap GPX : deux facettes, anneau ouvert vers l'arrière ; trois couleurs au choix de l'utilisateur.
 const ARROWS={
- lime:{left:'#D0DB5E',right:'#9FAD33',side:'#5E6A1B',edge:'#1d2a36',ring:'#FFFFFF',ringSide:'#A9B4C0'},
- blue:{left:'#79AFE3',right:'#3376BC',side:'#163F70',edge:'#FFFFFF',ring:'#FFFFFF',ringSide:'#A9B4C0'},
- orange:{left:'#FAB340',right:'#DD6C1C',side:'#8F3C0F',edge:'#FFFFFF',ring:'#FFF3E2',ringSide:'#C9B8A4'},
+ lime:{left:'#D0DB5E',right:'#9FAD33',side:'#5E6A1B',edge:'#1d2a36',ring:'#FFFFFF'},
+ blue:{left:'#79AFE3',right:'#3376BC',side:'#163F70',edge:'#FFFFFF',ring:'#FFFFFF'},
+ orange:{left:'#FAB340',right:'#DD6C1C',side:'#8F3C0F',edge:'#FFFFFF',ring:'#FFF3E2'},
 };
 function arrow(k){
  const c=ARROWS[k]||ARROWS.lime;
  const body='M48 21L73 70Q75 75 70 73L48 63L26 73Q21 75 23 70Z',arc='M27.5 84.5A42 42 0 1 1 68.5 84.5';
  const lay=(z,x)=>`<svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" style="transform:translateZ(${z}px)">${x}</svg>`;
  const p=(d,col,w,f='none')=>`<path d="${d}" fill="${f}" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
- let o=lay(0,p(arc,'#1d2a3670',10)+p(body,'#1d2a3650',12,'#1d2a3650'))+lay(1.5,p(arc,c.ringSide,6.5))+lay(3,p(arc,c.ring,6));
+ // anneau translucide : la carte et le tracé restent lisibles dessous
+ let o=lay(0,p(arc,'#1d2a3659',9.5)+p(body,'#1d2a3650',12,'#1d2a3650'))+lay(2,p(arc,c.ring+'99',5.5));
  for(const z of[4,5.5,7,8.5,10])o+=lay(z,p(body,z<9?c.side:c.edge,z<9?6:7,c.side));
  return o+lay(11,`<path d="M48 21L23 70Q21 75 26 73L48 63Z" fill="${c.left}"/><path d="M48 21L73 70Q75 75 70 73L48 63Z" fill="${c.right}"/>`);
 }
-root.Ride={arrow,ARROWS,core,sim,hav,bearing,dAng};
+// taille de la flèche selon le zoom de la carte : petite de loin pour ne pas cacher la route, plus grande de près
+const arrowScale=z=>clamp(.3+(z-10)*.045,.28,.58);
+root.Ride={arrow,ARROWS,arrowScale,core,target,join,sim,hav,bearing,dAng};
 })(typeof window!=='undefined'?window:globalThis);

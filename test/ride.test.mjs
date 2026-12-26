@@ -40,3 +40,24 @@ test('deux virages rapprochés sont annoncés ensemble',()=>{
  const r={pts:line([[0,0],[1000,0],[1000,80],[2000,80]]),cues:[{m:1000,n:'a'},{m:1080,n:'b'},{m:2080,n:'fin'}],dur:140},c=core(r);let a;
  for(let t=0;t<66&&!(a?.when==='near');t++)a=c.speak(c.update(fix(t*15,0,t,{heading:90})));assert.equal(a.cue.n,'a');assert.equal(a.then.n,'b');
 });
+
+// sortie du parcours : chemin de retour cousu devant la suite
+const{target,join}=globalThis.Ride;
+test('retour : on vise plus loin devant, jamais après le prochain arrêt',()=>{
+ const p=core(loop),at=[mx(1200),my(-300)];
+ const a=target(p,at,1000,3000,0),b=target(p,at,1000,3000,2);
+ assert.ok(Math.abs(a-1600)<20);assert.ok(Math.abs(b-2800)<20);assert.equal(target(p,at,1000,1300,3),1300);
+});
+test('retour : pas encore parti, une boucle commence par son départ',()=>{assert.equal(target(core(loop),[mx(-200),my(100)],null,2000),0)});
+test('retour : trajet cousu continu, annonces décalées, arrêt et arrivée gardés',()=>{
+ const plan={...loop,cues:[{k:'man',m:1000,n:'passé'},{k:'wp',m:2000,n:'arrêt'},{k:'man',m:3000,n:'b'},{k:'wp',m:6000,n:'fin',last:true}]},p=core(plan);
+ const j=join(plan,p,{pts:line([[1200,-500],[2000,-500],[2000,0]]),cues:[{k:'man',m:800,n:'gauche'}],dur:60},2000),c=core({...j,from:0});
+ assert.ok(Math.abs(j.L-1300)<10);assert.ok(Math.abs(c.tot-5300)<15);
+ assert.deepEqual(j.cues.map(x=>x.n),['gauche','arrêt','b','fin']);assert.ok(Math.abs(j.cues[3].m-c.tot)<5);
+ for(let i=1;i<j.pts.length;i++)assert.ok(globalThis.Ride.hav(j.pts[i-1],j.pts[i])<60);
+ const s=c.update(fix(1500,-500,1,{heading:90}));assert.equal(s.off,false);assert.equal(s.cue.n,'gauche');
+});
+test('retour : un virage au point de jonction est annoncé',()=>{
+ const p=core(loop),j=join(loop,p,{pts:line([[1000,-500],[1000,0]]),cues:[],dur:40},1000);
+ assert.equal(j.cues[0].type,10);assert.ok(Math.abs(j.cues[0].m-500)<10);
+});

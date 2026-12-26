@@ -75,7 +75,7 @@ body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-
 #rd-bot .k{flex:1 1 0;display:grid;line-height:1.15}#rd-bot .k b{font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}#rd-bot .k small{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rd-bot button{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;background:#ffffff1f;border:0;color:#fff;font-size:18px}#rd-bot button .ic{width:28px;height:28px;margin:0}#rd-quit{background:var(--wine)!important}
 #rd-center{position:fixed;z-index:8;right:12px;bottom:calc(var(--rb) + 48px);min-height:60px;padding:0 18px;font-size:17px;background:var(--blue);border:0;color:#fff;box-shadow:0 3px 14px #0005}
-.rdpos{width:96px;height:96px;transform-style:preserve-3d}.rdpos svg{position:absolute;inset:0;display:block;overflow:visible}
+.rdpos{width:96px;height:96px;transform-style:preserve-3d;pointer-events:none}.rdpos div{position:absolute;inset:0;transform-style:preserve-3d}.rdpos svg{position:absolute;inset:0;display:block;overflow:visible}
 @media(max-width:430px){#rd-bot{gap:7px;padding-left:10px;padding-right:10px}#rd-bot .k{flex:1 1 auto}#rd-bot .k:first-child{flex:0 0 auto}#rd-bot .k b{font-size:20px}#rd-bot .k small{max-width:84px}#rd-bot button{width:50px}#rd-dist{font-size:38px}#rd-man{font-size:20px}#rd-tul{width:92px;height:92px}#rd-tul>svg,#rd-tul>div>svg{width:86px;height:86px}}
  #rd-then .mini{display:none}
 #rd-zoom{position:fixed;z-index:8;right:10px;bottom:calc(var(--rb) + 46px);display:grid;gap:8px}#rd-zoom button{width:52px;height:52px;padding:0;display:grid;place-items:center;border:0;border-radius:16px;background:#1d2a36e0;color:#fff;box-shadow:0 2px 10px #0004;font-size:30px;font-weight:500;line-height:1}
@@ -354,6 +354,10 @@ nav button{font-size:13px;padding:10px 2px}
 .maplibregl-popup-content button:not(.maplibregl-popup-close-button){display:block;width:100%;text-align:center;min-height:36px;padding:6px 10px;margin-top:6px;background:var(--wine);color:#fff;border:0;font-size:13px}
 .maplibregl-popup-content button.fv{background:#2D6CB0}
 .mset{display:none}
+#mopt{position:fixed;z-index:8;right:10px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 30px #0006}#mopt[hidden]{display:none}
+#mopt h3{font-size:13px;margin:12px 0 6px;color:var(--mute)}#mopt h3:first-child{margin-top:0}#mopt div{display:grid;gap:6px;grid-template-columns:1fr 1fr}#mopt .t3{grid-template-columns:repeat(3,1fr)}
+#mopt button{padding:6px 8px;font-size:14px;line-height:1.2}#mopt button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+body.ride #mopt{display:none}
 #arw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#arw button{padding:6px;display:grid;gap:4px;justify-items:center;font-size:14px}#arw button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);box-shadow:0 0 0 1px var(--blue)}#arw span{display:grid;place-items:center;width:100%;height:78px;border-radius:9px;background:#B9CBAA;overflow:hidden}#arw i{position:relative;width:96px;height:96px;flex:none;transform-style:preserve-3d;transform:scale(.85) rotateX(45deg)}#arw svg{position:absolute;inset:0}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
@@ -370,10 +374,10 @@ nav button{font-size:13px;padding:10px 2px}
  nav button{padding:4px 2px 5px;font-size:12px;gap:0;min-height:48px}
  /* la carte d'abord : boutons en colonne à droite, réglages repliés, recherche réduite à sa loupe dès que le trajet a un départ et une arrivée (w2) */
  .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
- .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}body.mopen .maplibregl-ctrl-top-right .mopt{display:block}
- .mset{display:block}
- .mset,.maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.mset button,.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0}
- .mset button[aria-expanded=true]{background:var(--blue);color:#fff}
+ .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}
+ .mset{display:block;border-radius:12px;overflow:hidden}.mset button{width:44px!important;height:44px!important;min-height:0;padding:0;display:grid!important;place-items:center;color:#1d2a36}.mset button .ic{width:22px;height:22px;margin:0}
+ .mset button[aria-expanded=true],.mset button[aria-expanded=true]:hover{background:var(--blue);color:#fff}
+ #mcards{pointer-events:none}#mcards>*{pointer-events:auto}
  #fab{bottom:auto;right:10px;left:auto;top:calc(120px + env(safe-area-inset-top));gap:6px}
  #fab button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center}#fab button[hidden]{display:none}#fab .t{display:none}#fab button .ic{margin:0}
  #mcards{left:10px;bottom:auto;top:calc(70px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;max-width:calc(100vw - 74px)}
@@ -414,7 +418,7 @@ nav button{font-size:13px;padding:10px 2px}
   <h2>Mode conduite</h2>
   <p id="rd-name"></p>
   <ul>
-   <li>L'app suit votre position sur ce tracé et annonce les virages. Hors du parcours, elle montre comment y revenir, sans recalculer.</li>
+   <li>L'app suit votre position sur ce tracé et annonce les virages. Hors du parcours, elle calcule un chemin pour y revenir.</li>
    <li>Gardez l'app ouverte et l'écran allumé : le guidage s'arrête si l'appareil se verrouille.</li>
    <li>La carte a besoin du réseau. Sans réseau, les indications continuent.</li>
    <li>Réglez tout à l'arrêt. La signalisation et le code de la route passent avant l'app.</li>
@@ -630,7 +634,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -710,26 +714,36 @@ catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 // téléphone : thème, langue et fond de carte se rangent derrière un seul bouton
 const optBtn=document.createElement('button');optBtn.type='button';optBtn.innerHTML=ico('adjustments-horizontal');optBtn.title=tx('Réglages de la carte');optBtn.setAttribute('aria-label',tx('Réglages de la carte'));
-const optOpen=o=>{document.body.classList.toggle('mopen',o);optBtn.setAttribute('aria-expanded',o)};optOpen(false);
-optBtn.onclick=()=>optOpen(!document.body.classList.contains('mopen'));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.maplibregl-ctrl-top-right'))optOpen(false)});
+// le menu est hors de la carte : il suit le thème de l'app, passe au-dessus des autres boutons et ses choix sont écrits en toutes lettres
+const optBox=document.createElement('div');optBox.id='mopt';optBox.hidden=true;optBox.setAttribute('role','dialog');optBox.setAttribute('aria-label',tx('Réglages de la carte'));document.body.append(optBox);
+function mapOptUI(){const g=(k,cur,L)=>L.map(([v,t])=>`<button type="button" data-${k}="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
+ optBox.innerHTML=`<h3>${tx('Fond de carte')}</h3><div>${g('base',BASES[S.base]?S.base:'road',Object.entries(BASES).map(([k,b])=>[k,tx(b.t)]))}</div><h3>${tx('Thème')}</h3><div class="t3">${g('theme',S.theme||'auto',[['auto',tx('Auto')],['light',tx('Clair')],['dark',tx('Sombre')]])}</div><h3>${tx('Langue')}</h3><div class="t3">${g('lang',S.lang||'auto',[['auto',tx('Auto')],...Object.entries(LANGS)])}</div>`}
+const optOpen=o=>{if(o){mapOptUI();optBox.style.top=optBtn.getBoundingClientRect().bottom+8+'px'}optBox.hidden=!o;optBtn.setAttribute('aria-expanded',o)};optOpen(false);
+optBtn.onclick=()=>optOpen(optBox.hidden);document.addEventListener('pointerdown',e=>{if(!optBox.hidden&&!e.target.closest('#mopt,.mset'))optOpen(false)});
+optBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.base){optOpen(false);if(d.base!==S.base)setBase(d.base)}
+ else if(d.theme){S.theme=d.theme;applyTheme();save();mapOptUI()}
+ else if(d.lang)setLang(d.lang)};
 map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mset';d.append(optBtn);return d},onRemove(){}},'top-right');
 // choix du thème sous le zoom : Automatique → Clair → Sombre
 const THEMES={auto:['sun-moon',tx('Thème automatique')],light:['sun',tx('Thème clair')],dark:['moon',tx('Thème sombre')]};
 const themeBtn=document.createElement('button');themeBtn.type='button';themeBtn.id='theme-btn';
 function paintThemeBtn(){const [ic,t]=THEMES[S.theme||'auto'];themeBtn.innerHTML=ico(ic);themeBtn.title=tx('{t} (toucher pour changer)',{t});themeBtn.setAttribute('aria-label',tx('{t} (toucher pour changer)',{t}))}
 themeBtn.onclick=()=>{const o=['auto','light','dark'];S.theme=o[(o.indexOf(S.theme||'auto')+1)%3];applyTheme();save();paintThemeBtn()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(themeBtn);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(themeBtn);return d},onRemove(){}},'top-right');
 // langue : sous le thème ; la liste native du téléphone s'ouvre au toucher, la page se recharge dans la langue choisie
 const langBox=document.createElement('label');langBox.id='lang-btn';langBox.title=tx('Langue');
 langBox.innerHTML=`<span>${LANG.toUpperCase()}</span><select aria-label="${tx('Langue')}">${[['auto',tx('Automatique')],...Object.entries(LANGS)].map(([k,n])=>`<option value="${k}"${(S.lang||'auto')===k?' selected':''}>${n}</option>`).join('')}</select>`;
 // changer de langue recharge la page : interdit pendant un calcul, qui serait perdu
-langBox.querySelector('select').onchange=e=>{if(busy){e.target.value=S.lang||'auto';return}S.lang=e.target.value;save();location.reload()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(langBox);return d},onRemove(){}},'top-right');
+function setLang(l){if(busy)return toast(tx('Attendez la fin du calcul pour changer de langue.'),3000);S.lang=l;save();location.reload()}
+langBox.querySelector('select').onchange=e=>{const l=e.target.value;if(busy)e.target.value=S.lang||'auto';setLang(l)};
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(langBox);return d},onRemove(){}},'top-right');
 // fond de carte : sous la langue ; changer de fond recharge le style, les tracés sont redessinés ensuite
 const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.title=tx('Fond de carte');
 baseBox.innerHTML=`${ico('stack-2')}<select aria-label="${tx('Fond de carte')}">${Object.entries(BASES).map(([k,b])=>`<option value="${k}"${(S.base||'road')===k?' selected':''}>${tx(b.t)}</option>`).join('')}</select>`;
-baseBox.querySelector('select').onchange=e=>{S.base=e.target.value;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false});legend()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(baseBox);return d},onRemove(){}},'top-right');
+function setBase(k){S.base=k;baseBox.querySelector('select').value=k;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false});legend()}
+baseBox.querySelector('select').onchange=e=>setBase(e.target.value);
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(baseBox);return d},onRemove(){}},'top-right');
 map.on('click','alt',e=>{lastMk=Date.now();if(aiBusy||riding())return;pick(e.features[0].properties.i,false)});
 map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
 map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
@@ -741,6 +755,10 @@ map.on('style.load',()=>{
  map.addSource('towns',{type:'geojson',data:fc([])});map.addSource('det',{type:'geojson',data:fc([])});map.addSource('twice',{type:'geojson',data:fc([])});
  const L={'line-cap':'round','line-join':'round'};
  map.addLayer({id:'alt',type:'line',source:'vars',filter:['!=',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':4,'line-opacity':.7},layout:L});
+ // mode conduite : le trajet guidé en rose, le parcours préparé en trait fin par-dessus
+ map.addSource('guide',{type:'geojson',data:fc([])});const GW=(a,b,c)=>['interpolate',['linear'],['zoom'],7,a,12,b,17,c];
+ map.addLayer({id:'guide-case',type:'line',source:'guide',paint:{'line-color':'#9C1FA8','line-width':GW(7,12,22)},layout:L});
+ map.addLayer({id:'guide',type:'line',source:'guide',paint:{'line-color':'#E65AF0','line-width':GW(5,9,18)},layout:L});
  map.addLayer({id:'sel-case',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#fff','line-width':11},layout:L});
  map.addLayer({id:'sel',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':7},layout:L});
  map.addLayer({id:'sel-hit',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#000','line-width':26,'line-opacity':0.01},layout:L});
@@ -3380,6 +3398,10 @@ S.wps.filter(w=>!w.city).forEach(place);
 // ---------- mode conduite : le guidage lui-même est dans ride.js, ici l'écran, la carte, la voix et le GPS
 {
  let prevFix=null,on=false,v=null,core=null,cues=[],watch=null,simT=null,simF=1,lock=null,mk=null,follow=true,lastFix=0,tick=null,wasOff=false,wasWrong=false,ended=false,st=null,turnT=null;
+ // plan : le parcours préparé, jamais modifié ; path : son cœur ; cur : le trajet guidé, le même ou un chemin de retour cousu devant la suite (alors cur.L est la longueur du retour)
+ let plan=null,path=null,cur=null,planM=null,tries=0,backT=0,backId=0;
+ const arwSize=()=>{if(!mk)return;const k=Ride.arrowScale(map.getZoom()).toFixed(3);mk.getElement().firstElementChild.style.transform=`scale3d(${k},${k},${k})`};
+ map.on('zoom',arwSize);
  const kmTx=m=>m>=9950?`${Math.round(m/1000)} km`:m>=950?`${(m/1000).toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})} km`:`${m<100?Math.round(m/10)*10:Math.round(m/50)*50} m`;
  const kmSay=m=>m>=950?tx(Math.round(m/100)===10?'un kilomètre':'{n} kilomètres',{n:(Math.round(m/100)/10).toLocaleString(LOC)}):tx('{n} mètres',{n:m<100?Math.round(m/10)*10:Math.round(m/50)*50});
  // une étape calculée par l'app (soft 1) n'est pas un arrêt : on garde seulement sa manœuvre
@@ -3397,6 +3419,24 @@ S.wps.filter(w=>!w.city).forEach(place);
  async function wake(){try{if(on&&document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}return!!lock}
  document.addEventListener('visibilitychange',()=>{if(on)wake()});
  const vis=k=>['alt','sel-hit','bends'].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',k?'visible':'none')});
+ const slim=k=>{if(!map.getLayer('sel'))return;map.setLayoutProperty('sel-case','visibility',k?'none':'visible');map.setPaintProperty('sel','line-width',k?['interpolate',['linear'],['zoom'],7,1.8,12,2.5,17,4.5]:7);map.setPaintProperty('sel','line-color',k?'#0B5F66':['get','col'])};
+ const guide=()=>map.getSource('guide')?.setData(fc(on&&cur?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cur.pts}}]:[]));
+ const follow1=(c,from)=>{cur=c;cues=c.cues;core=Ride.core({...c,from});guide()};
+ // sorti du parcours : on calcule un chemin depuis la position, dans le sens de la marche, jusqu'à la suite du parcours, sans sauter d'arrêt
+ async function wayBack(){
+  const f=prevFix,s=st,id=++backId;backT=Date.now()+15000;
+  try{
+   const p=[f.lon,f.lat],stop=plan.cues.find(c=>c.k==='wp'&&c.m>(planM||0)+5)?.m??path.tot,m=Ride.target(path,p,planM,stop,tries++),q=path.at(m);
+   if(Ride.hav(p,q)>3e5)return;
+   const b=routeBody(v.preset&&v.preset.co?v.preset:PRESETS[1],{},[{lat:p[1],lon:p[0]},{lat:q[1],lon:q[0]}]),A=b.locations[0];
+   // la route où l'on se trouve est permise, même si les réglages l'évitent
+   delete A.search_filter;if(f.speed>2&&isFinite(f.heading)&&f.heading!=null){A.heading=Math.round(f.heading);A.heading_tolerance=60}
+   const t=(await api('route',b)).trip;if(!on||ended||id!==backId||!st.off)return;
+   const l=t.legs[0],pts=decode(l.shape),mans=l.maneuvers.filter(x=>x.type>6).map(x=>manOf(x,x.begin_shape_index));
+   follow1(Ride.join(plan,path,{pts,dur:t.summary.time,cues:rbRows({pts,mans,legsEnd:[]}).filter(r=>r.k==='man'&&r.type!==8)},m),0);
+   wasOff=false;say(tx('Nouveau chemin vers votre parcours.'),true);st=core.update({...prevFix});paint(st);
+  }catch(e){}
+ }
  function open(){
   v=variants[sel];if(!v||busy||aiBusy)return;
   if(stale)return toast(tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.'),5000);
@@ -3405,11 +3445,11 @@ S.wps.filter(w=>!w.city).forEach(place);
  function close(){$('ride').hidden=true}
  function start(isSim){
   if(!isSim&&!navigator.geolocation)return toast(tx('Ce navigateur ne donne pas accès à la position.'));
-  cues=toCues(v);core=Ride.core({pts:v.pts,cues,dur:v.dur});on=true;follow=true;wasOff=wasWrong=ended=false;st=prevFix=null;lastFix=Date.now();
+  plan={pts:v.pts,cues:toCues(v),dur:v.dur};path=Ride.core(plan);planM=null;tries=backT=0;backId++;on=true;follow1(plan);follow=true;wasOff=wasWrong=ended=false;st=prevFix=null;lastFix=Date.now();
   document.body.classList.add('ride');$('rd-pre').hidden=true;$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=false;document.body.classList.toggle('rdbig',!!S.rideBig);$('rd-center').hidden=true;$('rd-x1').hidden=!isSim;voiceUI();
   $('rd-top').className='';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Recherche de votre position…');$('rd-road').textContent='';$('rd-then').hidden=true;
   $('rd-spd').textContent='0';$('rd-left').textContent=kmTx(v.dist*1000);$('rd-to').textContent=$('rd-eta').textContent=$('rd-time').textContent='';
-  vis(false);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  vis(false);slim(true);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   // la première phrase part au toucher : l'iPhone n'autorise la voix qu'à cette condition
   say(tx(isSim?'Simulation':'Mode conduite'),true);
   wake().then(ok=>{if(on&&!ok)toast(tx('Cet appareil ne permet pas de garder l’écran allumé : allongez la mise en veille dans ses réglages.'),9000)});
@@ -3419,7 +3459,7 @@ S.wps.filter(w=>!w.city).forEach(place);
  }
  function stop(){
   on=false;if(watch!=null)navigator.geolocation.clearWatch(watch);clearInterval(simT);clearInterval(tick);clearTimeout(turnT);watch=simT=tick=null;try{synth&&synth.cancel();lock&&lock.release()}catch(e){}lock=null;
-  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=$('rd-center').hidden=true;vis(true);map.getSource('drg')?.setData(fc([]));
+  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=$('rd-center').hidden=true;vis(true);slim(false);guide();backId++;map.getSource('drg')?.setData(fc([]));
   if(mapOK){map.stop();map.jumpTo({pitch:0,bearing:0});map.resize();setTimeout(fitAll,50)}
  }
  function lost(){$('rd-top').className='off';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Signal GPS perdu');$('rd-road').textContent=tx('Suivez la route en attendant.');$('rd-then').hidden=true}
@@ -3427,7 +3467,17 @@ S.wps.filter(w=>!w.city).forEach(place);
  function onFix(f,quiet){
   if(!on||ended)return;lastFix=Date.now();
   const p=prevFix;if(p&&f.t>p.t&&f.t-p.t<10000){const d=Ride.hav([p.lon,p.lat],[f.lon,f.lat]);if(f.speed==null||f.speed<0)f.speed=d/((f.t-p.t)/1000);if((f.heading==null||!isFinite(f.heading))&&d>8)f.heading=Ride.bearing([p.lon,p.lat],[f.lon,f.lat])}
-  prevFix=f;st=core.update(f);const s=st,a=core.speak(s);
+  prevFix=f;st=core.update(f);
+  if(!st.off&&!st.weak){
+   if(!cur.L)planM=st.m;
+   else if(st.m>cur.L){planM=cur.m+st.m-cur.L;if(!cur.back){cur.back=1;tries=0;say(tx('Parcours retrouvé.'),true)}}
+  }else if(cur.L&&!st.weak){
+   // le motard a rejoint le parcours par un autre chemin : on reprend le tracé préparé, sans sauter d'arrêt
+   const stop=plan.cues.find(c=>c.k==='wp'&&c.m>(planM||0)+5)?.m??path.tot,x=path.near([f.lon,f.lat],planM||0,stop);
+   if(x.d<30){planM=x.m;tries=0;backId++;follow1(plan,x.m);st=core.update(f);wasOff=true}
+  }
+  const s=st,a=core.speak(s);
+  if(s.off&&!simT&&Date.now()>backT)wayBack();
   if(s.off&&!wasOff){if(s.away<3000)say(tx('Vous êtes sorti du parcours.'),true);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   if(!s.off&&wasOff)say(tx('Parcours retrouvé.'),true);
   if(s.wrong&&!wasWrong)say(tx('Vous roulez dans le sens inverse du parcours.'),true);
@@ -3442,17 +3492,17 @@ S.wps.filter(w=>!w.city).forEach(place);
   else if(s.off){
    const rot=s.toBack-(s.head!=null?s.head:mapOK?map.getBearing():0);
    $('rd-tul').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12L80 84L50 68L20 84Z" fill="#8B2421" transform="rotate(${Math.round(rot)} 50 50)"/></svg>`;
-   $('rd-dist').textContent=kmTx(s.away);$('rd-man').textContent=tx('Hors du parcours');$('rd-road').textContent=tx('La flèche montre le tracé, à vol d’oiseau.');$('rd-then').hidden=true;
+   $('rd-dist').textContent=kmTx(s.away);$('rd-man').textContent=tx('Hors du parcours');$('rd-road').textContent=tx('Calcul d’un chemin de retour… La flèche montre le tracé, à vol d’oiseau.');$('rd-then').hidden=true;
   }else if(s.wrong){$('rd-tul').innerHTML=ico('arrow-back-up');$('rd-dist').textContent=tx('Sens inverse');$('rd-man').textContent=tx('Faites demi-tour dès que c’est possible et autorisé.');$('rd-road').textContent='';$('rd-then').hidden=true}
   else{
    $('rd-tul').innerHTML=tulip(s.cue.k==='man'&&s.cue.type!==26?{...s.cue,rel:Math.max(-140,Math.min(140,s.cue.rel))}:s.cue);$('rd-dist').textContent=kmTx(s.dist);$('rd-man').textContent=cueT(s.cue);$('rd-road').textContent=s.weak?tx('Signal GPS faible'):cueSub(s.cue);
    const th=s.after&&s.gap<=500;$('rd-then').hidden=!th;if(th)$('rd-then').innerHTML=`<span class="full">${esc(tx('Puis : {t}',{t:`${cueT(s.after)} (${kmTx(s.gap)})`}))}</span><span class="mini">${tx('Puis')}${tulip(s.after)}<b>${kmTx(s.gap)}</b></span>`;
   }
   // but affiché : la prochaine nuit s'il y en a une, sinon l'arrivée
-  const goal=cues.slice(s.k).find(c=>c.last||c.k==='wp'&&c.w.kind==='night'),left=Math.max(0,goal.m-s.m),sec=v.dur*left/core.tot,d=new Date(Date.now()+sec*1000);
+  const goal=cues.slice(s.k).find(c=>c.last||c.k==='wp'&&c.w.kind==='night'),left=Math.max(0,goal.m-s.m),sec=cur.dur*left/core.tot,d=new Date(Date.now()+sec*1000);
   $('rd-spd').textContent=Math.round(s.speed*3.6);$('rd-left').textContent=kmTx(left);$('rd-to').textContent=goal.w.name;$('rd-eta').textContent=d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});$('rd-time').textContent=fmtT(sec);
   if(!mapOK)return;
-  if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML=Ride.arrow(S.arw);mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map)}
+  if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML=`<div>${Ride.arrow(S.arw)}</div>`;mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map);arwSize()}
   mk.setLngLat(s.pos);if(s.head!=null)mk.setRotation(s.head);
   map.getSource('drg')?.setData(fc(s.off?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[s.pos,s.back]}}]:[]));
   if(follow)cam(s,900);
