@@ -371,10 +371,10 @@ nav button{font-size:13px;padding:10px 2px}
  /* la carte d'abord : boutons en colonne à droite, réglages repliés, recherche réduite à sa loupe dès que le trajet a un départ et une arrivée (w2) */
  .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
  .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}body.mopen .maplibregl-ctrl-top-right .mopt{display:block}
- .maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0;color:#1d2a36}.mopt .ic{width:22px!important;height:22px!important}
+ .maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0;background-color:var(--bg);color:var(--ink)!important}.mopt .ic{width:22px!important;height:22px!important}
  /* la rangée ouverte prend la place des pastilles : rien ne doit la recouvrir */
  body.mopen #mcards{display:none}
- .mset{display:block;border-radius:12px;overflow:hidden}.mset button{width:44px!important;height:44px!important;min-height:0;padding:0;display:grid!important;place-items:center;color:#1d2a36}.mset button .ic{width:22px;height:22px;margin:0}
+ .mset{display:block;border-radius:12px;overflow:hidden}.mset button{width:44px!important;height:44px!important;min-height:0;padding:0;display:grid!important;place-items:center;background:var(--bg);color:var(--ink)}.mset button .ic{width:22px;height:22px;margin:0}
  .mset button[aria-expanded=true],.mset button[aria-expanded=true]:hover{background:var(--blue);color:#fff}
  #mcards{pointer-events:none}#mcards>*{pointer-events:auto}
  #fab{bottom:auto;right:10px;left:auto;top:calc(120px + env(safe-area-inset-top));gap:6px}
@@ -747,9 +747,9 @@ map.on('style.load',()=>{
  const L={'line-cap':'round','line-join':'round'};
  map.addLayer({id:'alt',type:'line',source:'vars',filter:['!=',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':4,'line-opacity':.7},layout:L});
  // mode conduite : le trajet guidé en rose, le parcours préparé en trait fin par-dessus
- map.addSource('guide',{type:'geojson',data:fc([])});const lab=map.getStyle().layers.find(l=>l.type==='symbol')?.id;const GW=(a,b,c)=>['interpolate',['linear'],['zoom'],7,a,12,b,17,c];
- map.addLayer({id:'guide-case',type:'line',source:'guide',paint:{'line-color':'#9C1FA8','line-width':GW(7,12,22)},layout:L},lab);
- map.addLayer({id:'guide',type:'line',source:'guide',paint:{'line-color':'#E65AF0','line-width':GW(5,9,18)},layout:L},lab);
+ map.addSource('guide',{type:'geojson',data:fc([])});const lab=map.getStyle().layers.find(l=>l.type==='symbol')?.id;const GW=(a,b,c)=>['interpolate',['linear'],['zoom'],8,a,13,b,17,c];
+ map.addLayer({id:'guide-case',type:'line',source:'guide',paint:{'line-color':'#9C1FA8','line-width':GW(4.5,6.2,9)},layout:L},lab);
+ map.addLayer({id:'guide',type:'line',source:'guide',paint:{'line-color':'#E65AF0','line-width':GW(3,4.5,7)},layout:L},lab);
  map.addLayer({id:'sel-case',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#fff','line-width':11},layout:L});
  map.addLayer({id:'sel',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':['get','col'],'line-width':7},layout:L});
  map.addLayer({id:'sel-hit',type:'line',source:'vars',filter:['==',['get','sel'],1],paint:{'line-color':'#000','line-width':26,'line-opacity':0.01},layout:L});
@@ -3410,7 +3410,7 @@ S.wps.filter(w=>!w.city).forEach(place);
  async function wake(){try{if(on&&document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}return!!lock}
  document.addEventListener('visibilitychange',()=>{if(on)wake()});
  const vis=k=>['alt','sel-hit','bends'].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',k?'visible':'none')});
- const slim=k=>{if(!map.getLayer('sel'))return;map.setLayoutProperty('sel-case','visibility',k?'none':'visible');map.setPaintProperty('sel','line-width',k?['interpolate',['linear'],['zoom'],7,1.8,12,2.5,17,4.5]:7);map.setPaintProperty('sel','line-color',k?'#0B5F66':['get','col'])};
+ const slim=k=>{if(!map.getLayer('sel'))return;map.setLayoutProperty('sel-case','visibility',k?'none':'visible');map.setPaintProperty('sel','line-width',k?['interpolate',['linear'],['zoom'],8,1.2,13,1.6,17,2.2]:7);map.setPaintProperty('sel','line-color',k?'#0B5F66':['get','col'])};
  const guide=()=>map.getSource('guide')?.setData(fc(on&&cur?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cur.pts}}]:[]));
  const follow1=(c,from)=>{cur=c;cues=c.cues;core=Ride.core({...c,from});guide()};
  // sorti du parcours : on calcule un chemin depuis la position, dans le sens de la marche, jusqu'à la suite du parcours, sans sauter d'arrêt
