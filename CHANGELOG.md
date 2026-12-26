@@ -4,6 +4,19 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.7.0] — 2026-12-26
+
+### Ajouté
+- Mode conduite : le trajet guidé est en rose, d'une largeur qui suit le zoom et sous les noms de rues ; le parcours préparé reste visible en trait fin par-dessus.
+- Mode conduite : en cas d'écart, l'app calcule un chemin de retour depuis la position, sans sauter d'arrêt. Le rose le suit et le guidage continue ; le parcours préparé n'est pas modifié. Sans réseau, la flèche vers le tracé reste affichée.
+
+### Modifié
+- Le fond « Paysage (essai) » s'appelle maintenant « Paysage ».
+- Flèche de position plus petite, dont la taille suit le zoom de la carte ; anneau translucide.
+
+### Corrigé
+- Téléphone : le menu du fond de carte, du thème et de la langue était illisible en thème sombre et se fermait quand on touchait un choix. Les icônes suivent maintenant le thème clair ou foncé et restent ouvertes.
+
 ## [1.6.0] — 2026-12-26
 
 ### Modifié
