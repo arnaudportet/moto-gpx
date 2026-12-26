@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.9.0] — 2026-12-26
+
+### Ajouté
+- Compte : le trajet en cours passe d'un appareil à l'autre. Le dernier modifié est proposé sur les autres (« Reprendre ici » ou « Garder le mien ») ; rien n'est remplacé sans accord, et « Annuler » rend l'ancien trajet.
+
+### Corrigé
+- Un iPad sous Safari était nommé « Mac » dans la liste des appareils.
+
 ## [1.8.3] — 2026-12-26
 
 ### Modifié

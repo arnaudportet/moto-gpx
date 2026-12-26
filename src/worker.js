@@ -393,25 +393,33 @@ async function api(req, env, route, url) {
     // ---------- données : adresses favorites (fav), parcours (route), motos (bike), goûts (taste) et réglages personnels (pref)
     case 'GET items': {
       const u = need();
-      const r = await db.prepare('SELECT kind, key, data, updated FROM items WHERE user_id=?').bind(u.id).all();
+      const r = await db.prepare("SELECT kind, key, data, updated FROM items WHERE user_id=? AND NOT (kind='pref' AND key='trip')").bind(u.id).all();
       return json({ user: u.email, items: r.results.map(x => ({ kind: x.kind, key: x.key, updated: x.updated, data: JSON.parse(x.data) })) });
+    }
+    // trajet en cours : renvoyé seulement s'il est plus récent que « since » et vient d'un autre appareil
+    case 'GET trip': {
+      const u = need();
+      const r = await db.prepare("SELECT data, updated FROM items WHERE user_id=? AND kind='pref' AND key='trip' AND updated>?").bind(u.id, Number(url.searchParams.get('since')) || 0).first();
+      if (!r) return json({});
+      const data = JSON.parse(r.data);
+      return json(data.dev === url.searchParams.get('dev') ? { updated: r.updated } : { updated: r.updated, data });
     }
     case 'PUT items': {
       const u = need();
       // la page croit être sur un autre compte (changement dans un autre onglet) : ne rien écrire
       if (body.who && body.who !== u.email) throw new Http(409, 'Le compte connecté a changé');
       const list = Array.isArray(body.items) ? body.items.slice(0, 500) : [];
-      const st = [];
+      const st = [], t = now();
       for (const it of list) {
         if (!['fav', 'route', 'bike', 'taste', 'pref'].includes(it.kind) || typeof it.key !== 'string' || !it.key || it.key.length > 300) throw new Http(400, 'Élément invalide');
         if (it.data == null) { st.push(db.prepare('DELETE FROM items WHERE user_id=? AND kind=? AND key=?').bind(u.id, it.kind, it.key)); continue; }
         const data = JSON.stringify(it.data);
         if (data.length > MAX_ITEM) throw new Http(413, 'Parcours trop volumineux pour être synchronisé');
         st.push(db.prepare('INSERT INTO items (user_id, kind, key, data, updated) VALUES (?,?,?,?,?) ON CONFLICT(user_id, kind, key) DO UPDATE SET data=excluded.data, updated=excluded.updated')
-          .bind(u.id, it.kind, it.key, data, now()));
+          .bind(u.id, it.kind, it.key, data, t));
       }
       if (st.length) await db.batch(st);
-      return json({ ok: true, n: st.length });
+      return json({ ok: true, n: st.length, t });
     }
   }
   throw new Http(404, 'Inconnu');

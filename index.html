@@ -308,6 +308,9 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #legend div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 #legend span{overflow:hidden;text-overflow:ellipsis}
 #legend i{display:inline-block;width:26px;flex:none;border-radius:3px}
+#trip-ask{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top) + var(--bh));width:min(420px,calc(100vw - 20px));display:grid;gap:10px;padding:14px 16px;border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 6px 28px #0006}
+@media(min-width:761px){#trip-ask{left:412px;transform:none}body.fold #trip-ask{left:32px}}
+#trip-ask[hidden],body.ride #trip-ask,body.calc-busy #trip-ask,body.ai-busy #trip-ask{display:none}#trip-ask p{margin:0;display:grid;gap:2px}#trip-ask b{font-size:16px}#trip-ask span{font-size:14px;color:var(--mute)}#trip-ask .row{margin:0}#trip-ask button{flex:1;min-height:46px}
 #toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top) + var(--bh));background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 4px 16px #0005}
 #toast[hidden]{display:none}#toast button{margin-left:12px;min-height:36px;padding:4px 14px;background:var(--sky);border:0;color:#14273a;font-size:14px}
 .me{width:18px;height:18px;border-radius:50%;background:#2D6CB0;border:3px solid #fff;box-shadow:0 0 0 6px #2d6cb055}
@@ -442,6 +445,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
  <form id="sform" role="search"><input id="q" type="search" placeholder="Adresse, ville, col…" autocomplete="off" enterkeyhint="search" aria-label="Chercher une adresse ou un lieu"><button aria-label="Chercher" class="icb" data-ic="search"></button></form>
  <ul id="sres"></ul>
 </div>
+<div id="trip-ask" role="dialog" aria-labelledby="ta-t" hidden></div>
 <div id="calc" hidden role="status" aria-live="polite"><div><i></i><span><b></b><small></small></span></div></div>
 <div id="b3" role="group" aria-label="Lieux les plus proches"></div>
 <div id="poi" role="dialog" aria-label="Lieux" hidden></div>
@@ -679,7 +683,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.8.3';
+const APP_VERSION='1.9.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2757,11 +2761,15 @@ $('routes').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('.fm
 };
 function openRoute(x){
  closeCard();if(!viewOnly)mark(tx('parcours ouvert'));
- S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;S.nameManual=true;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
- planKey=planKeyNow();variants=[unpackV(x.v)];sel=0;picked=true;
- repaint.forEach(f=>f());avoidNote();optBoxes();$('g-name').value=S.name;
- renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();$('rt-status').innerHTML='<p class="status">'+tx('Parcours enregistré rechargé. Recalculez pour obtenir de nouvelles variantes.')+'</p>';
+ S.nameManual=true;putTrip(x);$('rt-status').innerHTML='<p class="status">'+tx('Parcours enregistré rechargé. Recalculez pour obtenir de nouvelles variantes.')+'</p>';
  tab('t-gpx');fitAll();toast(tx('Parcours « {name} » chargé.',{name:x.name}),2500);
+}
+// remplace le trajet affiché par x (étapes, réglages, et la variante choisie si elle est connue)
+function putTrip(x){
+ S.wps=x.wps.map(w=>({...w}));S.crit=x.crit;S.avoid=x.avoid;S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
+ planKey=planKeyNow();stale=!!x.stale;if(detMk){detMk.remove();detMk=null}variants=x.v?[unpackV(x.v)]:[];imported=variants[0]&&variants[0].imported?variants[0]:null;sel=x.v?0:-1;picked=!!x.v;
+ repaint.forEach(f=>f());avoidNote();optBoxes();$('g-name').value=S.name||'';
+ renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
  const v=variants[0];if(v&&!v.an&&!v.far){analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();detLoad()}).catch(()=>{})}
 }
 
@@ -2797,7 +2805,7 @@ async function call(path,body,method){
 }
 let swa;
 function loadSWA(){return swa||(swa=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/@simplewebauthn/browser@14.2.0/dist/bundle/index.umd.min.js';s.onload=()=>res(window.SimpleWebAuthnBrowser);s.onerror=()=>{swa=null;rej(new Error('module de connexion introuvable'))};document.head.append(s)}))}
-function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'Linux':'Appareil';const br=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return os+(br?' · '+br:'')}
+function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'Linux':'Appareil';const br=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return os+(br?' · '+br:'')}
 const passErr=e=>e&&e.name==='NotAllowedError'?tx('Opération annulée ou délai dépassé.'):e&&e.name==='InvalidStateError'?tx('Cet appareil a déjà une passkey pour ce compte : utilisez « Me connecter ».'):(e&&e.message)||String(e);
 async function acctDo(kind){
  const em=($('ac-email')||{}).value?.trim()||'';
@@ -2821,7 +2829,7 @@ const dropSets=()=>ldel(FAV,ROUTES,GAR,TAS);
 // trajet en cours, annulations, recherches récentes et conversation : effacés quand on change de compte
 function wipeTrip(){
  if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';delete S.poi3;b3Load();changed();undoUI()}
- aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';ldel(LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
+ aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';tripHide();ldel(TRIP,LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
 }
 function claim(email){
  const sy=lget(SYNC),ow=lget(OWN)||sy;
@@ -2901,7 +2909,45 @@ async function acctInit(){
  else if(lget(SYNC)){dropSets();ldel(SYNC);showSets();toast(tx('Connexion expirée : reconnectez-vous pour retrouver vos favoris.'),7000)}
  renderAcct();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)acctInit()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return tripPush();if(acct)acctInit().then(tripPull)});
+
+// ---------- trajet en cours, d'un appareil à l'autre d'un même compte : le dernier modifié fait foi, mais rien n'est remplacé ici sans un toucher.
+// TRIP = {k : trajet déjà partagé ou volontairement gardé pour cet appareil, seen : version du compte déjà traitée}
+const TRIP='motogpx.trip',DEV='motogpx.dev';
+const devId=(()=>{let d=lget(DEV);if(!d){d=Math.random().toString(36).slice(2,12);lset(DEV,d)}return d})();
+let tripNew=null,tripAt='',tripBusy=false,tripLast='',tripN=0;
+const tripMem=()=>{try{return JSON.parse(lget(TRIP))||{}}catch(e){return{}}},tripSet=o=>lset(TRIP,JSON.stringify({...tripMem(),...o}));
+// ce qui compte comme une modification : les étapes, les réglages et la variante choisie ; ni les noms trouvés après coup, ni l'analyse
+function tripKey(){const v=variants[sel],o=S.opts;return JSON.stringify([S.wps.map(w=>[w.lat,w.lon,w.kind||'',w.dep||'',w.st||'']),S.dep||'',S.crit,S.avoid,Object.keys(o).sort().map(k=>[k,o[k]]),v?[v.preset&&v.preset.id,Math.round(v.dist*10),v.pts.length]:0])}
+const tripOK=()=>!!acct&&apiOK&&!viewOnly&&!busy&&!aiBusy&&!hold&&!document.body.classList.contains('ride');
+async function tripPush(){
+ if(!tripOK()||tripBusy||S.wps.length<2)return;const k=tripKey(),m=tripMem();
+ // une proposition est affichée : seule une nouvelle modification faite ici reprend la main
+ if(k===m.k||tripNew&&k===tripAt)return;
+ tripBusy=true;const v=variants[sel],who=acct.email;
+ try{const d=await call('items',{who,items:[{kind:'pref',key:'trip',data:{id:'trip',dev:devId,on:devName().split(' · ')[0],k,wps:S.wps,dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:S.opts,dens:S.dens,name:S.name||'',man:!!S.nameManual,stale,v:v?packLite(v):null}}]},'PUT');
+  if(acct&&acct.email===who){tripHide();tripSet({k,seen:d.t||Date.now()})}
+ }catch(e){}finally{tripBusy=false}
+}
+async function tripPull(){
+ if(!tripOK()||tripBusy)return;tripBusy=true;const who=acct.email;
+ try{const m=tripMem(),d=await call('trip?dev='+devId+'&since='+(tripNew?tripNew.at:m.seen||0));
+  if(!acct||acct.email!==who||!tripOK()||!d.data)return;
+  const x=d.data;if(x.k===tripKey())return tripHide(),tripSet({k:x.k,seen:d.updated});
+  tripNew={...x,at:d.updated};tripAt=tripKey();tripAsk();
+ }catch(e){}finally{tripBusy=false}
+}
+function tripHide(){tripNew=null;$('trip-ask').hidden=true}
+function tripAsk(){const x=tripNew,b=$('trip-ask'),d=new Date(x.at),W=x.wps,nm=w=>esc(String(w.name||'').split(',')[0]);
+ const when=(d.toDateString()===new Date().toDateString()?'':d.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+ b.innerHTML=`<p><b id="ta-t">${esc(tx('Trajet modifié sur {d}',{d:x.on}))}</b><span>${nm(W[0])} – ${nm(W[W.length-1])}${x.v?` · ${x.v.dist.toFixed(0)} km`:''} · ${when}</span></p><div class="row"><button type="button" class="pri">${tx('Reprendre ici')}</button><button type="button">${S.wps.length<2?tx('Ignorer'):tx('Garder le mien')}</button></div>`;
+ const[y,n]=b.querySelectorAll('button');y.onclick=tripTake;n.onclick=()=>{tripSet({k:tripKey(),seen:x.at});tripHide()};b.hidden=false}
+function tripTake(){const x=tripNew;if(!x||!tripOK())return;tripHide();closeCard();const had=S.wps.length>1;mark(tx('trajet repris'));
+ S.nameManual=!!x.man;putTrip(x);$('rt-status').innerHTML='';peek();fitAll();tripSet({k:tripKey(),seen:x.at});
+ toast(tx('Trajet repris de {d}.',{d:x.on}),6000,had?()=>{undo();tripSet({k:tripKey()})}:null);
+ const v=variants[0];if(v&&!v.an&&!v.far)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();detLoad()}).catch(()=>{})}
+// toutes les 4 s : envoi dès que le trajet ne bouge plus ; toutes les 24 s : regarde si un autre appareil l'a modifié
+setInterval(()=>{if(document.hidden||!tripOK())return;const k=tripKey(),still=k===tripLast;tripLast=k;if(tripN++%6===0)tripPull().then(()=>{if(still)tripPush()});else if(still)tripPush()},4000);
 
 // ---------- assistant IA : un LLM open source (Workers AI, via le Worker) pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AICONS='motogpx.aiconsent',AIMOD='motogpx.aimodel2';
