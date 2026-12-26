@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+### Modifié
+- Téléphone, préparation du trajet : la carte d'abord. La recherche se réduit à sa loupe dès qu'il y a un départ et une arrivée, le thème, la langue et le fond de carte se rangent derrière un bouton, les autres boutons passent en colonne à droite, le panneau du bas est plus fin.
+- Téléphone, mode conduite : bandeau du haut deux fois moins haut (un toucher l'agrandit), barre du bas plus fine.
+- Nouvelle flèche de position en relief, avec un anneau, qui garde son volume quand la carte tourne.
+
+### Ajouté
+- Mode conduite : « + » et « − », ou deux doigts, règlent la zone affichée. Le réglage est gardé.
+
 ## [1.5.0] — 2026-12-26
 
 ### Ajouté

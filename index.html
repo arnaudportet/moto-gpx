@@ -20,7 +20,7 @@
  --blue:#2D6CB0;
  --bg:light-dark(#ffffff,#18212b);--ink:light-dark(#1d2a36,#e8eef4);--mute:light-dark(#5b6876,#9fb0c0);
  --line:light-dark(#d9e3ee,#2d3a48);--soft:light-dark(#edf3fa,#222e3b);--tint:light-dark(#e1edf9,#243549);
- --sheet-peek:calc(132px + env(safe-area-inset-bottom));
+ --sheet-peek:calc(110px + env(safe-area-inset-bottom));
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -75,9 +75,23 @@ body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-
 #rd-bot .k{flex:1 1 0;display:grid;line-height:1.15}#rd-bot .k b{font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}#rd-bot .k small{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rd-bot button{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;background:#ffffff1f;border:0;color:#fff;font-size:18px}#rd-bot button .ic{width:28px;height:28px;margin:0}#rd-quit{background:var(--wine)!important}
 #rd-center{position:fixed;z-index:8;right:12px;bottom:calc(var(--rb) + 48px);min-height:60px;padding:0 18px;font-size:17px;background:var(--blue);border:0;color:#fff;box-shadow:0 3px 14px #0005}
-.rdpos{width:44px;height:44px}.rdpos svg{display:block}
+.rdpos{width:96px;height:96px;transform-style:preserve-3d}.rdpos svg{position:absolute;inset:0;display:block;overflow:visible}
 @media(max-width:430px){#rd-bot{gap:7px;padding-left:10px;padding-right:10px}#rd-bot .k{flex:1 1 auto}#rd-bot .k:first-child{flex:0 0 auto}#rd-bot .k b{font-size:20px}#rd-bot .k small{max-width:84px}#rd-bot button{width:50px}#rd-dist{font-size:38px}#rd-man{font-size:20px}#rd-tul{width:92px;height:92px}#rd-tul>svg,#rd-tul>div>svg{width:86px;height:86px}}
-@media(max-height:480px){body.ride{--rb:calc(72px + env(safe-area-inset-bottom))}#rd-top{right:auto;width:min(46vw,420px)}#rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}#rd-top{left:max(10px,env(safe-area-inset-left))}}
+ #rd-then .mini{display:none}
+#rd-zoom{position:fixed;z-index:8;right:10px;bottom:calc(var(--rb) + 46px);display:grid;gap:8px}#rd-zoom button{width:52px;height:52px;padding:0;display:grid;place-items:center;border:0;border-radius:16px;background:#1d2a36e0;color:#fff;box-shadow:0 2px 10px #0004;font-size:30px;font-weight:500;line-height:1}
+/* petit écran : la carte d'abord. Le bandeau tient sur une rangée ; un toucher l'agrandit (rdbig) */
+@media(max-width:760px),(max-height:480px){
+ #rd-top{cursor:pointer}
+ body:not(.rdbig) #rd-top{grid-template-columns:auto 1fr auto;gap:0 10px;padding:7px;border-radius:16px;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top))}
+ body:not(.rdbig) #rd-tul{width:62px;height:62px;border-radius:11px}body:not(.rdbig) :is(#rd-tul>svg,#rd-tul>div>svg){width:58px;height:58px}
+ body:not(.rdbig) #rd-txt{line-height:1.1}body:not(.rdbig) #rd-dist{font-size:27px}body:not(.rdbig) #rd-man{font-size:17px}body:not(.rdbig) #rd-road{font-size:14px;-webkit-line-clamp:1}body:not(.rdbig) #rd-top.off #rd-road{-webkit-line-clamp:2}
+ body:not(.rdbig) #rd-then{grid-column:auto;border:0;border-left:1px solid #ffffff40;padding:0 3px 0 9px;font-size:13px;text-align:center}
+ body:not(.rdbig) #rd-then .full{display:none}body:not(.rdbig) #rd-then .mini{display:grid;justify-items:center;line-height:1.1}#rd-then .mini svg{width:32px;height:32px;background:#fff;border-radius:7px;margin:2px 0}
+ body.ride{--rb:calc(58px + env(safe-area-inset-bottom))}
+ #rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot button{height:46px;width:48px;border-radius:12px}
+ #rd-center{right:auto;left:10px;bottom:calc(var(--rb) + 12px);min-height:50px;font-size:16px}
+}
+@media(max-height:480px){body.ride{--rb:calc(56px + env(safe-area-inset-bottom))}#rd-zoom{bottom:calc(var(--rb) + 12px);right:calc(48px + env(safe-area-inset-right))}#rd-top{right:auto;width:min(46vw,420px)}#rd-bot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#rd-bot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}#rd-top{left:max(10px,env(safe-area-inset-left))}}
 /* recherche flottante */
 #sbar{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));left:412px;width:min(420px,calc(100vw - 480px))}
 #sform{display:flex;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #0003;overflow:hidden}
@@ -339,6 +353,7 @@ nav button{font-size:13px;padding:10px 2px}
 .maplibregl-popup-content .maplibregl-popup-close-button:hover{background:#d9e3ee;color:#1d2a36}
 .maplibregl-popup-content button:not(.maplibregl-popup-close-button){display:block;width:100%;text-align:center;min-height:36px;padding:6px 10px;margin-top:6px;background:var(--wine);color:#fff;border:0;font-size:13px}
 .maplibregl-popup-content button.fv{background:#2D6CB0}
+.mset{display:none}
 /* téléphone : carte plein écran, panneau glissant en bas */
 @media(max-width:760px){
  #map{inset:0}
@@ -346,22 +361,32 @@ nav button{font-size:13px;padding:10px 2px}
  aside{top:auto;width:auto;right:0;height:var(--sh,var(--sheet-peek));border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0003;transition:height .22s ease;overflow:hidden}
  aside.drag{transition:none}
  #fold{display:none}
- #grab{display:block;width:100%;height:24px;border:0;background:var(--navy);border-radius:0;min-height:0;padding:0;touch-action:none;cursor:grab}
- #grab::after{content:"";display:block;width:48px;height:5px;border-radius:3px;background:#ffffffb0;margin:9px auto 0}
+ #grab{display:block;width:100%;height:16px;border:0;background:var(--navy);border-radius:0;min-height:0;padding:0;touch-action:none;cursor:grab}
+ #grab::after{content:"";display:block;width:48px;height:5px;border-radius:3px;background:#ffffffb0;margin:6px auto 0}
  #grab,#peek,nav{flex:none}
  .pane{flex:1 1 0;min-height:0}
- #peek{padding:4px 14px 10px;touch-action:none;cursor:grab}
- .maplibregl-ctrl-top-right{top:calc(64px + env(safe-area-inset-top))}
- #fab{bottom:auto;right:auto;left:10px;top:calc(70px + env(safe-area-inset-top));flex-direction:row}
- #fab button{min-height:40px;padding:6px 10px;white-space:nowrap}#fab .t{display:none}
- #mcards{left:10px;bottom:auto;top:calc(116px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;max-width:calc(100vw - 80px)}
+ #peek{padding:1px 14px 5px;touch-action:none;cursor:grab}#pk-logo{width:32px;height:32px}#peek b{font-size:16px}#peek small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ nav button{padding:4px 2px 5px;font-size:12px;gap:0;min-height:48px}
+ /* la carte d'abord : boutons en colonne à droite, réglages repliés, recherche réduite à sa loupe dès que le trajet a un départ et une arrivée (w2) */
+ .maplibregl-ctrl-top-right{top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:6px;padding-right:10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0;float:none}
+ .maplibregl-ctrl-top-right .maplibregl-ctrl:not(.mset){display:none}body.mopen .maplibregl-ctrl-top-right .mopt{display:block}
+ .mset{display:block}
+ .mset,.maplibregl-ctrl-top-right .mopt{border-radius:12px;overflow:hidden}.mset button,.maplibregl-ctrl-top-right .mopt>*{width:44px!important;height:44px!important;min-height:0}
+ .mset button[aria-expanded=true]{background:var(--blue);color:#fff}
+ #fab{bottom:auto;right:10px;left:auto;top:calc(120px + env(safe-area-inset-top));gap:6px}
+ #fab button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center}#fab button[hidden]{display:none}#fab .t{display:none}#fab button .ic{margin:0}
+ #mcards{left:10px;bottom:auto;top:calc(70px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;max-width:calc(100vw - 74px)}
+ body.w2:not(.srch) #q{display:none}body.w2:not(.srch) #sbar{right:auto}body.w2:not(.srch) #sform button{min-width:44px;width:44px;height:44px;min-height:0;padding:0}
+ body.w2:not(.srch) .maplibregl-ctrl-top-right{top:calc(10px + env(safe-area-inset-top))}body.w2:not(.srch) #fab{top:calc(60px + env(safe-area-inset-top))}
+ body.w2:not(.srch) #mcards{top:calc(10px + env(safe-area-inset-top));left:62px;max-width:calc(100vw - 124px)}
+ body.calc-busy #sform,body.calc-busy #mcards{display:none}body.calc-busy #sbar{right:62px!important}
+ #calc{margin:0;padding:8px 12px;border-width:1.5px;font-size:13px}body.w2:not(.srch) #calc.ok{position:absolute;left:52px;top:0;white-space:nowrap;z-index:1}#calc small{display:none}#calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calc i{width:12px;height:12px}
  #legend .mleg{border-top:0;margin-top:0;padding-top:0}#legend .mleg>summary{font-weight:600;color:light-dark(#2D6CB0,#7EB0E2);cursor:pointer;display:flex;align-items:center;gap:4px;list-style:none}#legend .mleg>summary .ic{width:14px;height:14px}#legend .mleg[open]{max-height:45vh;overflow:auto}#legend .mleg[open]>summary{margin-bottom:4px}#legend .mleg details{border:0;padding:0;margin:0}#legend .mleg details>summary{display:none}
  #legend{font-size:11px;padding:5px 8px;max-width:230px;opacity:.94}
  #elev{width:min(230px,calc(100vw - 80px));padding:5px 8px;font-size:11px;opacity:.96}
  #legend i{width:18px}
  #card,body.fold #card{left:0;right:0;bottom:0;width:auto;max-height:76dvh;border-radius:20px 20px 0 0;padding:4px 14px calc(14px + env(safe-area-inset-bottom))}body.card-on #mcards{visibility:visible}
  #card .cgrab{display:block;height:20px;margin:0 -14px;touch-action:none;cursor:grab}#card .cgrab::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:7px auto 0;position:relative;top:7px}
- #fab #undo,#fab #redo{padding:6px 12px}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style>
@@ -376,7 +401,7 @@ nav button{font-size:13px;padding:10px 2px}
 <div id="fab">
  <button id="undo" data-ic="arrow-back-up" aria-label="Annuler" hidden><span class="t">Annuler</span></button>
  <button id="redo" data-ic="arrow-forward-up" aria-label="Rétablir" hidden></button>
- <button id="add-mode" data-ic="map-pin-plus" aria-pressed="false" title="Ajouter une étape dès le toucher, sans ouvrir la fiche du lieu">Ajout direct</button>
+ <button id="add-mode" data-ic="map-pin-plus" aria-pressed="false" title="Ajouter une étape dès le toucher, sans ouvrir la fiche du lieu" aria-label="Ajout direct"><span class="t">Ajout direct</span></button>
  <button data-ic="focus-centered" id="fit" aria-label="Cadrer"><span class="t">Cadrer</span></button>
  <button data-ic="current-location" id="me" aria-label="Ma position"><span class="t">Ma position</span></button>
  <button data-ic="navigation" id="ride-go" aria-label="Mode conduite" hidden><span class="t">Conduire</span></button>
@@ -402,6 +427,7 @@ nav button{font-size:13px;padding:10px 2px}
   <div id="rd-txt"><b id="rd-dist"></b><span id="rd-man"></span><small id="rd-road"></small></div>
   <div id="rd-then" hidden></div>
  </div>
+ <div id="rd-zoom" hidden><button id="rd-in" aria-label="Voir de plus près">+</button><button id="rd-out" aria-label="Voir plus loin">−</button></div>
  <button id="rd-center" data-ic="focus-centered" hidden>Recentrer</button>
  <div id="rd-bot" hidden>
   <div class="k"><b id="rd-spd">0</b><small>km/h</small></div>
@@ -679,23 +705,28 @@ const nop=new Proxy(function(){},{get:(t,k)=>k==='getSource'?()=>null:nop,apply:
 try{map=new maplibregl.Map({container:'map',style:(BASES[S.base]||BASES.road).st,center:[6.3,45.9],zoom:7,attributionControl:{compact:true}})}
 catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='status err';d.style.cssText='position:absolute;top:80px;left:12px;right:12px';d.textContent=tx("Carte indisponible : ce navigateur ne gère pas WebGL. La recherche, le calcul et l'export restent utilisables.");$('map').append(d)}
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+// téléphone : thème, langue et fond de carte se rangent derrière un seul bouton
+const optBtn=document.createElement('button');optBtn.type='button';optBtn.innerHTML=ico('adjustments-horizontal');optBtn.title=tx('Réglages de la carte');optBtn.setAttribute('aria-label',tx('Réglages de la carte'));
+const optOpen=o=>{document.body.classList.toggle('mopen',o);optBtn.setAttribute('aria-expanded',o)};optOpen(false);
+optBtn.onclick=()=>optOpen(!document.body.classList.contains('mopen'));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.maplibregl-ctrl-top-right'))optOpen(false)});
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mset';d.append(optBtn);return d},onRemove(){}},'top-right');
 // choix du thème sous le zoom : Automatique → Clair → Sombre
 const THEMES={auto:['sun-moon',tx('Thème automatique')],light:['sun',tx('Thème clair')],dark:['moon',tx('Thème sombre')]};
 const themeBtn=document.createElement('button');themeBtn.type='button';themeBtn.id='theme-btn';
 function paintThemeBtn(){const [ic,t]=THEMES[S.theme||'auto'];themeBtn.innerHTML=ico(ic);themeBtn.title=tx('{t} (toucher pour changer)',{t});themeBtn.setAttribute('aria-label',tx('{t} (toucher pour changer)',{t}))}
 themeBtn.onclick=()=>{const o=['auto','light','dark'];S.theme=o[(o.indexOf(S.theme||'auto')+1)%3];applyTheme();save();paintThemeBtn()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(themeBtn);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(themeBtn);return d},onRemove(){}},'top-right');
 // langue : sous le thème ; la liste native du téléphone s'ouvre au toucher, la page se recharge dans la langue choisie
 const langBox=document.createElement('label');langBox.id='lang-btn';langBox.title=tx('Langue');
 langBox.innerHTML=`<span>${LANG.toUpperCase()}</span><select aria-label="${tx('Langue')}">${[['auto',tx('Automatique')],...Object.entries(LANGS)].map(([k,n])=>`<option value="${k}"${(S.lang||'auto')===k?' selected':''}>${n}</option>`).join('')}</select>`;
 // changer de langue recharge la page : interdit pendant un calcul, qui serait perdu
 langBox.querySelector('select').onchange=e=>{if(busy){e.target.value=S.lang||'auto';return}S.lang=e.target.value;save();location.reload()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(langBox);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(langBox);return d},onRemove(){}},'top-right');
 // fond de carte : sous la langue ; changer de fond recharge le style, les tracés sont redessinés ensuite
 const baseBox=document.createElement('label');baseBox.id='base-btn';baseBox.title=tx('Fond de carte');
 baseBox.innerHTML=`${ico('stack-2')}<select aria-label="${tx('Fond de carte')}">${Object.entries(BASES).map(([k,b])=>`<option value="${k}"${(S.base||'road')===k?' selected':''}>${tx(b.t)}</option>`).join('')}</select>`;
 baseBox.querySelector('select').onchange=e=>{S.base=e.target.value;save();map.setStyle((BASES[S.base]||BASES.road).st,{diff:false});legend()};
-map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.append(baseBox);return d},onRemove(){}},'top-right');
+map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group mopt';d.append(baseBox);return d},onRemove(){}},'top-right');
 map.on('click','alt',e=>{lastMk=Date.now();if(aiBusy||riding())return;pick(e.features[0].properties.i,false)});
 map.on('mouseenter','alt',()=>map.getCanvas().style.cursor='pointer');
 map.on('mouseleave','alt',()=>map.getCanvas().style.cursor='');
@@ -762,16 +793,16 @@ async function liveAdjust(v){
 
 // ---------- panneau glissant (téléphone)
 let sheet='peek';
-function sheetH(s){const h=innerHeight;return s==='peek'?null:s==='half'?Math.round(h*.52)+'px':Math.round(h*.88)+'px'}
+function sheetH(s){const h=innerHeight;return s==='peek'?null:s==='half'?Math.round(h*.46)+'px':Math.round(h*.88)+'px'}
 function setSheet(s){sheet=s;const p=$('panel');const v=sheetH(s);if(v)p.style.setProperty('--sh',v);else p.style.removeProperty('--sh')}
 {
  // la poignée et le bandeau du haut servent tous deux à tirer le panneau (un toucher simple le fait monter d'un cran)
  const p=$('panel');let y0=0,h0=0,moved=false,down=null;
  const start=(e,el)=>{if(!mob()||e.target.closest('#peek button'))return;down=el;moved=false;y0=e.clientY;h0=p.getBoundingClientRect().height;p.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(x){}};
- const move=e=>{if(!down)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){e.preventDefault();p.style.setProperty('--sh',Math.max(110,Math.min(innerHeight*.92,h0+dy))+'px')}};
+ const move=e=>{if(!down)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){e.preventDefault();p.style.setProperty('--sh',Math.max(100,Math.min(innerHeight*.92,h0+dy))+'px')}};
  const end=()=>{if(!down)return;down=null;p.classList.remove('drag');
   if(!moved){setSheet(sheet==='peek'?'half':sheet==='half'?'full':'peek');return}
-  const h=p.getBoundingClientRect().height,c=[['peek',132],['half',innerHeight*.52],['full',innerHeight*.88]];
+  const h=p.getBoundingClientRect().height,c=[['peek',110],['half',innerHeight*.46],['full',innerHeight*.88]];
   setSheet(c.reduce((b,x)=>Math.abs(x[1]-h)<Math.abs(b[1]-h)?x:b)[0])};
  ['grab','peek'].forEach(id=>{const el=$(id);el.addEventListener('pointerdown',e=>start(e,el));el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
  addEventListener('resize',()=>setSheet(sheet));
@@ -950,6 +981,7 @@ function updDays(){
 function legRow(i){const st=legSt(i);return`<li class="lg${st?' own':''}"><span class="lk" data-leg="${i}"></span><select data-st="${i}" aria-label="${tx('Style du tronçon jusqu’à « {a} »',{a:esc(S.wps[i].name)})}"><option value="">${tx('Comme le trajet')}</option>${Object.entries(LST).map(([k,o])=>`<option value="${k}"${k===st?' selected':''}>${o[1]()}</option>`).join('')}</select></li>`}
 function updLegs(){const v=variants[sel],n=S.wps.length,ok=v&&!stale&&v.legsEnd&&v.legsEnd.length===n-1,c=ok?cum(v):null,at=k=>k?c[v.legsEnd[k-1]]:0;document.querySelectorAll('#wps .lk').forEach(e=>{const i=+e.dataset.leg;e.textContent=ok?kmT(v,at(i)-at(i-1)):''})}
 function renderWps(){
+ document.body.classList.toggle('w2',S.wps.length>1);
  const n=S.wps.length;
  const days=dayInfo();
  $('wps').innerHTML=n?S.wps.map((w,i)=>`${days&&(i===0||S.wps[i-1].kind==='night'&&i>1)?`<li class="day"><span class="dtx">${days[i]}</span>${i>0?`<label class="dnext">${tx('Départ')} <input type="time" step="300" data-night="${i-1}" value="${dayDep(i-1)}" aria-label="${tx('Heure de départ du jour {n}',{n:dayNo(i)})}"></label>`:''}</li>`:''}${i?legRow(i):''}<li>${i>0&&i<n-1?`<button type="button" data-a="kind" data-i="${i}" aria-label="${tx('Type d’étape : {t}',{t:KIND[w.kind]?KIND[w.kind].t:tx('Passage (sans arrêt)')})}" title="${tx('Changer le type d’étape')}" class="num kbtn`:`<span class="num`}${i===0||i===n-1&&n>1||w.kind==='night'?' flag':KIND[w.kind]?' req':''}"${i>0&&i<n-1?'':` title="${KIND[w.kind]?KIND[w.kind].t:''}"`}>${i===0?flag('s',26):i===n-1&&n>1?flag('e',26):w.kind==='night'?nightSvg(28):KIND[w.kind]?ico(KIND[w.kind].ic):lbl(i,n)}${i>0&&i<n-1?'</button>':'</span>'}<input data-i="${i}" id="wp-n-${i}" aria-label="${tx('Nom de l’étape {n}',{n:i+1})}" value="${esc(w.name)}"><span class="acts"><button data-a="fav" data-i="${i}" class="star${isFav(w)?' on':''}" aria-label="${isFav(w)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(w))}</button><button data-a="del" data-i="${i}" aria-label="${tx('Supprimer')}">${ico('x')}</button><button type="button" class="grip" data-i="${i}" aria-label="${tx('Changer l’ordre (tirer, ou flèches du clavier)')}">${ico('grip')}</button></span></li>`).join(''):'<li class="empty">'+tx('Aucune étape. Touchez la carte ou cherchez une adresse en haut.')+'</li>';
@@ -1149,7 +1181,7 @@ function remember(p){try{const h=hist().filter(x=>x.short!==p.short);h.unshift({
 const resLi=(p,i)=>`<li class="r"><button class="go" data-i="${i}"><b>${esc(p.title)}</b><span>${esc(p.sub)}</span></button><button class="star${isFav(p)?' on':''}" data-s="${i}" aria-label="${isFav(p)?tx('Retirer des favoris'):tx('Ajouter aux favoris')}">${STAR(isFav(p))}</button></li>`;
 function resClick(list,keep){return ev=>{const ul=$('sres'),b=ev.target.closest('button');if(!b)return;
  if(b.dataset.s!=null){const p=list[+b.dataset.s];toggleFav(p);const on=isFav(p);b.innerHTML=STAR(on);b.classList.toggle('on',on);b.setAttribute('aria-label',on?tx('Retirer des favoris'):tx('Ajouter aux favoris'));return}
- const p=list[+b.dataset.i];remember(p);ul.innerHTML='';if(!keep)$('q').value='';$('q').blur();if(mapOK)map.jumpTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),11)});
+ const p=list[+b.dataset.i];remember(p);ul.innerHTML='';if(!keep)$('q').value='';$('q').blur();srch(false);if(mapOK)map.jumpTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),11)});
  // les deux premiers lieux sont le départ et l'arrivée ; ensuite la fiche demande le rôle
  if(S.wps.length<2||S.tap==='add')addWp(p.lon,p.lat,p.short,p.city);else if(!busy&&!aiBusy&&!viewOnly)openPlace({lon:p.lon,lat:p.lat,name:p.short,city:p.city||''})}}
 function showHist(){
@@ -1160,7 +1192,10 @@ function showHist(){
  const rc=resClick(list,true);ul.onclick=e=>{if(e.target.closest('#h-clr')){try{localStorage.removeItem(HIST)}catch(x){}ul.innerHTML='';showHist();return}rc(e)};
 }
 $('q').addEventListener('focus',()=>{closeCard();showHist()});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sbar'))$('sres').innerHTML=''});
+// téléphone : la loupe seule ouvre le champ ; il se replie quand on touche ailleurs ou qu'un lieu est choisi
+const srch=o=>document.body.classList.toggle('srch',o);
+$('sform').querySelector('button').addEventListener('click',e=>{if($('q').offsetParent)return;e.preventDefault();srch(true);$('q').focus()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sbar')){$('sres').innerHTML='';srch(false)}});
 $('q').addEventListener('input',()=>{clearTimeout(sTimer);const q=$('q').value.trim();if(q.length<3){$('sres').innerHTML='';if(!q)showHist();return}sTimer=setTimeout(()=>search(q),220)});
 $('sform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(sTimer);const q=$('q').value.trim();if(q)search(q)});
 // mots de la demande qui comptent, sans accents ni mots courants (« domaine de la… », « hôtel… »), absents le plus souvent des cartes
@@ -3362,10 +3397,10 @@ S.wps.filter(w=>!w.city).forEach(place);
  function start(isSim){
   if(!isSim&&!navigator.geolocation)return toast(tx('Ce navigateur ne donne pas accès à la position.'));
   cues=toCues(v);core=Ride.core({pts:v.pts,cues,dur:v.dur});on=true;follow=true;wasOff=wasWrong=ended=false;st=prevFix=null;lastFix=Date.now();
-  document.body.classList.add('ride');$('rd-pre').hidden=true;$('rd-top').hidden=$('rd-bot').hidden=false;$('rd-center').hidden=true;$('rd-x1').hidden=!isSim;voiceUI();
+  document.body.classList.add('ride');$('rd-pre').hidden=true;$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=false;document.body.classList.toggle('rdbig',!!S.rideBig);$('rd-center').hidden=true;$('rd-x1').hidden=!isSim;voiceUI();
   $('rd-top').className='';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Recherche de votre position…');$('rd-road').textContent='';$('rd-then').hidden=true;
   $('rd-spd').textContent='0';$('rd-left').textContent=kmTx(v.dist*1000);$('rd-to').textContent=$('rd-eta').textContent=$('rd-time').textContent='';
-  vis(false);map.resize();
+  vis(false);map.resize();document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   // la première phrase part au toucher : l'iPhone n'autorise la voix qu'à cette condition
   say(tx(isSim?'Simulation':'Mode conduite'),true);
   wake().then(ok=>{if(on&&!ok)toast(tx('Cet appareil ne permet pas de garder l’écran allumé : allongez la mise en veille dans ses réglages.'),9000)});
@@ -3375,7 +3410,7 @@ S.wps.filter(w=>!w.city).forEach(place);
  }
  function stop(){
   on=false;if(watch!=null)navigator.geolocation.clearWatch(watch);clearInterval(simT);clearInterval(tick);clearTimeout(turnT);watch=simT=tick=null;try{synth&&synth.cancel();lock&&lock.release()}catch(e){}lock=null;
-  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-center').hidden=true;vis(true);map.getSource('drg')?.setData(fc([]));
+  if(mk){mk.remove();mk=null}document.body.classList.remove('ride');close();$('rd-top').hidden=$('rd-bot').hidden=$('rd-zoom').hidden=$('rd-center').hidden=true;vis(true);map.getSource('drg')?.setData(fc([]));
   if(mapOK){map.stop();map.jumpTo({pitch:0,bearing:0});map.resize();setTimeout(fitAll,50)}
  }
  function lost(){$('rd-top').className='off';$('rd-tul').innerHTML=ico('current-location');$('rd-dist').textContent='';$('rd-man').textContent=tx('Signal GPS perdu');$('rd-road').textContent=tx('Suivez la route en attendant.');$('rd-then').hidden=true}
@@ -3402,27 +3437,35 @@ S.wps.filter(w=>!w.city).forEach(place);
   }else if(s.wrong){$('rd-tul').innerHTML=ico('arrow-back-up');$('rd-dist').textContent=tx('Sens inverse');$('rd-man').textContent=tx('Faites demi-tour dès que c’est possible et autorisé.');$('rd-road').textContent='';$('rd-then').hidden=true}
   else{
    $('rd-tul').innerHTML=tulip(s.cue.k==='man'&&s.cue.type!==26?{...s.cue,rel:Math.max(-140,Math.min(140,s.cue.rel))}:s.cue);$('rd-dist').textContent=kmTx(s.dist);$('rd-man').textContent=cueT(s.cue);$('rd-road').textContent=s.weak?tx('Signal GPS faible'):cueSub(s.cue);
-   const th=s.after&&s.gap<=500;$('rd-then').hidden=!th;if(th)$('rd-then').textContent=tx('Puis : {t}',{t:`${cueT(s.after)} (${kmTx(s.gap)})`});
+   const th=s.after&&s.gap<=500;$('rd-then').hidden=!th;if(th)$('rd-then').innerHTML=`<span class="full">${esc(tx('Puis : {t}',{t:`${cueT(s.after)} (${kmTx(s.gap)})`}))}</span><span class="mini">${tx('Puis')}${tulip(s.after)}<b>${kmTx(s.gap)}</b></span>`;
   }
   // but affiché : la prochaine nuit s'il y en a une, sinon l'arrivée
   const goal=cues.slice(s.k).find(c=>c.last||c.k==='wp'&&c.w.kind==='night'),left=Math.max(0,goal.m-s.m),sec=v.dur*left/core.tot,d=new Date(Date.now()+sec*1000);
   $('rd-spd').textContent=Math.round(s.speed*3.6);$('rd-left').textContent=kmTx(left);$('rd-to').textContent=goal.w.name;$('rd-eta').textContent=d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});$('rd-time').textContent=fmtT(sec);
   if(!mapOK)return;
-  if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML='<svg viewBox="0 0 44 44" width="44" height="44"><path d="M22 4L37 38L22 31L7 38Z" fill="#2D6CB0" stroke="#1d2a36" stroke-width="3" stroke-linejoin="round"/></svg>';mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map)}
+  if(!mk){const el=document.createElement('div');el.className='rdpos';el.innerHTML=Ride.arrow();mk=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(s.pos).addTo(map)}
   mk.setLngLat(s.pos);if(s.head!=null)mk.setRotation(s.head);
   map.getSource('drg')?.setData(fc(s.off?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[s.pos,s.back]}}]:[]));
   if(follow)cam(s,900);
  }
  // le motard est placé sous le milieu de l'écran (à droite du bandeau en paysage) pour voir loin devant
  function cam(s,ms){
-  const h=$('map').clientHeight,low=h<480,z=clampZ(s);
+  const h=$('map').clientHeight,low=h<480,z=zoomOf(s);
   map.easeTo({center:s.pos,bearing:s.head!=null?s.head:map.getBearing(),pitch:45,zoom:z,offset:low?[innerWidth*.2,h*.1]:[0,h*.17],duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms,easing:t=>t});
  }
+ // zone affichée : l'app choisit selon la vitesse et le prochain carrefour, le motard décale ce choix (boutons ou deux doigts), gardé d'une fois à l'autre
+ const zoomOf=s=>Math.max(9,Math.min(18.5,clampZ(s)+(+S.rideZoom||0)));
+ const setZ=z=>{S.rideZoom=Math.max(-5,Math.min(2.5,Math.round(z*100)/100));save()};
+ const step=d=>{if(!on||!st||!mapOK)return;setZ(zoomOf(st)-clampZ(st)+d);back()};
  const clampZ=s=>s.off?Math.max(11,Math.min(16,16-Math.log2(Math.max(1,s.away/250)))):s.dist<250?16.5:s.speed>25?14.2:s.speed>15?15:15.8;
  // la carte déplacée à la main cesse de suivre ; elle reprend seule après 12 secondes
  const free=e=>{if(!on||!e.originalEvent)return;follow=false;$('rd-center').hidden=false;clearTimeout(turnT);turnT=setTimeout(back,12000)};
  function back(){clearTimeout(turnT);follow=true;$('rd-center').hidden=true;if(on&&st&&mapOK)cam(st,500)}
  ['dragstart','zoomstart','rotatestart','pitchstart'].forEach(k=>map.on(k,free));
+ map.on('zoomend',e=>{if(on&&st&&e.originalEvent)setZ(map.getZoom()-clampZ(st))});
+ $('rd-in').onclick=()=>step(.7);$('rd-out').onclick=()=>step(-.7);
+ // un toucher sur le bandeau l'agrandit ou le réduit (petit écran seulement : ailleurs il est toujours grand)
+ $('rd-top').onclick=()=>{S.rideBig=!S.rideBig;save();document.body.classList.toggle('rdbig',S.rideBig)};
  $('rd-center').onclick=back;
  $('ride-go').onclick=$('ride-go2').onclick=open;$('rd-cancel').onclick=close;$('rd-start').onclick=()=>start(false);$('rd-sim').onclick=()=>start(true);$('rd-quit').onclick=stop;
  $('rd-voice').onclick=()=>{S.rideMute=!S.rideMute;if(S.rideMute&&synth)synth.cancel();save();voiceUI();if(!S.rideMute)say(tx('Voix activée'))};

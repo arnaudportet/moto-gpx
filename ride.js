@@ -70,5 +70,16 @@ function sim({pts,cues,dur}){
  return(t,dt=1)=>{const turn=dAng(c.dirAt(m),c.dirAt(m+40)),goal=clamp(avg*1.15,4,33)*(turn>60?.45:turn>25?.7:1);v+=clamp(goal-v,-4*dt,2.5*dt);m=Math.min(c.tot,m+v*dt);const p=c.at(m);return{lon:p[0],lat:p[1],speed:m>=c.tot?0:v,heading:c.dirAt(m),acc:5,t,m}};
 }
 
-root.Ride={core,sim,hav,bearing,dAng};
+// flèche de position : posée à plat sur la carte, en couches empilées, donc son épaisseur reste juste quand la carte s'incline ou tourne.
+// Tracé propre à Bikap GPX : deux facettes lime du logo, anneau ouvert vers l'arrière.
+const ARW={left:'#EDF3A6',right:'#C3CE5C',side:'#7F8A2C',edge:'#1d2a36',ring:'#FFFFFF',ringSide:'#A9B4C0'};
+function arrow(c=ARW){
+ const body='M48 21L73 70Q75 75 70 73L48 63L26 73Q21 75 23 70Z',arc='M27.5 84.5A42 42 0 1 1 68.5 84.5';
+ const lay=(z,x)=>`<svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" style="transform:translateZ(${z}px)">${x}</svg>`;
+ const p=(d,col,w,f='none')=>`<path d="${d}" fill="${f}" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ let o=lay(0,p(arc,'#1d2a3670',10)+p(body,'#1d2a3650',12,'#1d2a3650'))+lay(1.5,p(arc,c.ringSide,6.5))+lay(3,p(arc,c.ring,6));
+ for(const z of[4,5.5,7,8.5,10])o+=lay(z,p(body,z<9?c.side:c.edge,z<9?6:7,c.side));
+ return o+lay(11,`<path d="M48 21L23 70Q21 75 26 73L48 63Z" fill="${c.left}"/><path d="M48 21L73 70Q75 75 70 73L48 63Z" fill="${c.right}"/>`);
+}
+root.Ride={arrow,core,sim,hav,bearing,dAng};
 })(typeof window!=='undefined'?window:globalThis);
