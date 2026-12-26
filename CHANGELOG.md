@@ -11,6 +11,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 - Hors du parcours ou en sens inverse, l'app prévient et montre la direction du tracé. Elle ne recalcule pas d'itinéraire.
 - « Essayer en simulation » : le même écran sans rouler, jusqu'à 20 fois plus vite.
 - Limites : écran allumé et app au premier plan ; la carte a besoin du réseau, les indications non.
+### Corrigé
+- Une étape au bout d'un aller-retour n'est plus sautée : la route y va et en revient, et la partie parcourue deux fois reste signalée. Seuls les petits écarts (étape posée à moins de 500 m de la route) et les points de passage posés par l'app pour une boucle sont encore coupés.
 
 ## [1.3.2] — 2026-12-26
 

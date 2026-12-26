@@ -970,7 +970,7 @@ function renderWps(){
   const m=new maplibregl.Marker({element:el,draggable:!aiBusy&&!viewOnly,anchor:kind==='v'&&!nt?'center':'bottom',offset:off}).setLngLat(wpp(w)).addTo(map);
   let dragged=false;
   m.on('dragstart',()=>dragged=true);
-  m.on('dragend',()=>{lastMk=Date.now();closeCard();mark(tx('étape déplacée'));const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;delete w.soft;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);if(!variants.length){save();renderWps()}else{w.dirty=1;const n0=S.wps.length;edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1||i===0||i===n0-1)return;const L=v.legsEnd,lo=i>=2?L[i-2]:0,hi=i<L.length?L[i]:v.pts.length-1;L[i-1]=Math.max(lo,Math.min(hi,projIdx(v,[w.lon,w.lat])))});if(variants[sel])liveAdjust(variants[sel])}setTimeout(()=>dragged=false,50)});
+  m.on('dragend',()=>{lastMk=Date.now();closeCard();mark(tx('étape déplacée'));const p=m.getLngLat();w.lon=+p.lng.toFixed(6);w.lat=+p.lat.toFixed(6);delete w.city;delete w.soft;delete w.gen;if(/^\S+ \d+$/.test(w.name)&&w.name===tx('Étape {n}',{n:w.name.split(' ').pop()}))w.auto=1;place(w);if(!variants.length){save();renderWps()}else{w.dirty=1;const n0=S.wps.length;edited(v=>{if(!v.legsEnd||v.legsEnd.length!==n0-1||i===0||i===n0-1)return;const L=v.legsEnd,lo=i>=2?L[i-2]:0,hi=i<L.length?L[i]:v.pts.length-1;L[i-1]=Math.max(lo,Math.min(hi,projIdx(v,[w.lon,w.lat])))});if(variants[sel])liveAdjust(variants[sel])}setTimeout(()=>dragged=false,50)});
   el.addEventListener('click',ev=>{ev.stopPropagation();lastMk=Date.now();if(dragged)return;
    if(!busy&&!aiBusy&&!viewOnly)openWp(i)});
   return m;
@@ -1465,7 +1465,8 @@ function addVariant(t,name,preset){
 function deSpur(v){
  let P=v.pts,cuts=0,km=0;
  // un aller-retour qui contient un arrêt demandé (col, café, lieu) n'est jamais coupé : on perdrait l'arrêt. Il est signalé à la place (twice).
- const keeps=(a,b)=>v.legsEnd.slice(0,-1).some((e,li)=>e>a&&e<b&&KIND[(S.wps[li+1]||{}).kind]);
+ // de même pour une étape ordinaire que la coupe laisserait à plus de 500 m du tracé ; un point de passage posé par l'app (gen) peut toujours être coupé
+ const keeps=(a,b)=>v.legsEnd.slice(0,-1).some((e,li)=>{const w=S.wps[li+1];return e>a&&e<b&&w&&(KIND[w.kind]||!w.gen&&hav(P[a],wpp(w))>500)});
  for(let guard=0;guard<40;guard++){
   const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));
   const at=d=>{let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<d)lo=m+1;else hi=m}return lo};
@@ -2845,7 +2846,7 @@ async function buildLoop(a){
  // part du trajet en agglomération, mesurée par direction : à qualité égale, la boucle part du côté le moins urbain
  const hU={},rank=p=>p.score+(hU[p.h]||0)*20,plans=async()=>(await Promise.all(hs.map(h=>plan(r,h)))).sort((x,y)=>rank(x)-rank(y));
  const first=await plans();let best=first[0];
- const setW=pl=>{S.wps=[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}].concat(pl.stops.map(x=>{const o={name:String(x.name).slice(0,80),lat:+x.lat.toFixed(6),lon:+x.lon.toFixed(6)};if(x.kind!=='via')o.kind=x.kind;if(x.auto)o.auto=1;return o}),[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}]);save();renderWps();S.wps.filter(w=>!w.city).forEach(place)};
+ const setW=pl=>{S.wps=[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}].concat(pl.stops.map(x=>{const o={name:String(x.name).slice(0,80),lat:+x.lat.toFixed(6),lon:+x.lon.toFixed(6)};if(x.kind!=='via')o.kind=x.kind;else o.gen=1;if(x.auto)o.auto=1;return o}),[{name:st.name,lat:+(+st.lat).toFixed(6),lon:+(+st.lon).toFixed(6)}]);save();renderWps();S.wps.filter(w=>!w.city).forEach(place)};
  // essai rapide de 3 directions au plus parmi les meilleures ; si la première évite déjà les villes (5 % au plus), on la garde
  if(S.avoid&&first.length>1&&!aiQuick){
   aiStep('Choix de la direction la moins urbaine');
