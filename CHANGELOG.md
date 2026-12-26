@@ -4,6 +4,19 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.8.0] — 2026-12-26
+
+### Ajouté
+- Lieux : seize catégories (carburant, restaurant, point de vue, hôtel, toilettes…), autour de soi ou le long du parcours avec le détour estimé. « Ajouter » pose l'arrêt à sa place. Les lieux viennent du fond de carte OpenFreeMap, déjà utilisé ; Photon complète quand il y en a trop peu.
+- Trois catégories au choix, avec une étoile, restent en haut de la carte avec la distance du lieu le plus proche. En conduite, seulement ceux qui sont devant. Avec un compte, le choix suit l'utilisateur.
+- Téléphone : carte seule, le panneau se réduit à une pastille. C'est l'affichage au démarrage quand un parcours est déjà calculé.
+
+### Modifié
+- Téléphone : quand un parcours existe, la loupe ouvre la liste des lieux, qui contient la recherche d'adresse.
+
+### Corrigé
+- iPhone, app ouverte depuis l'écran d'accueil : bande vide en bas de l'écran.
+
 ## [1.7.1] — 2026-12-26
 
 ### Corrigé
