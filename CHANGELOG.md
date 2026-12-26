@@ -4,7 +4,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
-## [1.4.0]
+## [1.4.0] — 2026-12-26
 
 ### Ajouté
 - « Mode conduite » (essai) : l'app guide sur la variante choisie, avec la vignette du prochain carrefour, la distance, la voix, la vitesse, les kilomètres restants et l'heure d'arrivée. La carte tourne dans le sens de la marche. En voyage de plusieurs jours, le but affiché est l'étape du soir.
