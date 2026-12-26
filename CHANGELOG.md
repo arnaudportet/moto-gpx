@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.5.0] — 2026-12-26
+
 ### Ajouté
 - Fond de carte « Paysage (essai) » : relief ombré, couleurs adoucies, cols avec leur altitude, routes sinueuses et très sinueuses surlignées hors des villes. Le fond par défaut ne change pas.
 - En mode conduite, ce fond garde le relief mais masque le surlignage des virages.
