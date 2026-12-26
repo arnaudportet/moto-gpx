@@ -742,6 +742,15 @@ window.I18N={
 "Note de tes goûts": "Noting your tastes",
 "<b>Au-delà du trajet</b> : une fois un parcours affiché, l'assistant peut le relire et vous conseiller (étape trop longue, arrivée de nuit, plein à prévoir, col peut-être fermé), préparer le départ avec la moto choisie, puis faire le bilan de la sortie. Il note vos goûts avec vos mots : vous les voyez et les effacez dans l'onglet Favoris. Il ne connaît ni la météo, ni les travaux en cours.": "<b>Beyond the route</b>: once a route is displayed, the assistant can review it and advise you (stage too long, arrival after dark, fuel stop needed, pass possibly closed), prepare the trip with the chosen motorcycle, then look back on the ride. It notes your tastes in your own words: you can see and delete them in the Favourites tab. It knows neither the weather nor current roadworks.",
 "Je note votre moto": "Saving your bike",
+"Ajoutés à votre compte.": "Added to your account.",
+"Déconnexion impossible pour le moment : réessayez avec du réseau.": "Could not sign out: try again when you are online.",
+"Déconnecté. Vos favoris restent dans votre compte, plus sur cet appareil.": "Signed out. Your favourites stay in your account, no longer on this device.",
+"Cet appareil contient {n} favoris ou parcours créés sans compte. Sont-ils à vous ?": "This device holds {n} favourites or routes created without an account. Are they yours?",
+"Les ajouter à mon compte": "Add them to my account",
+"Les effacer": "Delete them",
+"Effacés de cet appareil.": "Deleted from this device.",
+"Le trajet en cours sera effacé de cet appareil. Enregistrez-le d’abord si vous voulez le garder.": "The current route will be deleted from this device. Save it first if you want to keep it.",
+"Connexion expirée : reconnectez-vous pour retrouver vos favoris.": "Session expired: sign in again to get your favourites back.",
 "Bikap GPX : guide et explications": "Bikap GPX: guide and explanations",
 "Retour à la carte": "Back to the map",
 "Carte": "Map",
@@ -852,7 +861,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Shaping points are placed at junctions where the GPS could go wrong and in big bends, rather than at regular intervals. The GPS then follows your route without recalculating another way.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Three densities: Essential, Normal and Dense. The app stays within the usual limits of motorcycle GPS units: about 29 stops and a little over 120 shaping points between two stops.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla.",
-"Bikap GPX version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
+"Bikap GPX version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">release notes</a>"
 },
 "de": {
 "Balade moto": "Motorradtour",
@@ -1596,6 +1605,15 @@ window.I18N={
 "Note de tes goûts": "Deine Vorlieben werden notiert",
 "<b>Au-delà du trajet</b> : une fois un parcours affiché, l'assistant peut le relire et vous conseiller (étape trop longue, arrivée de nuit, plein à prévoir, col peut-être fermé), préparer le départ avec la moto choisie, puis faire le bilan de la sortie. Il note vos goûts avec vos mots : vous les voyez et les effacez dans l'onglet Favoris. Il ne connaît ni la météo, ni les travaux en cours.": "<b>Mehr als die Route</b>: Sobald eine Route angezeigt wird, kann der Assistent sie prüfen und Sie beraten (Etappe zu lang, Ankunft im Dunkeln, Tankstopp nötig, Pass vielleicht gesperrt), die Abfahrt mit dem gewählten Motorrad vorbereiten und danach auf die Tour zurückblicken. Er notiert Ihre Vorlieben in Ihren Worten: Sie sehen und löschen sie im Tab Favoriten. Wetter und aktuelle Baustellen kennt er nicht.",
 "Je note votre moto": "Ich notiere dein Motorrad",
+"Ajoutés à votre compte.": "Zu deinem Konto hinzugefügt.",
+"Déconnexion impossible pour le moment : réessayez avec du réseau.": "Abmelden gerade nicht möglich: Versuche es mit Netz erneut.",
+"Déconnecté. Vos favoris restent dans votre compte, plus sur cet appareil.": "Abgemeldet. Deine Favoriten bleiben in deinem Konto, nicht mehr auf diesem Gerät.",
+"Cet appareil contient {n} favoris ou parcours créés sans compte. Sont-ils à vous ?": "Auf diesem Gerät sind {n} Favoriten oder Routen, die ohne Konto erstellt wurden. Gehören sie dir?",
+"Les ajouter à mon compte": "Zu meinem Konto hinzufügen",
+"Les effacer": "Löschen",
+"Effacés de cet appareil.": "Von diesem Gerät gelöscht.",
+"Le trajet en cours sera effacé de cet appareil. Enregistrez-le d’abord si vous voulez le garder.": "Die aktuelle Route wird von diesem Gerät gelöscht. Speichere sie zuerst, wenn du sie behalten willst.",
+"Connexion expirée : reconnectez-vous pour retrouver vos favoris.": "Sitzung abgelaufen: Melde dich wieder an, um deine Favoriten zu sehen.",
 "Bikap GPX : guide et explications": "Bikap GPX: Anleitung und Erklärungen",
 "Retour à la carte": "Zurück zur Karte",
 "Carte": "Karte",
@@ -1706,7 +1724,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Formpunkte werden an Kreuzungen gesetzt, an denen sich das Navi irren könnte, und in großen Kurven, statt in festen Abständen. So folgt das Navi Ihrer Strecke, ohne einen anderen Weg zu berechnen.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Drei Dichten: Wesentlich, Normal und Dicht. Die App bleibt unter den üblichen Grenzen von Motorrad-Navis: etwa 29 Etappen und etwas über 120 Formpunkte zwischen zwei Etappen.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla.",
-"Bikap GPX version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
+"Bikap GPX version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX Version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">Versionshinweise</a>"
 },
 "es": {
 "Balade moto": "Ruta en moto",
@@ -2450,6 +2468,15 @@ window.I18N={
 "Note de tes goûts": "Anotando tus gustos",
 "<b>Au-delà du trajet</b> : une fois un parcours affiché, l'assistant peut le relire et vous conseiller (étape trop longue, arrivée de nuit, plein à prévoir, col peut-être fermé), préparer le départ avec la moto choisie, puis faire le bilan de la sortie. Il note vos goûts avec vos mots : vous les voyez et les effacez dans l'onglet Favoris. Il ne connaît ni la météo, ni les travaux en cours.": "<b>Más allá de la ruta</b>: con una ruta en pantalla, el asistente puede revisarla y aconsejarle (etapa demasiado larga, llegada de noche, repostaje necesario, puerto quizá cerrado), preparar la salida con la moto elegida y después hacer balance. Anota sus gustos con sus palabras: los ve y los borra en la pestaña Favoritos. No conoce el tiempo ni las obras en curso.",
 "Je note votre moto": "Guardo tu moto",
+"Ajoutés à votre compte.": "Añadidos a tu cuenta.",
+"Déconnexion impossible pour le moment : réessayez avec du réseau.": "No se puede cerrar la sesión ahora: inténtalo con conexión.",
+"Déconnecté. Vos favoris restent dans votre compte, plus sur cet appareil.": "Sesión cerrada. Tus favoritos siguen en tu cuenta, ya no en este dispositivo.",
+"Cet appareil contient {n} favoris ou parcours créés sans compte. Sont-ils à vous ?": "Este dispositivo contiene {n} favoritos o rutas creados sin cuenta. ¿Son tuyos?",
+"Les ajouter à mon compte": "Añadirlos a mi cuenta",
+"Les effacer": "Borrarlos",
+"Effacés de cet appareil.": "Borrados de este dispositivo.",
+"Le trajet en cours sera effacé de cet appareil. Enregistrez-le d’abord si vous voulez le garder.": "La ruta actual se borrará de este dispositivo. Guárdala antes si quieres conservarla.",
+"Connexion expirée : reconnectez-vous pour retrouver vos favoris.": "Sesión caducada: vuelve a conectarte para ver tus favoritos.",
 "Bikap GPX : guide et explications": "Bikap GPX: guía y explicaciones",
 "Retour à la carte": "Volver al mapa",
 "Carte": "Mapa",
@@ -2560,7 +2587,7 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "Los puntos de forma se colocan en los cruces donde el GPS podría equivocarse y en las curvas grandes, en lugar de a intervalos regulares. Así el GPS sigue tu trazado sin recalcular otro camino.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tres densidades: Esenciales, Normal y Denso. La app se mantiene dentro de los límites habituales de los GPS de moto: unas 29 etapas y algo más de 120 puntos de forma entre dos etapas.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla.",
-"Bikap GPX version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
+"Bikap GPX version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versión 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">notas de versión</a>"
 },
 "it": {
 "Balade moto": "Giro in moto",
@@ -3304,6 +3331,15 @@ window.I18N={
 "Note de tes goûts": "Annotazione dei tuoi gusti",
 "<b>Au-delà du trajet</b> : une fois un parcours affiché, l'assistant peut le relire et vous conseiller (étape trop longue, arrivée de nuit, plein à prévoir, col peut-être fermé), préparer le départ avec la moto choisie, puis faire le bilan de la sortie. Il note vos goûts avec vos mots : vous les voyez et les effacez dans l'onglet Favoris. Il ne connaît ni la météo, ni les travaux en cours.": "<b>Oltre il percorso</b>: con un percorso visualizzato, l’assistente può rivederlo e consigliarti (tappa troppo lunga, arrivo di notte, rifornimento da prevedere, passo forse chiuso), preparare la partenza con la moto scelta e poi fare il bilancio dell’uscita. Annota i tuoi gusti con le tue parole: li vedi e li elimini nella scheda Preferiti. Non conosce il meteo né i lavori in corso.",
 "Je note votre moto": "Salvo la tua moto",
+"Ajoutés à votre compte.": "Aggiunti al tuo account.",
+"Déconnexion impossible pour le moment : réessayez avec du réseau.": "Disconnessione impossibile ora: riprova con la rete.",
+"Déconnecté. Vos favoris restent dans votre compte, plus sur cet appareil.": "Disconnesso. I tuoi preferiti restano nel tuo account, non più su questo dispositivo.",
+"Cet appareil contient {n} favoris ou parcours créés sans compte. Sont-ils à vous ?": "Questo dispositivo contiene {n} preferiti o percorsi creati senza account. Sono tuoi?",
+"Les ajouter à mon compte": "Aggiungerli al mio account",
+"Les effacer": "Cancellarli",
+"Effacés de cet appareil.": "Cancellati da questo dispositivo.",
+"Le trajet en cours sera effacé de cet appareil. Enregistrez-le d’abord si vous voulez le garder.": "Il percorso attuale sarà cancellato da questo dispositivo. Salvalo prima se vuoi conservarlo.",
+"Connexion expirée : reconnectez-vous pour retrouver vos favoris.": "Sessione scaduta: accedi di nuovo per ritrovare i tuoi preferiti.",
 "Bikap GPX : guide et explications": "Bikap GPX: guida e spiegazioni",
 "Retour à la carte": "Torna alla mappa",
 "Carte": "Mappa",
@@ -3414,6 +3450,6 @@ window.I18N={
 "Les points de forme sont posés aux intersections où le GPS pourrait se tromper et dans les gros virages, plutôt qu'à intervalles réguliers. Le GPS suit ainsi votre tracé sans recalculer un autre chemin.": "I punti di forma sono posati agli incroci dove il GPS potrebbe sbagliare e nelle curve importanti, invece che a intervalli regolari. Così il GPS segue il tuo tracciato senza ricalcolare un'altra strada.",
 "Trois densités : Essentiels, Normal et Dense. L'app reste sous les limites courantes des GPS moto, soit environ 29 étapes et un peu plus de 120 points de forme entre deux étapes.": "Tre densità: Essenziali, Normale e Denso. L'app resta entro i limiti abituali dei GPS da moto: circa 29 tappe e poco più di 120 punti di forma tra due tappe.",
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icone: Tabler Icons (licenza MIT). Mappe: OpenFreeMap, dati © contributori OpenStreetMap. Calcolo: Valhalla.",
-"Bikap GPX version 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.3.1 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
+"Bikap GPX version 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">journal des versions</a>": "Bikap GPX versione 1.3.2 · <a href=\"https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md\">note di versione</a>"
 }
 };

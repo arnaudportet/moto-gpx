@@ -546,7 +546,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.3.2';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2531,12 +2531,12 @@ function pushDiff(kind,before,after){
  const A=new Map(after.map(x=>[keyOf(kind,x),x])),B=new Map(before.map(x=>[keyOf(kind,x),x])),items=[];
  A.forEach((x,k)=>{const b=B.get(k);if(!b||JSON.stringify(b)!==JSON.stringify(x))items.push({kind,key:k,data:x})});
  B.forEach((x,k)=>{if(!A.has(k))items.push({kind,key:k,data:null})});
- if(items.length)call('items',{items},'PUT').catch(e=>toast('Synchronisation impossible : '+e.message));
+ if(items.length)call('items',{items,who:acct.email},'PUT').catch(e=>{toast('Synchronisation impossible : '+e.message);if(e.status===401||e.status===409)acctInit()});
 }
 async function call(path,body,method){
  const r=await fetch('api/'+path,{method:method||(body?'POST':'GET'),headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
  const d=await r.json().catch(()=>({error:'service indisponible'}));
- if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;
+ if(!r.ok)throw Object.assign(new Error(d.error||('HTTP '+r.status)),{status:r.status});return d;
 }
 let swa;
 function loadSWA(){return swa||(swa=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/@simplewebauthn/browser@14.2.0/dist/bundle/index.umd.min.js';s.onload=()=>res(window.SimpleWebAuthnBrowser);s.onerror=()=>{swa=null;rej(new Error('module de connexion introuvable'))};document.head.append(s)}))}
@@ -2549,44 +2549,67 @@ async function acctDo(kind){
   if(kind==='register'){if(!em)return toast('Saisissez votre email.');d=await call('register/options',{email:em});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('register/verify',{cid:d.cid,response:resp,device:devName()})}
   else if(kind==='login'){d=await call('login/options',{email:em});resp=await SW.startAuthentication({optionsJSON:d.options});r=await call('login/verify',{cid:d.cid,response:resp})}
   else{const code=($('ac-code')||{}).value||'';d=await call('link/options',{code});resp=await SW.startRegistration({optionsJSON:d.options});r=await call('link/verify',{cid:d.cid,response:resp,device:devName()})}
-  acct=r.user;try{const m=await call('me');if(m.user)acct=m.user}catch(e){}
+  acct=r.user;claim(acct.email);try{const m=await call('me');if(m.user)acct=m.user}catch(e){}
   toast(kind==='register'?tx('Compte créé. Vos favoris sont maintenant synchronisés.'):tx('Connecté. Synchronisation…'),3500);
   await syncAll();
  }catch(e){toast(kind==='login'&&e&&e.name==='NotAllowedError'?tx("Pas de passkey pour ce compte sur cet appareil (ou opération annulée). Sur un nouvel appareil : « Ajouter cet appareil avec un code »."):passErr(e),8000)}
 }
-// première connexion sur cet appareil : on fusionne et on envoie les favoris locaux ; ensuite le serveur fait foi
+// ---------- un appareil, plusieurs comptes : SYNC = compte dont les favoris sont ici ; OWN = compte à qui appartiennent le trajet en cours et les recherches ;
+// ANON = favoris créés sans compte, mis de côté à la connexion. Jamais rien ne passe d'un compte à l'autre sans que l'utilisateur le demande.
+const OWN='motogpx.owner',ANON='motogpx.anon';
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},ldel=(...K)=>K.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+const showSets=()=>{renderFavs();renderRoutes();renderWpsStars();tasteUI();if(!$('bk-form'))bikeUI()};
+const localSets=()=>({fav:favs(),route:routes(),bike:bikes(),taste:tastes()}),anon=()=>{try{return JSON.parse(lget(ANON))}catch(e){return null}};
+const dropSets=()=>ldel(FAV,ROUTES,GAR,TAS);
+// trajet en cours, annulations, recherches récentes et conversation : effacés quand on change de compte
+function wipeTrip(){
+ if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';changed();undoUI()}
+ aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';ldel(LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
+}
+function claim(email){
+ const sy=lget(SYNC),ow=lget(OWN)||sy;
+ if(sy!==email){
+  if(!sy){const L=localSets();if(Object.values(L).some(x=>x.length)){dropSets();const o=anon();if(o)for(const k in L){const K=new Set(L[k].map(x=>keyOf(k,x)));L[k].push(...(o[k]||[]).filter(x=>!K.has(keyOf(k,x))))}lset(ANON,JSON.stringify(L))}}
+  dropSets();
+ }
+ if(ow&&ow!==email)wipeTrip();
+ lset(SYNC,email);lset(OWN,email);if(sy!==email)showSets();
+}
+// ce qui a été créé sans compte et que le compte n'a pas encore
+function anonNew(){const A=anon();if(!A)return null;const L=localSets(),o={};let n=0;for(const k in L){const K=new Set(L[k].map(x=>keyOf(k,x)));o[k]=(A[k]||[]).filter(x=>!K.has(keyOf(k,x)));n+=o[k].length}if(!n){ldel(ANON);return null}return o}
+function anonAdd(){const o=anonNew();if(!o)return renderAcct();ldel(ANON);
+ if(o.fav.length)writeFavs([...o.fav,...favs()]);if(o.bike.length)writeBikes([...bikes(),...o.bike]);if(o.taste.length)writeTastes([...tastes(),...o.taste]);
+ if(o.route.length&&!putRoutes([...o.route,...routes()].sort((a,b)=>b.date-a.date)))lset(ANON,JSON.stringify({fav:[],bike:[],taste:[],route:o.route}));
+ showSets();renderAcct();toast(tx('Ajoutés à votre compte.'),3500)}
+async function logout(){
+ try{await call('logout',{})}catch(e){return toast(tx('Déconnexion impossible pour le moment : réessayez avec du réseau.'),6000)}
+ acct=null;leave();toast(tx('Déconnecté. Vos favoris restent dans votre compte, plus sur cet appareil.'),5000);
+}
+// plus personne de connecté : on retire de l'appareil tout ce qui appartient au compte, et on remet ce qui avait été créé sans compte
+function leave(){
+ dropSets();wipeTrip();ldel(SYNC,OWN);const A=anon();if(A){ldel(ANON);lset(FAV,JSON.stringify(A.fav||[]));lset(ROUTES,JSON.stringify(A.route||[]));lset(GAR,JSON.stringify(A.bike||[]));lset(TAS,JSON.stringify(A.taste||[]))}
+ showSets();renderAcct();
+}
+// le serveur fait foi : l'appareil affiche exactement les favoris du compte connecté
 async function syncAll(){
  if(!acct)return renderAcct();
  try{
-  const d=await call('items'),first=localStorage.getItem(SYNC)!==acct.email;
-  const srv={fav:d.items.filter(x=>x.kind==='fav').map(x=>x.data),route:d.items.filter(x=>x.kind==='route').map(x=>x.data)};
-  let F=srv.fav,Rt=srv.route.sort((a,b)=>b.date-a.date);
-  if(first){
-   const up=[],fk=new Set(F.map(favKey)),rk=new Map(Rt.map(x=>[x.name,x]));
-   favs().forEach(p=>{if(!fk.has(favKey(p))){F.push(p);up.push({kind:'fav',key:favKey(p),data:p})}});
-   routes().forEach(x=>{const o=rk.get(x.name);if(!o||x.date>o.date){Rt=Rt.filter(y=>y.name!==x.name);Rt.push(x);up.push({kind:'route',key:x.name,data:x})}});
-   for(let i=0;i<up.length;i+=20)await call('items',{items:up.slice(i,i+20)},'PUT');
-   Rt.sort((a,b)=>b.date-a.date);
-  }
-  const Bs=d.items.filter(x=>x.kind==='bike').map(x=>x.data);
-  if(first){const up=bikes().filter(b=>!Bs.some(x=>x.id===b.id));Bs.push(...up);if(up.length)await call('items',{items:up.map(b=>({kind:'bike',key:b.id,data:b}))},'PUT')}
-  const Ts=d.items.filter(x=>x.kind==='taste').map(x=>x.data);
-  if(first){const up=tastes().filter(b=>!Ts.some(x=>x.id===b.id));Ts.push(...up);if(up.length)await call('items',{items:up.map(b=>({kind:'taste',key:b.id,data:b}))},'PUT')}
-  try{localStorage.setItem(TAS,JSON.stringify(Ts))}catch(e){}tasteUI();
-  try{localStorage.setItem(GAR,JSON.stringify(Bs))}catch(e){}if(!$('bk-form'))bikeUI();
-  try{localStorage.setItem(FAV,JSON.stringify(F))}catch(e){}
-  putRoutes(Rt,true);localStorage.setItem(SYNC,acct.email);
-  renderFavs();renderRoutes();renderWpsStars();
- }catch(e){toast('Synchronisation impossible : '+e.message)}
+  const me=acct.email,d=await call('items');if(!acct||acct.email!==me)return;if(d.user&&d.user!==me)return acctInit();
+  claim(me);const of=k=>d.items.filter(x=>x.kind===k).map(x=>x.data);
+  lset(TAS,JSON.stringify(of('taste')));lset(GAR,JSON.stringify(of('bike')));lset(FAV,JSON.stringify(of('fav')));
+  putRoutes(of('route').sort((a,b)=>b.date-a.date),true);showSets();
+ }catch(e){if(e.status===401)return acctInit();toast('Synchronisation impossible : '+e.message)}
  renderAcct();
 }
 function renderAcct(){
  const b=$('acct');clearInterval(linkT);aiRender();
  if(!apiOK){b.innerHTML=`<p class="note">Les comptes (favoris synchronisés entre vos appareils) sont disponibles sur <a href="https://portet.me/ap_bikegpx/">portet.me/ap_bikegpx</a>.</p>`;txDom(b);return}
  if(acct){
-  b.innerHTML=`<p class="status">${tx('Connecté :')} <b>${esc(acct.email)}</b><br>${tx('Favoris et parcours synchronisés sur vos appareils.')}</p><div class="row"><button id="ac-link">${tx('Ajouter un appareil')}</button><button id="ac-out">${tx('Se déconnecter')}</button></div><div id="ac-codebox"></div><a class="btn fb" href="echanges.html">${ico('messages')} ${tx('Échanges des bêta-testeurs')}</a>${acct.admin?`<details id="stats"><summary>${ico('gauge')} ${tx('Statistiques bêta (visible par vous seul)')}</summary><div id="stats-b"></div></details>`:''}`;
+  b.innerHTML=`<p class="status">${tx('Connecté :')} <b>${esc(acct.email)}</b><br>${tx('Favoris et parcours synchronisés sur vos appareils.')}</p><div class="row"><button id="ac-link">${tx('Ajouter un appareil')}</button><button id="ac-out">${tx('Se déconnecter')}</button></div><div id="ac-ask"></div><div id="ac-codebox"></div><a class="btn fb" href="echanges.html">${ico('messages')} ${tx('Échanges des bêta-testeurs')}</a>${acct.admin?`<details id="stats"><summary>${ico('gauge')} ${tx('Statistiques bêta (visible par vous seul)')}</summary><div id="stats-b"></div></details>`:''}`;
   if(acct.admin)$('stats').addEventListener('toggle',e=>{if(e.target.open)loadStats()});
-  $('ac-out').onclick=async()=>{try{await call('logout',{})}catch(e){}acct=null;localStorage.removeItem(SYNC);renderAcct();toast(tx('Déconnecté. Les favoris restent aussi sur cet appareil.'),3500)};
+  const ask=$('ac-ask'),an=anonNew();
+  if(an){const n=an.fav.length+an.route.length+an.bike.length+an.taste.length;ask.innerHTML=`<p class="note">${tx('Cet appareil contient {n} favoris ou parcours créés sans compte. Sont-ils à vous ?',{n})}</p><div class="row"><button id="an-y">${tx('Les ajouter à mon compte')}</button><button id="an-n">${tx('Les effacer')}</button></div>`;$('an-y').onclick=anonAdd;$('an-n').onclick=()=>{const old=lget(ANON);ldel(ANON);renderAcct();toast(tx('Effacés de cet appareil.'),7000,()=>{lset(ANON,old);renderAcct()})}}
+  $('ac-out').onclick=()=>{if(S.wps.length<2||viewOnly)return logout();ask.innerHTML=`<p class="note">${tx('Le trajet en cours sera effacé de cet appareil. Enregistrez-le d’abord si vous voulez le garder.')}</p><div class="row"><button id="lo-y">${tx('Se déconnecter')}</button><button id="lo-n">${tx('Annuler')}</button></div>`;$('lo-y').onclick=logout;$('lo-n').onclick=renderAcct};
   $('ac-link').onclick=async()=>{try{const d=await call('link/create',{});const box=$('ac-codebox');
    const tick=()=>{const s=Math.max(0,Math.round((d.expires-Date.now())/1000));box.innerHTML=s?`<div class="code">${d.code.slice(0,3)} ${d.code.slice(3)}</div><p class="note">${tx('Sur le nouvel appareil, ouvrez portet.me/ap_bikegpx, onglet Favoris, « Ajouter cet appareil avec un code », puis saisissez ce code. Il expire dans {t}.',{t:Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')})}</p>`:'<p class="note">'+tx('Code expiré.')+'</p>';if(!s)clearInterval(linkT)};
    tick();clearInterval(linkT);linkT=setInterval(tick,1000)}catch(e){toast(e.message)}};
@@ -2611,9 +2634,15 @@ async function loadStats(){
  }catch(e){b.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
 }
 async function acctInit(){
- try{const d=await call('me');apiOK=true;acct=d.user;if(acct)await syncAll();else renderAcct()}catch(e){apiOK=false;renderAcct()}
+ const was=acct;let d;try{d=await call('me')}catch(e){if(!was){apiOK=false;renderAcct()}return}
+ apiOK=true;acct=d.user;
+ if(acct){if(was&&was.email!==acct.email)wipeTrip();claim(acct.email);return syncAll()}
+ // déconnecté dans un autre onglet, ou connexion expirée : les favoris du compte quittent l'appareil (ils restent sur le serveur)
+ if(was&&!lget(SYNC))leave();
+ else if(lget(SYNC)){dropSets();ldel(SYNC);showSets();toast(tx('Connexion expirée : reconnectez-vous pour retrouver vos favoris.'),7000)}
+ renderAcct();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)syncAll()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)acctInit()});
 
 // ---------- assistant IA : un LLM open source (Workers AI, via le Worker) pilote les outils de l'app (recherche OSM, étapes, réglages, calcul Valhalla, choix de variante)
 const AICONS='motogpx.aiconsent',AIMOD='motogpx.aimodel2';

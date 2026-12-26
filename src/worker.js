@@ -394,10 +394,12 @@ async function api(req, env, route, url) {
     case 'GET items': {
       const u = need();
       const r = await db.prepare('SELECT kind, key, data, updated FROM items WHERE user_id=?').bind(u.id).all();
-      return json({ items: r.results.map(x => ({ kind: x.kind, key: x.key, updated: x.updated, data: JSON.parse(x.data) })) });
+      return json({ user: u.email, items: r.results.map(x => ({ kind: x.kind, key: x.key, updated: x.updated, data: JSON.parse(x.data) })) });
     }
     case 'PUT items': {
       const u = need();
+      // la page croit être sur un autre compte (changement dans un autre onglet) : ne rien écrire
+      if (body.who && body.who !== u.email) throw new Http(409, 'Le compte connecté a changé');
       const list = Array.isArray(body.items) ? body.items.slice(0, 500) : [];
       const st = [];
       for (const it of list) {

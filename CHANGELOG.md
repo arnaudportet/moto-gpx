@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.3.2] — 2026-12-26
+
+### Corrigé
+- Plusieurs comptes sur un même appareil : chaque compte ne voit et n'enregistre que ses propres favoris, parcours, motos et goûts. Avant, ceux du compte précédent étaient ajoutés au suivant.
+- La déconnexion retire de l'appareil les données du compte (elles restent sur le serveur), le trajet en cours et les recherches récentes.
+- Les favoris créés sans compte ne sont ajoutés à un compte que si l'utilisateur le demande.
+
 ## [1.3.1] — 2026-12-24
 
 ### Ajouté
