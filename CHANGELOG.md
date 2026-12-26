@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.7.1] — 2026-12-26
+
+### Corrigé
+- Téléphone, thème foncé : le bouton du menu et celui du thème devenaient blancs après un toucher.
+
 ## [1.7.0] — 2026-12-26
 
 ### Ajouté
