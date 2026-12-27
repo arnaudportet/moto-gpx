@@ -4,6 +4,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.15.0] — 2026-12-27
+
+### Ajouté
+- « Avant de partir » : autonomie de la moto choisie, avec les pleins ou recharges à prévoir et un bouton pour les placer sur le trajet ; sans moto, un bouton mène au garage. La présence d'une station n'est pas vérifiée.
+- « Avant de partir » : arrivée de nuit, jour par jour, avec la partie du trajet concernée et la dernière heure de départ pour arriver de jour.
+
+### Modifié
+- « Avant de partir » : le bouton « Partir » reste visible quand la liste est longue.
+
 ## [1.14.0] — 2026-12-27
 
 ### Ajouté

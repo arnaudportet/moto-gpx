@@ -1,4 +1,4 @@
-// Contrôle avant départ de Bikap GPX : fermetures à la date du passage, cols en hiver, météo à l'heure du passage.
+// Contrôle avant départ de Bikap GPX : fermetures à la date du passage, cols en hiver, météo à l'heure du passage, arrivée de nuit.
 // Ce fichier ne touche ni à la page ni à la carte : il se teste avec Node.
 (root=>{
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -56,5 +56,24 @@ function read(P,data){
  const T=X.map(x=>x.temp).filter(x=>x!=null);
  return{list:L,min:T.length?Math.round(Math.min(...T)):null,max:T.length?Math.round(Math.max(...T)):null,miss:X.filter(x=>x.k==='none').length};
 }
-root.Depart={holds,winterPass,spots,url,risk,read,BAD,DAYS};
+// lever et coucher du soleil (minutes locales, à quelques minutes près) ; null aux latitudes sans lever ou coucher
+function sun(lat,lon,d){
+ const rad=x=>x*Math.PI/180,n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1),
+  eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+  de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+  c=Math.cos(rad(90.833))/(Math.cos(rad(lat))*Math.cos(de))-Math.tan(rad(lat))*Math.tan(de);if(Math.abs(c)>1)return null;
+ const h=Math.acos(c)*180/Math.PI,noon=720-4*lon-eq-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset();return{rise:noon-4*h,set:noon+4*h};
+}
+// fin d'une journée de route, x = {m0,m1,lat,lon,dep:Date,arr:Date,at:m=>Date}, et le soleil ; null si le soleil ne se couche pas
+// night : arrivée de nuit ; from : mètre où la nuit tombe ; go : dernier départ pour arriver de jour, absent s'il faudrait partir avant le lever
+function dusk(x){
+ const t=(d,mn)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(mn)),su=d=>sun(x.lat,x.lon,d);
+ let d=x.arr,s=su(d);if(!s)return null;
+ const early=x.arr<t(d,s.rise);if(early){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12);s=su(d);if(!s)return null}
+ const set=t(d,s.set);if(x.arr<=set)return{night:false,set};
+ let a=x.m0,b=x.m1;if(x.dep<set)for(let i=0;i<40;i++){const m=(a+b)/2;if(x.at(m)<set)a=m;else b=m}else b=a;
+ const go=new Date(Math.floor((x.dep-(x.arr-set))/3e5)*3e5),r=su(go);
+ return{night:true,set,from:b,go:r&&go.getDate()===x.dep.getDate()&&go>=t(go,r.rise)?go:null};
+}
+root.Depart={holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
 })(typeof window!=='undefined'?window:globalThis);

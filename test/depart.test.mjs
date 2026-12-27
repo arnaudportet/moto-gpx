@@ -21,3 +21,18 @@ test('météo : gravité, valeurs absentes, réponse incomplète',()=>{
  assert.equal(read(P,[hr(),hr(),hr({temperature_2m:Array(24).fill(null)})]).miss,1);assert.throws(()=>read(P,[hr()]));
 });
 test('adresse : positions arrondies, jours du voyage',()=>{const u=url(P);assert.ok(u.includes('latitude=48.50,48.50,48.50'));assert.ok(u.includes('start_date=2027-06-01&end_date=2027-06-01'))});
+const{sun,dusk}=globalThis.Depart,hm=(d,m)=>new Date(2027,0,d,0,m);
+// journée de 100 km vers Barr, départ dep, durée len (minutes)
+const ride=(dep,len,d=10)=>{const at=m=>hm(d,dep+len*m/1e5);return{m0:0,m1:1e5,lat:48.41,lon:7.45,dep:at(0),arr:at(1e5),at}};
+const set=sun(48.41,7.45,hm(10,0)).set;
+test('soleil : jour court en hiver, long en été, aucun coucher au cap Nord en juin',()=>{const a=sun(48.41,7.45,D(1,10)),b=sun(48.41,7.45,D(6,21));assert.ok(a.set-a.rise>480&&a.set-a.rise<540);assert.ok(b.set-b.rise>940&&b.set-b.rise<990);assert.equal(sun(71,25,D(6,21)),null);assert.equal(dusk({...ride(600,60),lat:71,lon:25}),null)});
+test('arrivée de jour, puis de nuit : où la nuit tombe et dernier départ',()=>{
+ assert.equal(dusk(ride(set-120,100)).night,false);
+ const r=dusk(ride(set-60,120));assert.equal(r.night,true);assert.ok(Math.abs(r.from-5e4)<1000,r.from);const late=(hm(10,set-60)-r.go)/6e4;assert.ok(late>=59&&late<=66,late);
+});
+test('nuit : départ après le coucher, après minuit, et trajet plus long que le jour',()=>{
+ const a=dusk(ride(set+30,60));assert.equal(a.night,true);assert.equal(a.from,0);
+ const b=dusk(ride(60,60));assert.equal(b.night,true);assert.equal(b.set.getDate(),9);assert.equal(b.go,null);
+ const c=dusk(ride(1380,180));assert.equal(c.night,true);assert.equal(c.set.getDate(),10);
+ assert.equal(dusk(ride(480,700)).go,null);
+});
