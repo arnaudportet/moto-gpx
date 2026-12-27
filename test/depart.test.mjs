@@ -36,3 +36,27 @@ test('nuit : départ après le coucher, après minuit, et trajet plus long que l
  const c=dusk(ride(1380,180));assert.equal(c.night,true);assert.equal(c.set.getDate(),10);
  assert.equal(dusk(ride(480,700)).go,null);
 });
+const{refuel}=globalThis.Depart;
+// stations le long d'un tracé : [mètre, écart] ; real : vrai détour de certaines
+const world=(L,real={})=>{const S=L.map(([km,off])=>({m:km*1000,off,id:km})),asked=[];return{asked,find:async(a,b)=>S.filter(x=>x.m>a&&x.m<=b),check:async x=>{asked.push(x.id);return real[x.id]??Math.round(x.off*2)}}};
+const run=(tot,lim,w,fix=[])=>refuel({tot:tot*1000,lim:lim*1000,fix:fix.map(x=>x*1000),find:w.find,check:w.check});
+test('plein : la dernière station au bord de la route avant la limite, jamais après',async()=>{
+ const r=await run(300,200,world([[50,0],[180,20],[196,30],[205,0]]));assert.deepEqual(r.list.map(x=>x.id),[196]);assert.deepEqual(r.miss,[]);
+ assert.deepEqual((await run(190,200,world([[100,0]]))).list,[]);
+});
+test('plein : une station au bord passe devant une station plus loin mais à l’écart',async()=>{
+ assert.equal((await run(300,200,world([[190,20],[198,1400]]))).list[0].id,190);
+ // autoroute : tout près à vol d'oiseau, mais 18 km de détour
+ const w=world([[180,10],[198,40]],{198:18000});assert.equal((await run(300,200,w)).list[0].id,180);assert.deepEqual(w.asked,[198,180]);
+});
+test('plein : longs trajets, pleins posés à la main, réserve et désert',async()=>{
+ const every=Array.from({length:90},(_,i)=>[i*10+5,50]),r=await run(800,200,world(every));let at=0;for(const x of r.list){assert.ok(x.m-at<=200000);at=x.m}assert.ok(800000-at<=200500);assert.equal(r.list.length,4);
+ assert.deepEqual((await run(300,200,world(every),[150])).list,[]);
+ const l=await run(300,200,world([[230,10]]));assert.equal(l.list[0].late,1);
+ const d=await run(400,200,world([[2,0],[300,0]]));assert.deepEqual(d.list,[]);assert.deepEqual(d.miss,[[0,250000]]);
+});
+test('plein : très petite autonomie, jamais deux fois la même station',async()=>{
+ // station à 8 km de détour : le crochet mange le gain, elle n'est ni proposée ni répétée
+ const r=await run(48,39,world([[3.7,307],[7.4,1199],[47.8,416]],{3.7:1075,7.4:8305,47.8:1220}));assert.deepEqual(r.list.map(x=>x.id),[47.8]);assert.equal(r.list[0].late,1);
+ const l=await run(120,39,world([[7.4,1199],[30,50],[62,50],[95,50]],{7.4:8305}));assert.deepEqual(l.list.map(x=>x.id),[30,62,95]);
+});
