@@ -713,7 +713,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.12.0';
+const APP_VERSION='1.12.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1306,19 +1306,29 @@ const askPos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new E
 const quietPos=async()=>{try{if(!riding()&&fav3().length&&(here||(await navigator.permissions.query({name:'geolocation'})).state==='granted'))await askPos()}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')quietPos()});
 setInterval(()=>{if(document.visibilityState==='visible'&&here)quietPos()},120000);
-async function b3Load(){const F=fav3(),n=++b3Seq;b3L=null;b3Paint();if(!here||!F.length)return;
- try{const r=await nearPlaces(here,F,1);if(n===b3Seq)b3L=r}catch(e){if(n===b3Seq)b3L={err:1}}b3Paint()}
+// un parcours est affiché : les lieux sont cherchés sur ce parcours, dans les 40 premiers km, depuis le départ (ou depuis le motard s'il est déjà dessus).
+// Sans parcours : autour du motard
+let b3Of=null;
+async function b3Load(){const F=fav3(),n=++b3Seq,v=variants[sel],P=v&&v.pts.length>1?v.pts:null;if(!P||b3Of!==P)b3L=null;b3Of=P;b3Paint();if(!P&&!here||!F.length)return;
+ try{let r;
+  if(P){const path=Ride.core({pts:P,cues:[],dur:v.dur}),a=onPath(path),to=Math.min(path.tot,a+40000),L=await places().along(path,a,to,F);r={a,to,end:to>=path.tot};for(const k of F)r[k]=[Lieux.best(L.filter(x=>x.k===k))].filter(Boolean)}
+  else r=await nearPlaces(here,F,1);
+  if(n===b3Seq)b3L=r}catch(e){if(n===b3Seq)b3L={err:1}}b3Paint()}
+// distance déjà faite si le motard est sur le parcours, sinon 0
+function onPath(path){const n=here&&path.near(here,0,path.tot);return n&&n.d<400&&n.m<path.tot-1000?n.m:0}
+let b3T=0;
+function b3Route(){const v=variants[sel];if((v?v.pts:null)===b3Of)return;clearTimeout(b3T);b3T=setTimeout(()=>{if(!riding())b3Load()},500)}
 let b3Cells=[];
 // les boutons restent en place et seul leur texte change : en conduite, un toucher ne tombe jamais sur un bouton en train d'être remplacé
 function b3Draw(L){const B=$('b3'),K=L.map(c=>c.k).join();b3Cells=L;document.body.classList.toggle('b3',!!L.length);
  if(B.dataset.k!==K){B.dataset.k=K;B.innerHTML=L.map((c,i)=>`<button type="button" data-i="${i}">${pdot(c.k)}<b></b><small></small></button>`).join('')}
  L.forEach((c,i)=>{const e=B.children[i],b=e.children[1],m=e.children[2];if(b.textContent!==c.b)b.textContent=c.b;if(m.textContent!==c.s)m.textContent=c.s;e.setAttribute('aria-label',tx(PC[c.k].t)+' : '+c.b+', '+c.s)})}
 function b3Paint(){if(riding())return;
- b3Draw(fav3().map(k=>{const x=b3L&&b3L[k]&&b3L[k][0];return x?{k,x,b:kmL(x.d),s:poiName(x)}:{k,b:'–',s:!here?tx('Me localiser'):!b3L?tx('recherche…'):b3L.err?tx('indisponible'):tx('aucun trouvé')}}))}
+ b3Draw(fav3().map(k=>{const x=b3L&&b3L[k]&&b3L[k][0];return x?{k,x,b:!b3Of?kmL(x.d):b3L.a?kmL(x.m-b3L.a):'km '+(x.m/1000).toLocaleString(LOC,{maximumFractionDigits:x.m<1e4?1:0}),s:poiName(x)}:b3Of&&b3L&&!b3L.err&&!b3L.end?{k,b:'> 40 km',s:tx('aucun avant')}:{k,b:'–',s:!here&&!b3Of?tx('Me localiser'):!b3L?tx('recherche…'):b3L.err?tx('indisponible'):tx('aucun trouvé')}}))}
 $('b3').onclick=e=>{const b=e.target.closest('button'),c=b&&b3Cells[+b.dataset.i];if(!c)return;
  if(riding())return c.x&&rideShow(c.x);
  if(c.x)return poiShow(c.x);
- if(!here){toast(tx('Recherche de votre position…'),12000);return askPos().then(()=>{$('toast').hidden=true}).catch(e=>toast(e.message,14000))}
+ if(!here&&!b3Of){toast(tx('Recherche de votre position…'),12000);return askPos().then(()=>{$('toast').hidden=true}).catch(e=>toast(e.message,14000))}
  poiOpen(c.k)};
 // repères des résultats sur la carte
 let poiMk=[];
@@ -1326,7 +1336,7 @@ function poiMarks(L,big){poiMk.forEach(m=>m.remove());poiMk=!mapOK?[]:L.slice(0,
 function poiShow(x){if(mapOK)map.jumpTo({center:[x.lon,x.lat],zoom:Math.max(map.getZoom(),14)});if(!busy&&!aiBusy&&!viewOnly)openPlace({lon:x.lon,lat:x.lat,name:poiName(x),poi:x.k})}
 const PQ={mode:'me',k:null,edit:false,list:[],seq:0,to:0};
 function poiClose(){if($('poi').hidden)return;$('poi').hidden=true;$('poi').style.transform='';PQ.seq++;PQ.k=null;PQ.edit=false;document.body.classList.remove('poi-on');poiMarks([])}
-function poiOpen(k){closeCard();const c=$('poi');if(mob()&&sheet!=='mini')setSheet('peek');c.hidden=false;document.body.classList.add('poi-on');PQ.edit=false;if(!variants[sel])PQ.mode='me';if(k)poiFind(k);else poiHome()}
+function poiOpen(k){closeCard();const c=$('poi');if(mob()&&sheet!=='mini')setSheet('peek');c.hidden=false;document.body.classList.add('poi-on');PQ.edit=false;PQ.mode=variants[sel]?PQ.pick||'route':'me';if(k)poiFind(k);else poiHome()}
 const poiSeg=()=>`<div class="seg" style="--n:2"><button type="button" data-m="me" aria-pressed="${PQ.mode==='me'}">${tx('Autour de moi')}</button><button type="button" data-m="route" aria-pressed="${PQ.mode==='route'}"${variants[sel]?'':' disabled'}>${tx('Sur le parcours')}</button></div>`;
 const poiHd=(t,back)=>`<div class="cgrab"></div><div class="phd">${back?`<button type="button" data-c="back" aria-label="${tx('Retour')}">${ico('chevron-left')}</button>`:''}<b>${esc(t)}</b><button type="button" data-c="close" aria-label="${tx('Fermer')}">${ico('x')}</button></div>`;
 function poiHome(){PQ.k=null;PQ.seq++;poiMarks([]);const F=fav3();$('poi').classList.remove('res');
@@ -1343,7 +1353,7 @@ async function poiFind(k,more){
   else{
    const path=Ride.core({pts:v.pts,cues:[],dur:v.dur});
    // déjà en chemin : on compte depuis la position, sinon depuis le départ
-   if(!more){const n=here&&path.near(here,0,path.tot);PQ.base=n&&n.d<400&&n.m<path.tot-1000?n.m:0;PQ.to=PQ.base}
+   if(!more){PQ.base=onPath(path);PQ.to=PQ.base}
    // par tranches de 40 km, jusqu'à trouver quelque chose
    let found=0;do{const a=PQ.to,L=await places().along(path,a,a+40000,[k]);if(seq!==PQ.seq)return;PQ.to=Math.min(path.tot,a+40000);PQ.list=Lieux.uniq(PQ.list.concat(L));found+=L.length}while(!found&&PQ.to<path.tot);
    if(PQ.to<path.tot)tail=`<button type="button" class="pmore" data-c="more">${tx('Chercher après le km {n}',{n:Math.round(PQ.to/1000)})}</button>`;
@@ -1364,7 +1374,7 @@ function poiAdd(x){if(busy||aiBusy||viewOnly)return;const w=newWp(x.lon,x.lat,po
   if(d.c==='close')return poiClose();if(d.c==='back')return poiHome();if(d.c==='edit'){PQ.edit=!PQ.edit;return poiHome()}
   if(d.c==='find'){poiClose();srch(true);return $('q').focus()}
   if(d.c==='more')return poiFind(PQ.k,true);
-  if(d.m){PQ.mode=d.m;return PQ.k?poiFind(PQ.k):poiHome()}
+  if(d.m){PQ.mode=PQ.pick=d.m;return PQ.k?poiFind(PQ.k):poiHome()}
   if(d.k)return PQ.edit?poiStar(d.k):poiFind(d.k);
   if(d.a!=null)return poiAdd(PQ.list[+d.a]);if(d.i!=null)return poiShow(PQ.list[+d.i])};
  // appui long sur une catégorie : l'étoile, sans passer par « Choisir »
@@ -2067,7 +2077,7 @@ function legend(){
 }
 let mlegOpen=false;
 $('elev').addEventListener('toggle',()=>{if(mob()&&$('elev').open){const d=document.querySelector('#legend .mleg');if(d)d.open=false}});
-function drawVars(){legend();
+function drawVars(){b3Route();legend();
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
  drawTowns();drawDet();
 }
@@ -3900,7 +3910,7 @@ S.wps.filter(w=>!w.city).forEach(place);
    const A={from:Math.max(0,m-50),to:Math.min(path.tot,m+40000),list:ahead?ahead.list:null,P:path};ahead=A;
    places().along(path,A.from,A.to,F).then(L=>{A.list=L;if(L.bad)A.err=Date.now()+60000}).catch(()=>{A.err=Date.now()+30000}).then(()=>{if(on&&ahead===A)rideB3()});
   }
-  b3Draw(F.map(k=>{const x=ahead.list&&ahead.list.find(x=>x.k===k&&x.m>m+20);
+  b3Draw(F.map(k=>{const x=ahead.list&&Lieux.best(ahead.list.filter(x=>x.k===k&&x.m>m+20));
    return x?{k,x,b:kmTx(x.m-m),s:offTx(x.off,true)}:ahead.list?{k,b:'> '+kmTx(Math.max(1000,ahead.to-m)),s:tx('aucun avant')}:{k,b:'–',s:tx(ahead.err?'indisponible':'recherche…')}}));
  };
  // un toucher montre le lieu et la position ensemble ; le suivi reprend tout seul

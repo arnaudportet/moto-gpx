@@ -1,6 +1,6 @@
 // npm test : lieux lus dans les tuiles du fond de carte
 import test from 'node:test';import assert from 'node:assert/strict';import'../ride.js';import'../lieux.js';
-const{parse,store,uniq,detour,toTile}=globalThis.Lieux,{core}=globalThis.Ride;
+const{parse,store,uniq,detour,best,toTile}=globalThis.Lieux,{core}=globalThis.Ride;
 // fabrique une petite tuile vectorielle
 const vi=n=>{const o=[];do{let b=n%128;n=Math.floor(n/128);o.push(n?b+128:b)}while(n);return o};
 const ld=(f,b)=>[...vi(f*8+2),...vi(b.length),...b],s=t=>[...new TextEncoder().encode(t)],zz=n=>n<0?-2*n-1:2*n;
@@ -38,4 +38,8 @@ test('le long du parcours : dans l’ordre de passage, sans ceux trop loin ni ce
 test('doublons retirés et détour estimé',()=>{
  const a={k:'fuel',lon:7,lat:48,name:'S'};assert.equal(uniq([a,{...a,lat:48.0005},{...a,lat:48.01},{...a,name:'T'}]).length,3);
  assert.equal(detour(30),0);assert.equal(detour(300),800);
+});
+test('lieu montré : au bord de la route d’abord, sauf s’il est bien plus loin',()=>{
+ const u={m:5400,off:1029},t={m:11813,off:598},c={m:11831,off:371};assert.equal(best([u,t,c]),c);assert.equal(best([u,t]),u);
+ assert.equal(best([u,{m:30000,off:10}]),u);assert.equal(best([c,{m:12000,off:0}]),c);assert.equal(best([]),undefined);
 });
