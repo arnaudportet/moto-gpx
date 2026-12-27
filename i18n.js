@@ -1,6 +1,7 @@
 // Traductions de l'interface : la clé est le texte français. Langues : en, de, es, it.
 window.I18N={
 "en": {
+"Prioritaire": "Priority",
 "Découvrir l'app et ses nouveautés": "Discover the app and what's new",
 "Ce fichier GPX est illisible ou vide.": "This GPX file is unreadable or empty.",
 "Lecture du tracé…": "Reading the track…",
@@ -370,7 +371,7 @@ window.I18N={
 "note sur 100": "score out of 100",
 "Recalculez pour appliquer ce nombre.": "Recalculate to apply this number.",
 "Itinéraires reclassés. Recalculez pour en chercher d’autres selon ce choix.": "Routes re-ranked. Recalculate to search for others based on this choice.",
-"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : la note /100 ou les virages /200. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Route calculation</b>: in the Favourites tab, choose how many routes the app offers, from 1 to 5, and the rating that matters most: the score /100 or the curves /200. With curves, the app first looks for the twistiest roads and ranks them first. A variant that is very slow, doubles back or breaks one of your settings still drops down.",
+"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : les virages /200 ou la note /100. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Route calculation</b>: in the Favourites tab, choose how many routes the app offers, from 1 to 5, and the rating that matters most: the curves /200 or the score /100. With curves, the app first looks for the twistiest roads and ranks them first. A variant that is very slow, doubles back or breaks one of your settings still drops down.",
 "La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.": "The first in the ranking gets the “Best” badge. Unless you choose otherwise, it is the one selected. You can rank by curve rating instead of score in the Favourites tab.",
 "Choisissez le type d’arrêt pour l’ajouter :": "Choose the type of stop to add it:",
 "Trajet modifié sur {d}": "Route changed on {d}",
@@ -1013,6 +1014,7 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla."
 },
 "de": {
+"Prioritaire": "Vorrang",
 "Découvrir l'app et ses nouveautés": "Die App und ihre Neuheiten entdecken",
 "Ce fichier GPX est illisible ou vide.": "Diese GPX-Datei ist unlesbar oder leer.",
 "Lecture du tracé…": "Strecke wird gelesen…",
@@ -1382,7 +1384,7 @@ window.I18N={
 "note sur 100": "Bewertung bis 100",
 "Recalculez pour appliquer ce nombre.": "Neu berechnen, um diese Anzahl anzuwenden.",
 "Itinéraires reclassés. Recalculez pour en chercher d’autres selon ce choix.": "Routen neu sortiert. Neu berechnen, um passende weitere zu suchen.",
-"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : la note /100 ou les virages /200. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Routenberechnung</b>: Wählen Sie im Tab Favoriten, wie viele Routen die App vorschlägt, von 1 bis 5, und welcher Wert am wichtigsten ist: die Bewertung /100 oder die Kurven /200. Bei Kurven sucht die App zuerst die kurvigsten Straßen und setzt sie nach vorne. Eine sehr langsame Variante, die Strecken doppelt fährt oder eine Vorgabe nicht einhält, rutscht trotzdem nach hinten.",
+"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : les virages /200 ou la note /100. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Routenberechnung</b>: Wählen Sie im Tab Favoriten, wie viele Routen die App vorschlägt, von 1 bis 5, und welcher Wert am wichtigsten ist: die Kurven /200 oder die Bewertung /100. Bei Kurven sucht die App zuerst die kurvigsten Straßen und setzt sie nach vorne. Eine sehr langsame Variante, die Strecken doppelt fährt oder eine Vorgabe nicht einhält, rutscht trotzdem nach hinten.",
 "La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.": "Die erste der Reihenfolge erhält das Abzeichen „Beste“. Ohne Ihre Wahl wird sie ausgewählt. Im Tab Favoriten können Sie nach Kurvenindex statt nach Bewertung sortieren.",
 "Choisissez le type d’arrêt pour l’ajouter :": "Art des Halts wählen, um ihn hinzuzufügen:",
 "Trajet modifié sur {d}": "Route auf {d} geändert",
@@ -2025,6 +2027,7 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla."
 },
 "es": {
+"Prioritaire": "Prioridad",
 "Découvrir l'app et ses nouveautés": "Descubre la app y sus novedades",
 "Ce fichier GPX est illisible ou vide.": "Este archivo GPX es ilegible o está vacío.",
 "Lecture du tracé…": "Leyendo el trazado…",
@@ -2394,7 +2397,7 @@ window.I18N={
 "note sur 100": "nota sobre 100",
 "Recalculez pour appliquer ce nombre.": "Recalcula para aplicar este número.",
 "Itinéraires reclassés. Recalculez pour en chercher d’autres selon ce choix.": "Itinerarios reclasificados. Recalcula para buscar otros según esta elección.",
-"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : la note /100 ou les virages /200. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Cálculo de itinerarios</b>: en la pestaña Favoritos, elige cuántos itinerarios propone la app, de 1 a 5, y el índice más importante: la nota /100 o las curvas /200. Con las curvas, la app busca primero las carreteras más sinuosas y las pone delante. Una variante muy lenta, que repite camino o no respeta una indicación baja igualmente.",
+"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : les virages /200 ou la note /100. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Cálculo de itinerarios</b>: en la pestaña Favoritos, elige cuántos itinerarios propone la app, de 1 a 5, y el índice más importante: las curvas /200 o la nota /100. Con las curvas, la app busca primero las carreteras más sinuosas y las pone delante. Una variante muy lenta, que repite camino o no respeta una indicación baja igualmente.",
 "La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.": "La primera de la clasificación recibe la etiqueta «Mejor». Salvo que elijas otra, es la seleccionada. En la pestaña Favoritos puedes clasificar por índice de curvas en lugar de por nota.",
 "Choisissez le type d’arrêt pour l’ajouter :": "Elija el tipo de parada para añadirla:",
 "Trajet modifié sur {d}": "Ruta modificada en {d}",
@@ -3037,6 +3040,7 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla."
 },
 "it": {
+"Prioritaire": "Priorità",
 "Découvrir l'app et ses nouveautés": "Scopri l'app e le sue novità",
 "Ce fichier GPX est illisible ou vide.": "Questo file GPX è illeggibile o vuoto.",
 "Lecture du tracé…": "Lettura della traccia…",
@@ -3406,7 +3410,7 @@ window.I18N={
 "note sur 100": "voto su 100",
 "Recalculez pour appliquer ce nombre.": "Ricalcola per applicare questo numero.",
 "Itinéraires reclassés. Recalculez pour en chercher d’autres selon ce choix.": "Itinerari riclassificati. Ricalcola per cercarne altri secondo questa scelta.",
-"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : la note /100 ou les virages /200. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Calcolo degli itinerari</b>: nella scheda Preferiti, scegli quanti itinerari propone l'app, da 1 a 5, e l'indice più importante: il voto /100 o le curve /200. Con le curve, l'app cerca prima le strade più tortuose e le mette davanti. Una variante molto lenta, che ripassa sulla stessa strada o non rispetta un'indicazione scende comunque.",
+"<b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : les virages /200 ou la note /100. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.": "<b>Calcolo degli itinerari</b>: nella scheda Preferiti, scegli quanti itinerari propone l'app, da 1 a 5, e l'indice più importante: le curve /200 o il voto /100. Con le curve, l'app cerca prima le strade più tortuose e le mette davanti. Una variante molto lenta, che ripassa sulla stessa strada o non rispetta un'indicazione scende comunque.",
 "La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.": "La prima della classifica riceve il badge «Migliore». Salvo tua scelta, è quella selezionata. Nella scheda Preferiti puoi classificare per indice di curve invece che per voto.",
 "Choisissez le type d’arrêt pour l’ajouter :": "Scelga il tipo di sosta per aggiungerla:",
 "Trajet modifié sur {d}": "Percorso modificato su {d}",

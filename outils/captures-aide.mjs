@@ -104,9 +104,10 @@ async function run(lang) {
   const b = await chromium.launch({ args: ['--lang=' + LOC[lang]], env: { ...process.env, LANGUAGE: lang } });
   try {
     await Promise.all([
-      want('compte', 'assistant') && (async () => {
+      want('compte', 'priorite', 'assistant') && (async () => {
         const p = await open(b, lang, { empty: true });
         await p.pane('t-fav', 'full');await shoot(p, lang, 'compte', ['[data-tab=t-fav]', '#ac-email', '#ac-reg']);
+        await p.pane('t-fav', 'full', '#calc-h');await shoot(p, lang, 'priorite', ['#nalt', '#rank [data-v=cali]', '#rank [data-v=note]']);
         await p.context().close();
         const q = await open(b, lang, { empty: true, user: { email: 'marie@exemple.fr', ai: true } });
         await q.pane('t-ai', 'full');await q.fill('#ai-q', ASK[lang]);await q.evaluate(() => document.activeElement.blur());

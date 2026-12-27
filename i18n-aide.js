@@ -48,7 +48,6 @@ window.I18N_AIDE={
 "<b>Plusieurs appareils</b> : le trajet commencé sur l'un est proposé sur l'autre, avec votre accord.": "<b>Several devices</b>: a route started on one is offered on the other, with your consent.",
 "<b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.": "<b>Undo and redo</b>: your last 25 actions, route line included.",
 "Comment l'app juge une route": "How the app rates a road",
-"Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.": "Each route gets two ratings. The bend index says how twisty it is. The score out of 100 compares it with the other routes of the same calculation, based on what matters to you.",
 "D'où viennent les informations": "Where the information comes from",
 "Carte et lieux": "Map and places",
 "Routes": "Roads",
@@ -145,7 +144,15 @@ window.I18N_AIDE={
 "Gardez l'app ouverte et l'écran allumé : le guidage s'arrête si l'appareil se verrouille. Branchez l'appareil pour les longues sorties.": "Keep the app open and the screen on: guidance stops if the device locks. Plug the device in for long rides.",
 "Icônes et traits de la carte": "Map icons and lines",
 "Voir toutes les icônes": "See all icons",
-"Voir les traits de la carte": "See the map lines"
+"Voir les traits de la carte": "See the map lines",
+"Chaque route reçoit deux notes.": "Each route gets two ratings.",
+"Sur chaque itinéraire, les virages sont à gauche et la note à droite. La plus grande des deux pastilles est votre priorité.": "On each route, curves are on the left and the score on the right. The larger of the two badges is your priority.",
+"Elle se choisit dans l'onglet Favoris.": "You choose it in the Favourites tab.",
+"Onglet Favoris, choix de l'indice prioritaire": "Favourites tab, choosing the priority rating",
+"Virages ou note : votre priorité": "Curves or score: your priority",
+"Dans l'onglet Favoris, choisissez combien de routes l'app propose.": "In the Favourites tab, choose how many routes the app offers.",
+"Virages : les routes les plus sinueuses passent devant.": "Curves: the twistiest roads come first.",
+"Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Score: all your choices count, curves, time, motorway and towns."
 },
 "de": {
 "Bikap GPX : découvrir l'app": "Bikap GPX: die App entdecken",
@@ -195,7 +202,6 @@ window.I18N_AIDE={
 "<b>Plusieurs appareils</b> : le trajet commencé sur l'un est proposé sur l'autre, avec votre accord.": "<b>Mehrere Geräte</b>: Eine auf einem Gerät begonnene Route wird auf dem anderen angeboten, mit Ihrer Zustimmung.",
 "<b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.": "<b>Rückgängig und wiederholen</b>: Ihre letzten 25 Aktionen, samt Streckenverlauf.",
 "Comment l'app juge une route": "Wie die App eine Strecke bewertet",
-"Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.": "Jede Route erhält zwei Bewertungen. Der Kurvenindex sagt, wie kurvig sie ist. Die Note von 100 vergleicht sie mit den anderen Routen derselben Berechnung, je nachdem, was Ihnen wichtig ist.",
 "D'où viennent les informations": "Woher die Informationen stammen",
 "Carte et lieux": "Karte und Orte",
 "Routes": "Strecken",
@@ -250,7 +256,7 @@ window.I18N_AIDE={
 "Choisir sa route": "Die Route wählen",
 "« Calculer les variantes » propose trois routes, notées et classées. Vous pouvez en demander une à cinq.": "„Varianten berechnen“ schlägt drei Routen vor, bewertet und sortiert. Sie können eine bis fünf anfordern.",
 "L'indice de virages, de 0 à 200 : plus il est haut, plus la route tourne.": "Der Kurvenindex von 0 bis 200: Je höher, desto kurviger die Strecke.",
-"La note sur 100 : elle compare les routes d'un même calcul, selon ce qui compte pour vous.": "Die Note von 100: Sie vergleicht die Routen einer Berechnung, je nachdem, was Ihnen wichtig ist.",
+"La note sur 100 : elle compare les routes d'un même calcul, selon ce qui compte pour vous.": "Die Bewertung von 100: Sie vergleicht die Routen einer Berechnung, je nachdem, was Ihnen wichtig ist.",
 "Touchez une autre fiche pour changer de route.": "Tippen Sie auf eine andere Karte, um die Route zu wechseln.",
 "Comment ces notes sont calculées": "So werden diese Bewertungen berechnet",
 "Trouver un café, une station, un point de vue": "Café, Tankstelle oder Aussichtspunkt finden",
@@ -292,7 +298,15 @@ window.I18N_AIDE={
 "Gardez l'app ouverte et l'écran allumé : le guidage s'arrête si l'appareil se verrouille. Branchez l'appareil pour les longues sorties.": "Lassen Sie die App offen und den Bildschirm an: Die Navigation stoppt, wenn sich das Gerät sperrt. Schließen Sie es auf langen Touren an den Strom an.",
 "Icônes et traits de la carte": "Symbole und Linien der Karte",
 "Voir toutes les icônes": "Alle Symbole anzeigen",
-"Voir les traits de la carte": "Linien der Karte anzeigen"
+"Voir les traits de la carte": "Linien der Karte anzeigen",
+"Chaque route reçoit deux notes.": "Jede Route erhält zwei Bewertungen.",
+"Sur chaque itinéraire, les virages sont à gauche et la note à droite. La plus grande des deux pastilles est votre priorité.": "Auf jeder Route stehen die Kurven links und die Bewertung rechts. Das größere der beiden Felder ist Ihre Priorität.",
+"Elle se choisit dans l'onglet Favoris.": "Sie wählen sie im Tab Favoriten.",
+"Onglet Favoris, choix de l'indice prioritaire": "Tab Favoriten, Wahl des wichtigsten Werts",
+"Virages ou note : votre priorité": "Kurven oder Bewertung: Ihre Priorität",
+"Dans l'onglet Favoris, choisissez combien de routes l'app propose.": "Wählen Sie im Tab Favoriten, wie viele Routen die App vorschlägt.",
+"Virages : les routes les plus sinueuses passent devant.": "Kurven: Die kurvigsten Strecken stehen vorne.",
+"Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Bewertung: Alle Ihre Vorgaben zählen, Kurven, Dauer, Autobahn und Städte."
 },
 "es": {
 "Bikap GPX : découvrir l'app": "Bikap GPX: descubre la app",
@@ -342,7 +356,6 @@ window.I18N_AIDE={
 "<b>Plusieurs appareils</b> : le trajet commencé sur l'un est proposé sur l'autre, avec votre accord.": "<b>Varios dispositivos</b>: la ruta empezada en uno se propone en el otro, con tu acuerdo.",
 "<b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.": "<b>Deshacer y rehacer</b>: tus últimas 25 acciones, trazado incluido.",
 "Comment l'app juge une route": "Cómo valora la app una ruta",
-"Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.": "Cada ruta recibe dos notas. El índice de curvas dice cuánto gira. La nota sobre 100 la compara con las demás rutas del mismo cálculo, según lo que cuenta para ti.",
 "D'où viennent les informations": "De dónde viene la información",
 "Carte et lieux": "Mapa y lugares",
 "Routes": "Rutas",
@@ -439,7 +452,15 @@ window.I18N_AIDE={
 "Gardez l'app ouverte et l'écran allumé : le guidage s'arrête si l'appareil se verrouille. Branchez l'appareil pour les longues sorties.": "Mantén la app abierta y la pantalla encendida: el guiado se detiene si el dispositivo se bloquea. Conéctalo a la corriente en salidas largas.",
 "Icônes et traits de la carte": "Iconos y líneas del mapa",
 "Voir toutes les icônes": "Ver todos los iconos",
-"Voir les traits de la carte": "Ver las líneas del mapa"
+"Voir les traits de la carte": "Ver las líneas del mapa",
+"Chaque route reçoit deux notes.": "Cada ruta recibe dos notas.",
+"Sur chaque itinéraire, les virages sont à gauche et la note à droite. La plus grande des deux pastilles est votre priorité.": "En cada ruta, las curvas van a la izquierda y la nota a la derecha. La más grande de las dos es tu prioridad.",
+"Elle se choisit dans l'onglet Favoris.": "Se elige en la pestaña Favoritos.",
+"Onglet Favoris, choix de l'indice prioritaire": "Pestaña Favoritos, elección del índice prioritario",
+"Virages ou note : votre priorité": "Curvas o nota: tu prioridad",
+"Dans l'onglet Favoris, choisissez combien de routes l'app propose.": "En la pestaña Favoritos, elige cuántas rutas propone la app.",
+"Virages : les routes les plus sinueuses passent devant.": "Curvas: las rutas más sinuosas pasan delante.",
+"Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Nota: cuentan todas tus elecciones, curvas, duración, autopista y ciudades."
 },
 "it": {
 "Bikap GPX : découvrir l'app": "Bikap GPX: scopri l'app",
@@ -489,7 +510,6 @@ window.I18N_AIDE={
 "<b>Plusieurs appareils</b> : le trajet commencé sur l'un est proposé sur l'autre, avec votre accord.": "<b>Più dispositivi</b>: il percorso iniziato su uno viene proposto sull'altro, con il tuo consenso.",
 "<b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.": "<b>Annulla e ripristina</b>: le tue ultime 25 azioni, tracciato compreso.",
 "Comment l'app juge une route": "Come l'app valuta una strada",
-"Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.": "Ogni percorso riceve due voti. L'indice curve dice quanto è sinuoso. Il voto su 100 lo confronta con gli altri percorsi dello stesso calcolo, secondo ciò che conta per te.",
 "D'où viennent les informations": "Da dove vengono le informazioni",
 "Carte et lieux": "Mappa e luoghi",
 "Routes": "Strade",
@@ -586,6 +606,14 @@ window.I18N_AIDE={
 "Gardez l'app ouverte et l'écran allumé : le guidage s'arrête si l'appareil se verrouille. Branchez l'appareil pour les longues sorties.": "Tieni l'app aperta e lo schermo acceso: la guida si ferma se il dispositivo si blocca. Collegalo all'alimentazione per le uscite lunghe.",
 "Icônes et traits de la carte": "Icone e linee della mappa",
 "Voir toutes les icônes": "Vedi tutte le icone",
-"Voir les traits de la carte": "Vedi le linee della mappa"
+"Voir les traits de la carte": "Vedi le linee della mappa",
+"Chaque route reçoit deux notes.": "Ogni percorso riceve due voti.",
+"Sur chaque itinéraire, les virages sont à gauche et la note à droite. La plus grande des deux pastilles est votre priorité.": "Su ogni percorso, le curve sono a sinistra e il voto a destra. Il riquadro più grande dei due è la tua priorità.",
+"Elle se choisit dans l'onglet Favoris.": "Si sceglie nella scheda Preferiti.",
+"Onglet Favoris, choix de l'indice prioritaire": "Scheda Preferiti, scelta dell'indice prioritario",
+"Virages ou note : votre priorité": "Curve o voto: la tua priorità",
+"Dans l'onglet Favoris, choisissez combien de routes l'app propose.": "Nella scheda Preferiti, scegli quanti percorsi propone l'app.",
+"Virages : les routes les plus sinueuses passent devant.": "Curve: le strade più sinuose vengono prima.",
+"Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Voto: contano tutte le tue scelte, curve, durata, autostrada e città."
 }
 };

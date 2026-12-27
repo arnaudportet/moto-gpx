@@ -63,3 +63,6 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
 td.i i{display:inline-block;width:48px;border-radius:3px}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:14px}
 .feat h3{font-size:22px;margin-top:0}@media (max-width:719px){.feat{margin:34px 0}.feat .shot{max-width:270px}}
+.pill{display:inline-grid;place-items:center;min-width:40px;height:28px;padding:0 7px;margin-right:8px;border-radius:9px;background:var(--sky);color:#14273a;font:800 13px/1 system-ui;vertical-align:middle}
+.pill.v{background:var(--lime);color:#1d2a36}.pill .ic{width:19px;height:19px;vertical-align:0}
+.rates{list-style:none;padding:0}.rates li{display:flex;align-items:center;margin:10px 0}.rates .pill{flex:none}
