@@ -74,7 +74,7 @@ async function open(browser, lang, { user = null, empty = false, desktop = false
   p.pane = (t, s, to) => p.evaluate(([t, s, to]) => { tab(t);setSheet(s);if (to) document.querySelector(to).scrollIntoView(); }, [t, s, to]).then(() => p.waitForTimeout(900));
   if (!empty) {
     await p.hit('#go');await p.waitForTimeout(1500);
-    await p.waitForFunction(() => document.getElementById('calc').hidden && window.__moto.variants().length > 0, null, { timeout: 150000, polling: 500 });
+    await p.waitForFunction(() => document.getElementById('calc').hidden && !document.body.classList.contains('calc-bg') && window.__moto.variants().length > 0, null, { timeout: 150000, polling: 500 });
     await p.waitForTimeout(5000);
   }
   return p;

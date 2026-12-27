@@ -4,6 +4,22 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.15.0] — 2026-12-27
+
+### Ajouté
+- Le premier tracé s'affiche dès que le départ et l'arrivée sont connus, sans toucher « Calculer ».
+- Premier lieu cherché, ou « Arrivée » sur la carte : le départ est votre position. Un bouton permet de partir de ce lieu à la place. Si la position est refusée ou introuvable, ce lieu devient le départ, comme avant.
+
+### Modifié
+- L'app n'est plus figée pendant tout le calcul : elle est rendue dès le premier tracé. L'analyse et les autres itinéraires continuent derrière, et le bandeau du bas l'indique. Changer une étape ou un réglage arrête cette recherche.
+- Le trajet suit chaque étape ajoutée, remplacée ou retirée, sans « Recalculer ». Il est ajusté autour de l'étape si elle est proche du tracé, et refait en entier si elle est à plus de 5 km. Un changement de réglage, d'ordre ou de sens demande toujours « Recalculer ».
+- « Très sinueux » montre d'abord la route « Sinueux », puis la remplace s'il trouve mieux.
+- Le voile « Calcul en cours » n'apparaît que si l'attente dépasse 0,7 seconde.
+
+### Corrigé
+- Deux calculs lancés en même temps respectent la limite d'une demande par seconde du service de calcul.
+- Une analyse terminée après une modification du tracé ne s'applique plus au nouveau tracé.
+
 ## [1.14.0] — 2026-12-27
 
 ### Ajouté
