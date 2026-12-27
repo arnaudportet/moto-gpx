@@ -4,6 +4,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.12.0] — 2026-12-27
+
+### Ajouté
+- GPX importé : les indications de virage sont ajoutées à la trace, avec noms de rues et ronds-points. Le mode conduite, le roadbook et la voix fonctionnent comme pour un trajet calculé ici. Un tracé importé avec une version précédente les reçoit au contrôle avant départ.
+- La trace importée est nettoyée : arrêts et sauts du GPS retirés, enregistrement coupé complété par la route. La route du fichier n'est jamais changée. Sur un chemin inconnu de la carte, la trace reste telle quelle et le contrôle avant départ le signale.
+- Routes de GPS qui gardent leur tracé détaillé dans les étapes : ce tracé est repris au lieu d'être recalculé.
+
+### Corrigé
+- Un GPX de plus de 29 étapes perdait les dernières, arrivée comprise. Elles sont maintenant réparties sur tout le parcours.
+- Les points nommés d'un fichier qui ne sont pas sur la trace ne deviennent plus des étapes.
+- Un fichier illisible est signalé, au lieu de ne rien faire.
+
 ## [1.11.1] — 2026-12-27
 
 ### Corrigé
