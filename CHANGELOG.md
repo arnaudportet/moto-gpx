@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.9.4] — 2026-12-27
+
+### Corrigé
+- Grand écran : si l'application s'ouvrait avec le panneau replié, une bande blanche restait à droite de la carte. La carte prend maintenant toute la largeur dès le démarrage.
+
 ## [1.9.3] — 2026-12-26
 
 ### Corrigé

@@ -691,7 +691,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.9.3';
+const APP_VERSION='1.9.4';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -767,6 +767,8 @@ const PAIN=tx('Pénibilité = 3 points par feu tricolore + 1 point par carrefour
 // ---------- carte
 let map,mapOK=true;
 const nop=new Proxy(function(){},{get:(t,k)=>k==='getSource'?()=>null:nop,apply:()=>nop});
+// panneau replié : à appliquer avant de créer la carte, car MapLibre ignore le premier changement de taille de son cadre (bande blanche à droite)
+if(localStorage.getItem('motogpx.fold')&&!mob())document.body.classList.add('fold');
 try{map=new maplibregl.Map({container:'map',style:(BASES[S.base]||BASES.road).st,center:[6.3,45.9],zoom:7,attributionControl:{compact:true}})}
 catch(err){mapOK=false;map=nop;const d=document.createElement('p');d.className='status err';d.style.cssText='position:absolute;top:80px;left:12px;right:12px';d.textContent=tx("Carte indisponible : ce navigateur ne gère pas WebGL. La recherche, le calcul et l'export restent utilisables.");$('map').append(d)}
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
@@ -2306,7 +2308,8 @@ async function reroute(i){
  setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;peek();saveLast();autoName();renderDet();drawDet();
 }
 $('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').innerHTML=ico(f?'chevron-right':'chevron-left');$('fold').setAttribute('aria-label',f?tx('Ouvrir le panneau'):tx('Replier le panneau'));localStorage.setItem('motogpx.fold',f?1:'');setTimeout(()=>mapOK&&map.resize(),220)};
-$('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(localStorage.getItem('motogpx.fold')&&!mob()){document.body.classList.add('fold');$('fold').innerHTML=ico('chevron-right')}
+$('fold').innerHTML=ico('chevron-left');$('pk-help').innerHTML=ico('help-circle');if(document.body.classList.contains('fold')){$('fold').innerHTML=ico('chevron-right');$('fold').setAttribute('aria-label',tx('Ouvrir le panneau'))}
+if(mapOK)map.once('load',()=>map.resize());
 
 // « Recalculer » après modification des étapes : le trajet choisi (ou le tracé importé) est gardé et seulement ajusté
 // sur la plus petite partie possible : autour des étapes ajoutées ou déplacées (marquées dirty), et sur le tronçon
