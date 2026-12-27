@@ -70,7 +70,8 @@ ol li,ul li{margin:4px 0}
 <li>« À éviter » : péages (les autoroutes gratuites restent permises), autoroutes (même gratuites), grands axes, très petites routes, ferries, routes non goudronnées. Une variante qui en garde malgré tout est signalée. Sur les très longs trajets, grands axes et très petites routes ne sont pas vérifiés.</li>
 <li><b>Style par tronçon</b> : entre deux étapes, la liste affiche la distance, la durée et le style. « Comme le trajet » suit votre choix général ; Rapide, Rapide et sinueux, Sinueux, Super sinueux ou Petites routes ne changent que ce tronçon. Touchez ensuite « Recalculer ».</li>
 <li><b>Mon garage</b> : dans l'onglet Favoris, ajoutez vos motos, essence ou électriques, avec le réservoir ou la batterie et la consommation. La moto choisie dans l'onglet Itinéraire donne l'autonomie : l'app indique les pleins ou les recharges à prévoir, avec 20 % de réserve, et peut les placer sur le trajet. Elle ne vérifie pas encore qu'une station s'y trouve.</li>
-<li>« Calculer les variantes » demande cinq profils au calculateur, analyse chaque route, puis classe les variantes.</li>
+<li>« Calculer les variantes » cherche le nombre d'itinéraires voulu (3 par défaut), analyse chaque route, puis classe les variantes.</li>
+<li><b>Calcul des itinéraires</b> : dans l'onglet Favoris, choisissez combien d'itinéraires l'app propose, de 1 à 5, et l'indice le plus important : la note /100 ou les virages /200. Avec les virages, l'app cherche d'abord les routes les plus sinueuses et les classe en premier. Une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule quand même.</li>
 <li>Chaque fiche affiche l'indice de virages <span class="ci">90<svg class="ic" width="14" height="14" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></svg></span> et la note <span class="sc">80<small>/100</small></span>. Touchez une fiche pour choisir sa variante.</li>
 </ul>
 <h3>3. Laisser faire l'assistant</h3>
@@ -126,7 +127,7 @@ ol li,ul li{margin:4px 0}
 <li><b>Très lente</b> : une variante plus de 1,5 fois plus longue que la plus rapide (chemins, détours) voit sa note réduite d'autant.</li>
 <li><b>Route parcourue deux fois</b> : la note perd 3 fois la part du trajet roulée deux fois. Par exemple, 10 km sur 120 km font perdre 25 %, et la perte est plafonnée à 60 %.</li>
 </ul>
-<p>La meilleure note reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée.</p>
+<p>La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.</p>
 
 <h2 id="indice">L'indice de virages (0 à 200)</h2>
 <p>Il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
@@ -150,7 +151,7 @@ ol li,ul li{margin:4px 0}
 <h2 id="villes">Analyse des villes</h2>
 <p>Chaque variante est passée au crible : kilomètres en agglomération, feux tricolores et carrefours avec une vraie route. Une traversée est jugée pénible au-delà d'un seuil, selon le niveau choisi :</p>
 <ul><li><b>Grandes villes</b> : zones très denses de plus de 1,5 km.</li><li><b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.</li><li><b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.</li></ul>
-<p>L'app essaie alors de contourner les traversées pénibles et ajoute les variantes « contournement ». Elle ne contourne jamais une traversée qui contient une de vos étapes.</p>
+<p>L'app essaie alors de contourner les traversées pénibles ; la route « contournement » remplace la première si sa note est meilleure. Elle ne contourne jamais une traversée qui contient une de vos étapes.</p>
 
 <h2 id="details">Détails, dénivelé et fermetures</h2>
 <p>Sous les variantes, l'onglet Itinéraire détaille la variante choisie : tunnels, routes non goudronnées, péages, bacs et passages de frontière, avec leur longueur et une barre qui montre où ils se trouvent. Touchez une ligne pour voir le tronçon sur la carte. Sur la carte, chaque tunnel est tracé en noir bordé de blanc et repéré par une icône, comme les autres points d'attention.</p>
@@ -209,7 +210,7 @@ ol li,ul li{margin:4px 0}
 </ul>
 <p class="lead">Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.</p>
 </main>
-<p style="margin:32px 0 16px;color:var(--mute);font-size:13px">Bikap GPX version 1.9.4 · <a href="https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md">journal des versions</a></p>
+<p style="margin:32px 0 16px;color:var(--mute);font-size:13px">Bikap GPX version 1.10.0 · <a href="https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md">journal des versions</a></p>
 <script src="i18n.js"></script>
 <script>
 // langue : la même que l'app (réglage enregistré, sinon celle de l'appareil) ; la clé de traduction est le texte français
