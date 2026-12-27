@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3C4F62">
+<title>Bikap GPX : découvrir l'app</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="aide.css">
+<script>try{const t=(JSON.parse(localStorage.getItem('motogpx.v1'))||{}).theme;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header><a href="./" aria-label="Retour à la carte"><svg class="ic" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></svg><span>Carte</span></a><nav class="tabs" aria-label="Pages d'aide"><a href="decouvrir.html" aria-current="page">Découvrir</a><a href="guide.html">Mode d'emploi</a></nav></header>
+<main>
+<h1>Des balades moto à votre goût, prêtes pour votre GPS</h1>
+<p class="lead">Bikap GPX prépare votre route, la vérifie avant le départ, puis vous guide ou l'envoie à votre GPS.</p>
+<p class="go"><a href="./">Ouvrir l'app</a><a href="guide.html">Mode d'emploi</a></p>
+<figure class="shot wide" data-shot="ordinateur" data-now data-alt="L'app sur ordinateur : trois variantes notées et la carte Paysage"></figure>
+<h2>Préparer, vérifier, rouler</h2>
+<ul class="three">
+<li><h3>Préparer</h3><p>Décrivez la balade à l'assistant, touchez la carte ou importez un GPX. L'app propose une à cinq routes notées, y compris pour des voyages de plusieurs jours.</p></li>
+<li><h3>Vérifier</h3><p>Cols et routes fermés, météo à l'heure de votre passage, revêtement : tout tient sur un écran.</p></li>
+<li><h3>Rouler</h3><p>Suivez le guidage de l'app, ou partez avec un fichier pour votre GPS moto et un roadbook à imprimer.</p></li>
+</ul>
+<h2 id="nouveautes">Ce qui a changé depuis le premier guide</h2>
+<p class="lead">Le guide envoyé aux bêta-testeurs date du 21 décembre 2026. Voici ce que l'app a appris depuis.</p>
+<div class="duo feat"><figure class="shot" data-shot="carte" data-alt="Carte plein écran avec le parcours"></figure><div><h3><span>La carte d'abord</span></h3><p>Sur téléphone, le panneau se réduit à une pastille et la carte prend tout l'écran. Trois lieux de votre choix restent en haut, pris sur votre trajet.</p><p><a href="guide.html#lieux">Voir comment faire</a></p></div></div>
+<div class="duo feat alt"><figure class="shot" data-shot="lieux" data-alt="Liste des points de vue sur le parcours"></figure><div><h3><span>Les bons arrêts, sur votre route</span></h3><p>Carburant, café, point de vue, hôtel : seize catégories, avec le kilomètre et le détour estimé. Un toucher place l'arrêt au bon endroit du trajet.</p><p><a href="guide.html#lieux">Voir comment faire</a></p></div></div>
+<div class="duo feat"><figure class="shot" data-shot="depart" data-alt="Écran Avant de partir"></figure><div><h3><span>Un contrôle avant de partir</span></h3><p>L'app compare votre heure de passage aux fermetures connues et à la météo, et signale les tronçons non goudronnés. Ce qu'elle n'a pas pu vérifier est dit clairement.</p><p><a href="guide.html#depart">Voir comment faire</a></p></div></div>
+<div class="duo feat alt"><figure class="shot" data-shot="conduite" data-alt="Mode conduite"></figure><div><h3><span>Le guidage dans l'app</span><span class="tag">Essai</span></h3><p>Vignette du prochain carrefour, voix, vitesse et heure d'arrivée. Si vous sortez du parcours, l'app calcule un chemin pour y revenir sans sauter d'arrêt.</p><p><a href="guide.html#conduite">Voir comment faire</a></p></div></div>
+<h3>Et aussi</h3>
+<ul class="also">
+<li><b>GPX importés</b> : une trace venue d'ailleurs est nettoyée et reçoit ses indications de virage, sans changer la route.</li>
+<li><b>Assistant</b> : il relit votre parcours, prépare le départ et fait le bilan de la sortie.</li>
+<li><b>Boucles</b> : départ, distance, direction et nombre de cols, même sans compte.</li>
+<li><b>Style par tronçon</b> : rapide pour rejoindre les cols, sinueux une fois sur place.</li>
+<li><b>Garage</b> : plusieurs motos, essence ou électriques, avec les pleins ou les recharges à prévoir.</li>
+<li><b>Fond Paysage</b> : le relief, l'altitude des cols et les routes sinueuses surlignées.</li>
+<li><b>Plusieurs appareils</b> : le trajet commencé sur l'un est proposé sur l'autre, avec votre accord.</li>
+<li><b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.</li>
+</ul>
+<h2 id="note">Comment l'app juge une route</h2>
+<p>Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.</p>
+<details><summary>La note /100</summary>
+<p>La note compare les variantes <b>d'un même calcul</b> entre elles. Chaque critère vaut 1 pour la meilleure variante sur ce point, et moins pour les autres. La note ne se compare donc pas d'un parcours à l'autre.</p>
+<table>
+<tr><th>Critère</th><th>Ce qui est mesuré</th></tr>
+<tr><td>Virages</td><td>L'indice de virages, rapporté au plus haut des variantes.</td></tr>
+<tr><td>Hors autoroute</td><td>La part de la distance hors autoroute.</td></tr>
+<tr><td>Rapidité</td><td>La durée la plus courte des variantes, divisée par celle de la variante.</td></tr>
+<tr><td>Ville</td><td>La pénibilité : 3 points par feu et 1 point par carrefour, rapportés au km et comparés à la pire variante.</td></tr>
+</table>
+<p>Le poids de chaque critère dépend de votre choix. Le second chiffre s'applique quand le contournement des villes est désactivé.</p>
+<table>
+<tr><th>Choix</th><th class="n">Virages</th><th class="n">Hors autoroute</th><th class="n">Rapidité</th><th class="n">Ville</th></tr>
+<tr><td>Sinueux</td><td class="n">50 % (55)</td><td class="n">20 %</td><td class="n">10 % (15)</td><td class="n">20 % (10)</td></tr>
+<tr><td>Rapide</td><td class="n">15 %</td><td class="n">–</td><td class="n">65 % (75)</td><td class="n">20 % (10)</td></tr>
+<tr><td>Petites routes</td><td class="n">30 %</td><td class="n">35 % (40)</td><td class="n">15 % (20)</td><td class="n">20 % (10)</td></tr>
+</table>
+<p>Deux pénalités s'appliquent ensuite :</p>
+<ul>
+<li><b>Très lente</b> : une variante plus de 1,5 fois plus longue que la plus rapide (chemins, détours) voit sa note réduite d'autant.</li>
+<li><b>Route parcourue deux fois</b> : la note perd 3 fois la part du trajet roulée deux fois. Par exemple, 10 km sur 120 km font perdre 25 %, et la perte est plafonnée à 60 %.</li>
+</ul>
+<p>La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.</p>
+</details>
+<details id="indice"><summary>L'indice de virages (0 à 200)</summary>
+<p>Il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
+<ol>
+<li>Le tracé est découpé tous les 20 m.</li>
+<li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
+<li>La vitesse dans le virage est limitée par ce qu'une moto en balade prend latéralement (3,5 m/s²). Un virage de 50 m de rayon se prend donc vers 47 km/h. En ligne droite, la vitesse est celle de la route, calculée à partir de la durée de la variante.</li>
+<li>Un virage de moins de 200 m de rayon compte entièrement. Une courbe de 200 à 600 m compte en partie. Au-delà, c'est une ligne droite.</li>
+<li>Indice = 250 × temps en courbe ÷ temps total, plafonné à 200.</li>
+</ol>
+<table>
+<tr><th>Route</th><th class="n">Indice</th></tr>
+<tr><td>Autoroute (A35, Strasbourg-Colmar)</td><td class="n">≈ 10</td></tr>
+<tr><td>Route de plaine (D1083, Sélestat-Colmar)</td><td class="n">≈ 35</td></tr>
+<tr><td>Route des Crêtes des Vosges (Bonhomme-Grand Ballon)</td><td class="n">≈ 120</td></tr>
+<tr><td>Stelvio depuis Prato</td><td class="n">≈ 145</td></tr>
+<tr><td>Bonette depuis Jausiers, Turini depuis Sospel</td><td class="n">≈ 180</td></tr>
+</table>
+<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été calibrée en décembre 2026 sur les routes réelles ci-dessus : dites-nous si une route que vous connaissez vous semble mal notée.</p>
+</details>
+<details id="villes"><summary>Analyse des villes</summary>
+<p>Chaque variante est passée au crible : kilomètres en agglomération, feux tricolores et carrefours avec une vraie route. Une traversée est jugée pénible au-delà d'un seuil, selon le niveau choisi :</p>
+<ul><li><b>Grandes villes</b> : zones très denses de plus de 1,5 km.</li><li><b>Villes</b> : zones denses de plus de 800 m, avec beaucoup de feux et de carrefours.</li><li><b>+ villages</b> : aussi les bourgs traversés qui comptent des feux ou des carrefours.</li></ul>
+<p>L'app essaie alors de contourner les traversées pénibles ; la route « contournement » remplace la première si sa note est meilleure. Elle ne contourne jamais une traversée qui contient une de vos étapes.</p>
+</details>
+<h2 id="sources">D'où viennent les informations</h2>
+<table>
+<tr><td><b>Carte et lieux</b></td><td>OpenStreetMap, la carte libre, affichée par OpenFreeMap</td></tr>
+<tr><td><b>Routes</b></td><td>Valhalla, un moteur de calcul libre ; l'app ajoute l'analyse des virages et des villes</td></tr>
+<tr><td><b>Météo</b></td><td>Open-Meteo, jusqu'à 15 jours à l'avance</td></tr>
+<tr><td><b>Assistant</b></td><td>Un modèle d'IA open source, qui s'appuie sur les calculs de l'app</td></tr>
+</table>
+<h3>Ce que l'app ne sait pas</h3>
+<ul>
+<li>Les travaux, les bouchons et les fermetures du jour.</li>
+<li>Les horaires d'ouverture des lieux et l'état de la chaussée.</li>
+<li>Sans réseau, la carte ne se charge pas. En conduite, les indications continuent.</li>
+</ul>
+<h2 id="donnees">Vos données</h2>
+<ul>
+<li>Sans compte, vos parcours enregistrés restent sur votre appareil.</li>
+<li>Avec un compte, les autres utilisateurs ne voient ni vos favoris, ni vos parcours, ni vos motos, sauf si vous créez un lien de partage.</li>
+<li>Vos conversations avec l'assistant ne sont enregistrées pour l'améliorer que si vous cochez la case. Seul le gestionnaire de Bikap GPX les relit.</li>
+</ul>
+<p class="go"><a href="guide.html">Lire le mode d'emploi</a><a href="./">Ouvrir l'app</a></p>
+</main>
+<footer><p>Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.</p><p>Parcours réel, météo et compte d'exemple sur les captures.</p><p><a href="https://github.com/arnaudportet/moto-gpx/blob/main/CHANGELOG.md">Journal des versions</a></p></footer>
+<script src="i18n.js"></script>
+<script src="i18n-aide.js"></script>
+<script src="aide/reperes.js"></script>
+<script src="aide.js"></script>
+</body>
+</html>

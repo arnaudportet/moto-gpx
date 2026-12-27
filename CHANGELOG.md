@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.13.0] — 2026-12-27
+
+### Ajouté
+- L'aide tient maintenant en deux pages, dans les cinq langues : « Découvrir » présente l'app, ce qui a changé depuis le premier guide et la façon dont une route est notée ; « Mode d'emploi » montre chaque étape avec des captures numérotées.
+- Lien vers ces deux pages depuis l'écran de présentation.
+- `outils/captures-aide.mjs` refait toutes les captures et leurs repères quand l'app change.
+
+### Corrigé
+- Assistant : le texte d'explication sous la demande restait en français dans les autres langues.
+
 ## [1.12.1] — 2026-12-27
 
 ### Corrigé
