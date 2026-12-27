@@ -75,5 +75,33 @@ function dusk(x){
  const go=new Date(Math.floor((x.dep-(x.arr-set))/3e5)*3e5),r=su(go);
  return{night:true,set,from:b,go:r&&go.getDate()===x.dep.getDate()&&go>=t(go,r.rise)?go:null};
 }
-root.Depart={holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
+// stations où s'arrêter : départ avec le plein, un arrêt avant chaque limite (lim, en mètres).
+// Pour chaque plein, on remonte le tracé depuis la limite ; le coût additionne le détour et 10 % du chemin perdu à s'arrêter plus tôt :
+// une station au bord de la route passe donc devant une station plus lointaine à l'écart.
+// find(a,b) : stations [{m,off}] le long du tracé entre deux distances ; check(x) : vrai détour en mètres (null si inconnu) ; fix : pleins déjà posés par le motard
+// Sans station avant la limite, on cherche dans la réserve (late) ; sinon le tronçon est rendu dans miss.
+const PAS=15000;
+async function refuel({tot,lim,fix=[],find,check=async()=>null}){
+ const list=[],miss=[];let at=0;
+ const best=async(lo,top)=>{
+  const L=[],seen=new Map(),est=x=>seen.has(x)?seen.get(x):x.off*2.6,cost=x=>est(x)+.1*(top-x.m);let n=0;
+  for(let b=top;b>lo;b-=PAS){
+   const a=Math.max(lo,b-PAS);L.push(...await find(a,b));
+   while(L.length){
+    const x=L.reduce((u,v)=>cost(v)<cost(u)?v:u);if(cost(x)>.1*(top-a)&&a>lo)break;
+    if(seen.has(x))return{...x,extra:seen.get(x)};if(n>=6)return{...x,extra:null};
+    const d=await check(x);n++;if(d==null)return{...x,extra:null};seen.set(x,d);if(x.m+d/2>top+500||x.m-d/2<=lo)L.splice(L.indexOf(x),1); // le crochet ferait dépasser la limite, ou mangerait tout ce que le plein fait gagner
+   }
+  }
+  return null};
+ for(const end of[...[...fix].sort((a,b)=>a-b),tot]){
+  while(end-at>lim+500&&list.length<40){
+   const top=at+lim,far=Math.min(end,at+lim*1.25);let x=await best(at+Math.min(5000,lim*.1),top);
+   if(!x){const L=(await find(top,far)).sort((a,b)=>a.off-b.off);if(L[0])x={...L[0],late:1}}
+   if(!x){miss.push([at,far]);break}
+   list.push(x);at=Math.max(at+1000,x.m-(x.extra||0)/2)}
+  at=end}
+ return{list,miss};
+}
+root.Depart={refuel,holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
 })(typeof window!=='undefined'?window:globalThis);

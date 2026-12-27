@@ -4,6 +4,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.17.0] — 2026-12-27
+
+### Ajouté
+- « Avant de partir » cherche les stations-service (ou les bornes) où s'arrêter : au bord de la route de préférence, toujours avant la limite d'autonomie, avec le vrai détour. Un bouton les ajoute au trajet.
+- S'il n'y a pas de station avant la limite, l'app le dit : station sur la réserve, ou aucune station trouvée.
+
+### Modifié
+- Un plein n'est plus jamais placé sans station, y compris quand l'assistant le pose. Si la station est à l'écart, le tracé y passe vraiment et seul ce bout de route est refait.
+- En conduite, une station ajoutée est annoncée comme un arrêt.
+- Retirer une station à l'écart rend le tracé d'origine tel quel. Sur un tracé importé, ajouter une station ne change que les abords de la station.
+
 ## [1.16.0] — 2026-12-27
 
 ### Ajouté
