@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.13.1] — 2026-12-27
+
+### Modifié
+- Favoris, « Calcul des itinéraires » : les boutons Virages et Note reprennent les pastilles des fiches d'itinéraire, avec les mêmes couleurs, la même icône et le même ordre. La priorité choisie est la plus grande.
+- Fiches d'itinéraire : les virages restent à gauche et la note à droite, quelle que soit la priorité ; seule la taille change.
+- Aide : ces pastilles et ce réglage sont expliqués dans les deux pages.
+
 ## [1.13.0] — 2026-12-27
 
 ### Ajouté

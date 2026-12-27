@@ -40,7 +40,31 @@
 <li><b>Annuler et rétablir</b> : vos 25 dernières actions, tracé compris.</li>
 </ul>
 <h2 id="note">Comment l'app juge une route</h2>
-<p>Chaque route reçoit deux notes. L'indice de virages dit combien elle tourne. La note sur 100 la compare aux autres routes du même calcul, selon ce qui compte pour vous.</p>
+<p>Chaque route reçoit deux notes.</p>
+<ul class="rates">
+<li><span class="pill v"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2"/></svg></span><span>L'indice de virages, de 0 à 200 : plus il est haut, plus la route tourne.</span></li>
+<li><span class="pill">/100</span><span>La note sur 100 : elle compare les routes d'un même calcul, selon ce qui compte pour vous.</span></li>
+</ul>
+<p><span>Sur chaque itinéraire, les virages sont à gauche et la note à droite. La plus grande des deux pastilles est votre priorité.</span> <span>Elle se choisit dans l'onglet Favoris.</span></p>
+<details id="indice"><summary>L'indice de virages (0 à 200)</summary>
+<p>Il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
+<ol>
+<li>Le tracé est découpé tous les 20 m.</li>
+<li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
+<li>La vitesse dans le virage est limitée par ce qu'une moto en balade prend latéralement (3,5 m/s²). Un virage de 50 m de rayon se prend donc vers 47 km/h. En ligne droite, la vitesse est celle de la route, calculée à partir de la durée de la variante.</li>
+<li>Un virage de moins de 200 m de rayon compte entièrement. Une courbe de 200 à 600 m compte en partie. Au-delà, c'est une ligne droite.</li>
+<li>Indice = 250 × temps en courbe ÷ temps total, plafonné à 200.</li>
+</ol>
+<table>
+<tr><th>Route</th><th class="n">Indice</th></tr>
+<tr><td>Autoroute (A35, Strasbourg-Colmar)</td><td class="n">≈ 10</td></tr>
+<tr><td>Route de plaine (D1083, Sélestat-Colmar)</td><td class="n">≈ 35</td></tr>
+<tr><td>Route des Crêtes des Vosges (Bonhomme-Grand Ballon)</td><td class="n">≈ 120</td></tr>
+<tr><td>Stelvio depuis Prato</td><td class="n">≈ 145</td></tr>
+<tr><td>Bonette depuis Jausiers, Turini depuis Sospel</td><td class="n">≈ 180</td></tr>
+</table>
+<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été calibrée en décembre 2026 sur les routes réelles ci-dessus : dites-nous si une route que vous connaissez vous semble mal notée.</p>
+</details>
 <details><summary>La note /100</summary>
 <p>La note compare les variantes <b>d'un même calcul</b> entre elles. Chaque critère vaut 1 pour la meilleure variante sur ce point, et moins pour les autres. La note ne se compare donc pas d'un parcours à l'autre.</p>
 <table>
@@ -63,25 +87,6 @@
 <li><b>Route parcourue deux fois</b> : la note perd 3 fois la part du trajet roulée deux fois. Par exemple, 10 km sur 120 km font perdre 25 %, et la perte est plafonnée à 60 %.</li>
 </ul>
 <p>La première du classement reçoit le badge « Meilleure ». Sauf choix de votre part, c'est elle qui est sélectionnée. Vous pouvez classer par indice de virages plutôt que par note dans l'onglet Favoris.</p>
-</details>
-<details id="indice"><summary>L'indice de virages (0 à 200)</summary>
-<p>Il mesure <b>la part du temps de trajet passée en courbe</b>.</p>
-<ol>
-<li>Le tracé est découpé tous les 20 m.</li>
-<li>À chaque point, le rayon du virage est estimé à partir du changement de cap sur 80 m.</li>
-<li>La vitesse dans le virage est limitée par ce qu'une moto en balade prend latéralement (3,5 m/s²). Un virage de 50 m de rayon se prend donc vers 47 km/h. En ligne droite, la vitesse est celle de la route, calculée à partir de la durée de la variante.</li>
-<li>Un virage de moins de 200 m de rayon compte entièrement. Une courbe de 200 à 600 m compte en partie. Au-delà, c'est une ligne droite.</li>
-<li>Indice = 250 × temps en courbe ÷ temps total, plafonné à 200.</li>
-</ol>
-<table>
-<tr><th>Route</th><th class="n">Indice</th></tr>
-<tr><td>Autoroute (A35, Strasbourg-Colmar)</td><td class="n">≈ 10</td></tr>
-<tr><td>Route de plaine (D1083, Sélestat-Colmar)</td><td class="n">≈ 35</td></tr>
-<tr><td>Route des Crêtes des Vosges (Bonhomme-Grand Ballon)</td><td class="n">≈ 120</td></tr>
-<tr><td>Stelvio depuis Prato</td><td class="n">≈ 145</td></tr>
-<tr><td>Bonette depuis Jausiers, Turini depuis Sospel</td><td class="n">≈ 180</td></tr>
-</table>
-<p>L'indice ne s'affiche qu'au-delà de 20 km. L'échelle a été calibrée en décembre 2026 sur les routes réelles ci-dessus : dites-nous si une route que vous connaissez vous semble mal notée.</p>
 </details>
 <details id="villes"><summary>Analyse des villes</summary>
 <p>Chaque variante est passée au crible : kilomètres en agglomération, feux tricolores et carrefours avec une vraie route. Une traversée est jugée pénible au-delà d'un seuil, selon le niveau choisi :</p>
