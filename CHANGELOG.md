@@ -4,8 +4,19 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.14.0] — 2026-12-27
+
+### Ajouté
+- Une seule échelle de sinuosité en quatre niveaux : Rapide, Équilibré, Sinueux, Très sinueux. Équilibré et Très sinueux sont de nouveaux calculs ; Très sinueux essaie de passer par des villages à l'écart et garde la route qui tourne le plus, avec 40 % de distance ou de durée en plus au maximum.
+- Étapes : choix entre Trajet et Boucle en haut de l'onglet, avec les mêmes réglages et un bouton de calcul toujours visible en bas.
+- Fiche « À éviter » : péages, autoroutes, grands axes, traversées de villes, très petites routes, non goudronné, ferries. Les icônes actives restent visibles dans l'onglet.
+
 ### Modifié
-- « Créer une boucle » ne demande plus que le départ, la distance et la direction. Les cols et la pause café se demandent à l'assistant ou s'ajoutent comme étapes.
+- Tous les réglages de route sont dans Étapes. Itinéraire garde les résultats et un rappel des réglages ; « Recalculer » n'y apparaît que si un réglage ou une étape a changé.
+- La route du niveau choisi est sélectionnée et porte le badge « Conseillée » ; les autres suivent selon l'indice prioritaire. Si elle ne respecte pas une consigne, le niveau voisin prend sa place.
+- Contourner les villes devient une seule case : les anciens niveaux donnaient presque toujours la même route.
+- Le style d'un tronçon utilise les quatre mêmes niveaux. Dans les parcours enregistrés, « Petites routes » devient « Sinueux ».
+- La boucle ne demande plus que le départ, la distance et la direction. Les cols et la pause café se demandent à l'assistant ou s'ajoutent comme étapes.
 
 ## [1.13.1] — 2026-12-27
 
