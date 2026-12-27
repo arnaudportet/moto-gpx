@@ -530,6 +530,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
   <div id="wel-ex"></div>
   <div class="row"><button class="pri" id="wel-go">Essayer sans compte</button><button id="wel-acct">Créer un compte</button><button class="pri" id="wel-back" hidden>Retour à l'app</button></div>
   <p class="note">Gratuit pendant la bêta. L'assistant IA est réservé aux inscrits ; tout le reste fonctionne sans compte.</p>
+  <p class="note"><a href="decouvrir.html">Découvrir l'app et ses nouveautés</a> · <a href="guide.html">Mode d'emploi</a></p>
  </div>
 </div>
 <aside id="panel">
@@ -713,7 +714,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.12.1';
+const APP_VERSION='1.13.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
