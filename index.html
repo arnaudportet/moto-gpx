@@ -192,6 +192,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .var .top{display:flex;align-items:flex-start;gap:8px}
 .var .nums{display:flex;gap:6px;flex:none}
 .var .ci{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--lime);color:#1d2a36;font-size:26px;font-weight:800;line-height:1}
+.var .nums .sec{font-size:19px;min-width:40px;align-content:end;opacity:.85}
 .var .ci .ic{width:16px;height:16px;margin-top:3px}
 
 .ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
@@ -204,6 +205,7 @@ nav button .ic-f{display:none}nav button[aria-selected=true] .ic-f{display:inlin
 #legend .dot.n{background:var(--navy);color:#fff;font:700 10px system-ui}#legend .dot.c{width:16px;height:16px;margin:0 5px}#legend .dot.c .ic{width:11px;height:11px}#legend .dot{border:1.5px solid #1d2a36}#legend details{max-height:40vh;overflow:auto}#legend small{color:var(--mute)}
 #pk-help{flex:none;display:grid;place-items:center;background:none;border:0;color:#fff;min-width:44px;min-height:44px;padding:0}#pk-help .ic{width:24px;height:24px;margin:0}
 .var .top b{font-size:16px;flex:1}
+#calc-sum button{display:inline;min-height:0;padding:4px 0;border:0;background:none;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline}
 .var .score{display:grid;justify-items:center;align-content:start;min-width:46px;padding:4px 6px 3px;border-radius:10px;background:var(--sky);color:#14273a;font-size:26px;font-weight:800;line-height:1}
 .var .score small{display:block;height:16px;margin-top:3px;font-size:11px;line-height:16px;font-weight:700;color:#14273a}
 .badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;background:var(--lime);color:var(--navy);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
@@ -603,6 +605,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
   <div id="rt-status"></div>
   <button data-ic="navigation" id="ride-go2" style="width:100%;margin-top:8px" hidden>Mode conduite</button>
   <h2>Variantes notées</h2>
+  <p class="note" id="calc-sum"></p>
   <div id="vars"><p class="empty">Ajoutez au moins deux étapes puis lancez le calcul.</p></div>
   <h2 id="det-h" hidden>Détails de la variante choisie</h2>
   <div id="det"></div>
@@ -651,6 +654,12 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
   <div id="acct"><p class="note">Vérification du compte…</p></div>
   <h2>Mon garage</h2>
   <div id="garage"></div>
+  <h2 id="calc-h">Calcul des itinéraires</h2>
+  <p class="note">Nombre d'itinéraires proposés. Moins il y en a, plus le calcul est rapide.</p>
+  <div class="seg" id="nalt" style="--n:5" role="group" aria-label="Nombre d'itinéraires proposés"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+  <p class="note">L'indice le plus important pour chercher et classer les itinéraires.</p>
+  <div class="seg" id="rank" style="--n:2" role="group" aria-label="Indice le plus important"><button data-v="note">Note /100</button><button data-v="cali">Virages /200</button></div>
+  <p class="note" id="rank-note"></p>
   <h2>Flèche du mode conduite</h2>
   <div id="arw" role="group" aria-label="Flèche du mode conduite"></div>
   <div id="tastes"></div>
@@ -691,7 +700,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.9.4';
+const APP_VERSION='1.10.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1583,10 +1592,14 @@ async function routeTrip(p,extra={},W=S.wps){
 const goCalc=()=>{closeCard();if(variants.length)mark(tx('recalcul'));route()};
 $('go').onclick=()=>{tab('t-rt');goCalc()};$('go2').onclick=goCalc;
 // quick : une seule variante, celle du critère choisi, sans analyse fine ni contournement (quelques secondes, pour les essais de l'assistant)
+// profils demandés, du plus utile au moins utile : le calcul s'arrête dès que le nombre d'itinéraires voulu est atteint (« plus » = Sinueux +)
+const ORDER={curvy:['country','plus','bal','small','short','fast'],fast:['fast','bal','country','small','short'],small:['small','country','bal','short','plus','fast']},
+ ORDERC={curvy:['plus','country','small','short','bal','fast'],fast:['fast','plus','country','small','bal','short'],small:['plus','small','country','short','bal','fast']};
+// retire une variante sans perdre celle qui est choisie
+const dropVar=v=>{const s=variants[sel],i=variants.indexOf(v);if(i<0)return;variants.splice(i,1);if(s===v){sel=-1;picked=false}else sel=variants.indexOf(s)};
 const QUICK={curvy:'country',fast:'fast',small:'small'};
 async function route(quick){
  if(S.wps.length<2||busy)return;
- const PRE=quick===true?PRESETS.filter(p=>p.id===QUICK[S.crit]):PRESETS;
  const wasStale=stale;stale=false;avLines=[];legMem=new Map();
  // après modification des étapes, le trajet choisi sert de base : il est ajusté localement et reste choisi ; les autres variantes sont recalculées
  let base=imported;const cur=variants[sel];
@@ -1601,54 +1614,65 @@ if(base)base.wps=undefined;
  // très long trajet : variantes complètes, mais sans l'analyse des villes ni les contournements (trop longs sur le serveur public)
  const air=S.wps.slice(1).reduce((d,x,i)=>d+hav(wpp(S.wps[i]),wpp(x)),0)/1000,light=quick!==true&&(air>700||aiQuick);
  save();
- // 1. variantes de base
- for(let k=0;k<PRE.length;k++){
-  const p=PRE[k];status(tx('Variante {i} sur {n} : {name}…',{i:k+1,n:PRE.length,name:p.name}));
-  try{const d=await routeTrip(p,S.wps.length===2&&k<3&&!light?{alternates:1}:{});
-   [d.trip,...(d.alternates||[]).map(a=>a.trip)].forEach((t,j)=>addVariant(t,p.name+(j?tx(' (alternative)'):''),p));
-  }catch(e){errs.push(p.name+' : '+e.message)}
+ // 1. variantes de base : jamais plus que le nombre demandé. Un tracé importé, ou d'anciens réglages, demande au moins un nouvel itinéraire à comparer
+ const max=quick===true?variants.length+1:Math.max(nAlt(),base&&(base.imported||planKey!==planKeyNow())?2:1),kept=v=>v===base||(picked&&v===variants[sel]);
+ const todo1=quick===true?[QUICK[S.crit]]:(byCali()?ORDERC:ORDER)[S.crit].filter(id=>id!=='plus'||(!light&&S.wps.length<=30));
+ const fill=async n=>{while(todo1.length&&variants.length<n){
+  const id=todo1.shift(),p=PRESETS.find(x=>x.id===(id==='plus'?QUICK.curvy:id)),name=id==='plus'?tx('Sinueux +'):p.name;
+  if(id!=='plus')status(tx('Variante {i} sur {n} : {name}…',{i:Math.min(variants.length+1,max),n:max,name}));
+  try{addVariant(id==='plus'?await curvyPlus(p):(await routeTrip(p)).trip,name,p)}catch(e){errs.push(name+' : '+e.message)}
   scoreAll();renderVars();drawVars();
- }
- if(S.crit==='curvy'&&quick!==true&&!light&&S.wps.length<=30){try{const p=PRESETS.find(x=>x.id===QUICK.curvy);addVariant(await curvyPlus(p),tx('Sinueux +'),p);scoreAll();renderVars();drawVars()}catch(e){errs.push(tx('Sinueux +')+' : '+e.message)}}
- // très long trajet : les profils suivent souvent le même couloir ; on essaie deux vrais autres chemins, à gauche et à droite du premier
- if(light&&!aiQuick&&variants.length)for(const side of[90,-90]){status(tx('Recherche d’un autre chemin…'));try{await corridor(side)}catch(e){}scoreAll();renderVars();drawVars()}
+ }};
+ // très long trajet : les profils suivent souvent le même couloir ; on garde de la place pour un ou deux vrais autres chemins, à gauche et à droite du premier
+ await fill(light&&!aiQuick?Math.ceil((max+1)/2):max);
+ if(light&&!aiQuick&&variants.length)for(const side of[90,-90]){if(variants.length>=max)break;status(tx('Recherche d’un autre chemin…'));try{await corridor(side)}catch(e){}scoreAll();renderVars();drawVars()}
+ await fill(max);
+ // profils presque identiques : le moteur propose alors ses propres alternatives (deux étapes seulement)
+ if(quick!==true&&!light&&S.wps.length===2&&variants.length&&variants.length<max){const p=PRESETS.find(x=>x.id===QUICK[S.crit]);
+  try{((await routeTrip(p,{alternates:max-variants.length})).alternates||[]).forEach(a=>{if(variants.length<max)addVariant(a.trip,p.name+tx(' (alternative)'),p)})}catch(e){}scoreAll();renderVars();drawVars()}
  // 2. analyse fine : densité urbaine, feux, carrefours
  for(let i=0;i<variants.length&&quick!==true&&!light;i++){if(variants[i].an)continue;status(tx('Analyse des villes, feux et carrefours : variante {i} sur {n}…',{i:i+1,n:variants.length}));await analyze(variants[i]);scoreAll();renderVars();drawTowns()}
+ // une route refaite (évitement, contournement) prend la place de la première si sa note est meilleure, sinon elle est retirée : la liste ne s'allonge pas
+ const duel=(a,b)=>{const w=b.score>=a.score?b:a,l=w===a?b:a;if(kept(l))return w;dropVar(l);scoreAll();return w};
+ // le temps passe surtout à refaire des routes : jusqu'à 3 itinéraires demandés, on ne soigne que les mieux classés
+ const care=nAlt()>3?2:1;
  // 2 bis. grands axes et très petites routes : on refait les variantes qui en prennent trop
  if(avKinds().length&&variants.length&&quick!==true&&!light){
   const need=v=>avKinds().reduce((a,k)=>a+avKm(v,k),0)>Math.max(1,v.dist*.02);
-  const todo=[...variants].filter(v=>!v.imported&&need(v)).sort((a,b)=>b.score-a.score).slice(0,3);todo.forEach(avAdd);
-  for(const v of todo){let cur=v;
+  const todo=[...variants].filter(v=>!v.imported&&need(v)).sort((a,b)=>b.rk-a.rk).slice(0,care+1);todo.forEach(avAdd);
+  for(const v of todo){let cur=v,win=v;
    for(let pass=0;pass<2&&need(cur);pass++){
     status(tx('Évitement ({name}) : recherche d’autres routes…',{name:v.preset.name}));
-    try{const nv=addVariant((await routeTrip(v.preset)).trip,v.preset.name+tx(' · évitement'),v.preset);if(!nv)break;await analyze(nv);if(pass&&nv.an)variants.splice(variants.indexOf(cur),1);cur=nv;scoreAll();renderVars();drawVars();if(!avAdd(nv))break}
+    try{const nv=addVariant((await routeTrip(v.preset)).trip,v.preset.name+tx(' · évitement'),v.preset);if(!nv)break;await analyze(nv);cur=nv;scoreAll();win=duel(win,nv);renderVars();drawVars();if(!avAdd(nv))break}
     catch(e){errs.push(tx('Évitement')+' : '+e.message);break}
    }}
  }
  // 3. contournement des villes
  if(S.avoid&&variants.length&&quick!==true&&!light){
-  const base=[...variants].filter(v=>!v.imported).sort((a,b)=>b.score-a.score).slice(0,2);
+  const base=[...variants].filter(v=>!v.imported).sort((a,b)=>b.rk-a.rk).slice(0,care);
   for(const v of base){
-   let cur=v,excl=[],names=[];
-   for(let pass=0;pass<3;pass++){
+   let cur=v,win=v,excl=[],names=[];
+   for(let pass=0;pass<care+1;pass++){
     const tw=cur.an?cur.an.towns.filter(t=>t.bad&&!t.hasWp):[];if(!tw.length)break;
     tw.forEach(t=>{excl.push(...t.polys);names.push(t.label||'x')});
     excl=budget(excl);
     status(tx(tw.length>1?'Contournement ({name}) : {n} traversées à éviter…':'Contournement ({name}) : {n} traversée à éviter…',{name:v.preset.name,n:tw.length}));
     try{const d=await routeTrip(v.preset,{exclude_polygons:excl});
      const nv=addVariant(d.trip,v.preset.name+tx(' · contournement'),v.preset);
-     if(!nv)break;nv.avoided=names;await analyze(nv);cur=nv;
+     if(!nv)break;nv.avoided=[...names];await analyze(nv);cur=nv;scoreAll();win=duel(win,nv);renderVars();drawVars();
     }catch(e){errs.push(tx('Contournement')+' : '+e.message);break}
    }
   }
   scoreAll();renderVars();drawVars();
  }
+ for(const v of[...variants].sort((a,b)=>a.rk-b.rk)){if(variants.length<=max)break;if(!kept(v))dropVar(v)}
+ scoreAll();renderVars();drawVars();
  planKey=planKeyNow();variants.forEach(v=>{v.far=light&&!v.an});
  if(plan&&variants.length){variants.forEach(v=>placeStops(v,plan));const v=variants[sel];if(v&&v.wps){S.wps=v.wps;save();renderWps();renderVars()}}
  setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;renderDet();
  if(plan&&!aiBusy)snapStops(variants[sel]);
  if(!variants.length)status(tx('Aucun itinéraire calculé.')+' '+errs.join(' · '),true);
- else{status(tx('{n} variantes analysées.',{n:variants.length})+(errs.length?' '+tx('Incidents :')+' '+errs.join(' · '):''));fitAll()}
+ else{status(tx(variants.length>1?'{n} variantes analysées.':'{n} variante analysée.',{n:variants.length})+(errs.length?' '+tx('Incidents :')+' '+errs.join(' · '):''));fitAll()}
  peek();renderGpxInfo();saveLast();autoName();
 }
 // autre chemin : chaque long tronçon passe par une ville située à l'écart de la ligne droite, sans en faire une étape
@@ -1678,7 +1702,7 @@ function addVariant(t,name,preset){
  const dist=t.summary.length,dur=t.summary.time;
  if(gap(pts)>MAXGAP)return null;
  if(variants.some(v=>{const d0=v.rawDist??v.dist,t0=v.rawDur??v.dur;return Math.abs(d0-dist)/dist<.004&&Math.abs(t0-dur)/dur<.01}))return null;
- const v={name,preset,pts,dist,dur,rawDist:dist,rawDur:dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL[variants.length%VCOL.length]};
+ const v={name,preset,pts,dist,dur,rawDist:dist,rawDur:dur,hwy:dist?hwyKm/dist:0,toll:!!t.summary.has_toll,mans,legsEnd,col:VCOL.find(c=>!variants.some(v=>v.col===c))||VCOL[0]};
  deSpur(v);twice(v);v.curv=curviness(v.pts);cali(v);
  variants.push(v);return v;
 }
@@ -1932,7 +1956,10 @@ function scoreAll(){
   if(S.opts.hwy&&v.hwy>.01)v.viol.push(tx('autoroute {p} %',{p:Math.round(v.hwy*100)}));
   for(const[k,t]of[['main','grands axes {km} km'],['narrow','très petites routes {km} km']])if(S.opts[k]){const x=avKm(v,k);if(x>Math.max(1,v.dist*.02))v.viol.push(tx(t,{km:Math.round(x)}))}
   if(v.viol.length)v.score=Math.round(v.score*.75)});
- const best=variants.reduce((b,v,i)=>v.score>variants[b].score?i:b,0);
+ // rk : l'indice qui classe. En « virages », une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule, comme pour la note
+ const cl=byCali()&&variants.every(v=>v.cali!=null);
+ variants.forEach(v=>{v.byC=cl;v.rk=cl?v.cali*Math.max(.4,1-3*(v.twiceKm||0)/Math.max(v.dist,1))*(v.slow?1.5*minT/v.dur:1)*(v.viol.length?.75:1)+v.score/1000:v.score});
+ const best=variants.reduce((b,v,i)=>v.rk>variants[b].rk?i:b,0);
  variants.forEach((v,i)=>v.best=i===best);
  if(!picked||sel<0)sel=best;
 }
@@ -1941,13 +1968,14 @@ const nDays=v=>1+(v.wps||(v===variants[sel]?S.wps:[])).slice(1,-1).filter(w=>w.k
 function renderVars(){
  const box=$('vars');
  if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();renderDet();return}
- const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].score-variants[a].score);
+ const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].rk-variants[a].rk);
+ const ci=v=>v.cali!=null?`<span class="ci${v.byC?'':' sec'}" title="${tx('Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)')}" aria-label="${tx('Indice de virages')} ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:'',nt=v=>`<span class="score${v.byC?' sec':''}" title="${tx('Note de la variante sur 100, selon le critère choisi')}">${v.score}<small>/100</small></span>`;
  const stl=stale?`<p class="note stalen">${ico('alert-triangle')} ${tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.')}</p>`:'';
  box.innerHTML=stl+order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
-  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">'+tx('Meilleure')+'</span>':''}${v.avoided?.length?'<span class="badge av">'+tx(v.avoided.length>1?'{n} traversées évitées':'{n} traversée évitée',{n:v.avoided.length})+'</span>':''}${v.slow?'<span class="badge slow">'+tx('très lente')+'</span>':''}</b><span class="nums">${v.cali!=null?`<span class="ci" title="${tx('Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)')}" aria-label="${tx('Indice de virages')} ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:''}<span class="score" title="${tx('Note de la variante sur 100, selon le critère choisi')}">${v.score}<small>/100</small></span></span></div>
+  <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">'+tx('Meilleure')+'</span>':''}${v.avoided?.length?'<span class="badge av">'+tx(v.avoided.length>1?'{n} traversées évitées':'{n} traversée évitée',{n:v.avoided.length})+'</span>':''}${v.slow?'<span class="badge slow">'+tx('très lente')+'</span>':''}</b><span class="nums">${v.byC?nt(v)+ci(v):ci(v)+nt(v)}</span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>${tx('distance')}</span><span><b>${fmtT(v.dur)}</b>${tx('durée')}</span><span><b>${Math.round(v.hwy*100)} %</b>${tx('autoroute')}${v.toll?tx(', péage'):''}</span></div>${nDays(v)>1?`<div class="u"><b>${tx('{n} jours',{n:nDays(v)})}</b>${v.wps?' · '+tx('pauses et nuits propres à cette variante'):''}</div>`:''}
   <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):'')+(v.viol&&v.viol.length?`<br><i>⚠ ${tx('Consigne non respectée :')} ${esc(v.viol.join(', '))}</i>`:''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':v.far?tx('Très long trajet : villes non analysées.'):tx('Analyse des villes en attente…')}</div>
-  <div class="bar"><i style="width:${v.score}%"></i></div></div>`}).join('');
+  <div class="bar"><i style="width:${v.byC?v.cali/2:v.score}%"></i></div></div>`}).join('');
  peek();renderDet();updDays();
 }
 $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pick(+d.dataset.i,true)});
@@ -2089,10 +2117,20 @@ $('garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(d.bd){const L=bikes(),x=L.find(y=>y.id===d.bd),on=S.bike===d.bd;writeBikes(L.filter(y=>y.id!==d.bd));setBike(on?'':S.bike);toast(tx('« {n} » est retirée du garage.',{n:x.name}),7000,()=>{writeBikes([...bikes(),x]);setBike(on?x.id:S.bike)})}});
 $('bike').onchange=e=>{if(e.target.value==='+'){bikeUI();tab('t-fav');return bikeForm('')}setBike(e.target.value)};
 // flèche du mode conduite : lime par défaut ; avec un compte, le choix suit l'utilisateur sur ses appareils
+// préférences de calcul : nombre d'itinéraires (1 à 5, 3 par défaut) et indice qui passe en premier (note sur 100 ou virages sur 200)
+const nAlt=()=>Math.min(5,Math.max(1,Math.round(+S.nalt)||3)),byCali=()=>S.rank==='cali';
+function calcUI(){const on=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));on('nalt',String(nAlt()));on('rank',byCali()?'cali':'note');
+ $('rank-note').textContent=byCali()?tx('Les routes les plus sinueuses sont cherchées en premier et passent devant, même si elles sont plus longues.'):tx('La note tient compte de tous vos choix : virages, durée, autoroute et villes.');
+ $('calc-sum').innerHTML=`${tx('Itinéraires proposés : {n}, classés par {k}.',{n:nAlt(),k:byCali()?tx('indice de virages'):tx('note sur 100')})} <button type="button">${tx('Modifier')}</button>`}
+$('calc-sum').onclick=e=>{if(e.target.closest('button')){tab('t-fav');$('calc-h').scrollIntoView({block:'start'})}};
+const setPref=(id,key,cur,v)=>{if(cur===v)return false;S[key]=v;save();calcUI();pushDiff('pref',[{id,v:cur}],[{id,v}]);return true};
+$('nalt').onclick=e=>{const b=e.target.closest('button');if(b&&setPref('alts','nalt',nAlt(),+b.dataset.v)&&variants.length)toast(tx('Recalculez pour appliquer ce nombre.'))};
+$('rank').onclick=e=>{const b=e.target.closest('button');if(!b||!setPref('rank','rank',byCali()?'cali':'note',b.dataset.v)||!variants.length||busy)return;
+ scoreAll();const i=variants.findIndex(v=>v.best);if(i>=0&&i!==sel&&!stale){pick(i,true);picked=false}else{renderVars();drawVars();saveLast()}toast(tx('Itinéraires reclassés. Recalculez pour en chercher d’autres selon ce choix.'),4500)};
 const ARN={lime:()=>tx('Lime'),blue:()=>tx('Bleue'),orange:()=>tx('Orange')},arw=()=>ARN[S.arw]?S.arw:'lime';
 function arwUI(){$('arw').innerHTML=Object.keys(ARN).map(k=>`<button type="button" data-k="${k}" aria-pressed="${arw()===k}"><span><i>${Ride.arrow(k)}</i></span>${ARN[k]()}</button>`).join('')}
 $('arw').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.k===arw())return;const old=[{id:'arrow',v:arw()}];S.arw=b.dataset.k;save();arwUI();pushDiff('pref',old,[{id:'arrow',v:S.arw}])};
-arwUI();
+arwUI();calcUI();
 // ---------- goûts notés avec l'assistant après une sortie : visibles et effaçables, jamais ajoutés d'eux-mêmes à une demande
 const TAS='motogpx.tastes';
 const tastes=()=>{try{return JSON.parse(localStorage.getItem(TAS))||[]}catch(e){return[]}};
@@ -2847,12 +2885,12 @@ async function acctDo(kind){
 // ANON = favoris créés sans compte, mis de côté à la connexion. Jamais rien ne passe d'un compte à l'autre sans que l'utilisateur le demande.
 const OWN='motogpx.owner',ANON='motogpx.anon';
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},ldel=(...K)=>K.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-const showSets=()=>{renderFavs();renderRoutes();renderWpsStars();tasteUI();arwUI();if(!$('bk-form'))bikeUI()};
+const showSets=()=>{renderFavs();renderRoutes();renderWpsStars();tasteUI();arwUI();calcUI();if(!$('bk-form'))bikeUI()};
 const localSets=()=>({fav:favs(),route:routes(),bike:bikes(),taste:tastes()}),anon=()=>{try{return JSON.parse(lget(ANON))}catch(e){return null}};
 const dropSets=()=>ldel(FAV,ROUTES,GAR,TAS);
 // trajet en cours, annulations, recherches récentes et conversation : effacés quand on change de compte
 function wipeTrip(){
- if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';delete S.poi3;b3Load();changed();undoUI()}
+ if(!viewOnly){closeCard();UND.length=RED.length=0;aiForget();S.wps=[];S.name='';S.nameManual=false;S.bike='';S.arw='';delete S.poi3;delete S.nalt;delete S.rank;b3Load();changed();undoUI()}
  aiMsgs=[];aiConv=null;aiAsked=false;aiFree=0;$('ai-log').innerHTML='';tripHide();ldel(TRIP,LAST,HIST,AICONS,RFOLD,'motogpx.nick');$('sres').innerHTML='';
 }
 function claim(email){
@@ -2886,6 +2924,7 @@ async function syncAll(){
   const me=acct.email,d=await call('items');if(!acct||acct.email!==me)return;if(d.user&&d.user!==me)return acctInit();
   claim(me);const of=k=>d.items.filter(x=>x.kind===k).map(x=>x.data);
   const pa=of('pref').find(x=>x.id==='arrow');if(pa&&ARN[pa.v]&&pa.v!==S.arw){S.arw=pa.v;save()}
+  const pn=of('pref').find(x=>x.id==='alts'),pk=of('pref').find(x=>x.id==='rank');if(pn&&+pn.v>=1&&+pn.v<=5)S.nalt=+pn.v;if(pk&&['note','cali'].includes(pk.v))S.rank=pk.v;if(pn||pk)save();
   const p3=of('pref').find(x=>x.id==='places');if(p3&&typeof p3.v==='string'&&p3.v!==S.poi3){S.poi3=p3.v;save();b3Load()}
   lset(TAS,JSON.stringify(of('taste')));lset(GAR,JSON.stringify(of('bike')));lset(FAV,JSON.stringify(of('fav')));
   putRoutes(of('route').sort((a,b)=>b.date-a.date),true);showSets();
@@ -3153,7 +3192,7 @@ async function buildLoop(a){
  let ok=variants.map((v,i)=>({v,i})).filter(x=>Math.abs(x.v.dist-L)/L<=.15);if(ok.some(x=>(x.v.twiceKm||0)<=2))ok=ok.filter(x=>(x.v.twiceKm||0)<=2);
  // les consignes cochées (péage, autoroute, bac, non goudronné) passent avant la note
  if(ok.some(x=>!x.v.viol?.length))ok=ok.filter(x=>!x.v.viol?.length);
- const ch=ok.length?ok.sort((x,y)=>(y.v.score||0)-(x.v.score||0))[0].i:variants.map((v,i)=>({i,e:Math.abs(v.dist-L)})).sort((x,y)=>x.e-y.e)[0].i;
+ const ch=ok.length?ok.sort((x,y)=>(y.v.rk||0)-(x.v.rk||0))[0].i:variants.map((v,i)=>({i,e:Math.abs(v.dist-L)})).sort((x,y)=>x.e-y.e)[0].i;
  pick(ch,true);const v=variants[ch];
  return{ok:true,start:st.name,requested_km:L,dist_km:Math.round(v.dist),within_15_percent:Math.abs(v.dist-L)/L<=.15,duration_min:Math.round(v.dur/60),
   stops:S.wps.slice(1,-1).map(w=>({name:w.name,kind:w.kind||'via'})),cols_requested:nc,cols_found:S.wps.filter(w=>w.kind==='col').length,cafe_found:cafe?S.wps.some(w=>w.kind==='pause'):null,

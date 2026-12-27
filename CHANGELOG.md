@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.10.0] — 2026-12-27
+
+### Ajouté
+- Préférences de calcul dans l'onglet Favoris, synchronisées avec le compte : nombre d'itinéraires proposés (1 à 5, 3 par défaut) et indice le plus important, la note sur 100 ou les virages sur 200. Ce choix décide quelles routes sont cherchées en premier, leur classement et celle qui est choisie.
+
+### Modifié
+- Le calcul s'arrête au nombre d'itinéraires voulu, au lieu d'en montrer jusqu'à 10. Une route refaite pour contourner une ville ou éviter un grand axe remplace la première au lieu de s'y ajouter.
+
 ## [1.9.4] — 2026-12-27
 
 ### Corrigé
