@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.11.1] — 2026-12-27
+
+### Corrigé
+- « Avant de partir » sur iPhone : le jour et l'heure ne se chevauchent plus. Ce sont maintenant deux vrais boutons, avec leur nom et un crayon qui montre qu'on peut les changer.
+
 ## [1.11.0] — 2026-12-27
 
 ### Ajouté

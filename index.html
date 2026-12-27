@@ -70,7 +70,8 @@ body.ride .maplibregl-marker:not(.rdpos){pointer-events:none}
 body.ride #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));font-size:16px;width:max-content}
 #rd-pre{position:fixed;z-index:8;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100vw);max-height:100dvh;overflow:auto;display:grid;gap:10px;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0005}
 #rd-pre h2{font-size:22px;color:var(--ink);margin:0}#rd-pre p{margin:0;font-weight:600}#rd-pre ul{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}#rd-pre>button,#rd-pre>.row button{min-height:56px;font-size:17px}#rd-pre .row button{font-size:15px}#rd-pre summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
-.ckw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ckw input{min-width:0;padding:4px 10px;width:100%;min-height:50px;font-size:17px;font-weight:600}
+.ckw{display:grid;grid-template-columns:1fr 1fr;gap:8px}/* le champ natif, invisible, couvre tout le bouton : sur iPhone sa largeur ne se règle pas, c'est donc le bouton qui fait la mise en page */
+.ckb{position:relative;overflow:hidden;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;min-height:60px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft,#edf3fa);cursor:pointer}.ckb small{font-size:13px;color:var(--mute)}.ckb b{grid-column:1;font-size:18px;white-space:nowrap}.ckb .ic{grid-area:1/2/3/3;width:22px;height:22px;margin:0;color:light-dark(#2D6CB0,#7EB0E2)}.ckb input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}.ckb:focus-within{outline:3px solid #7EB0E2;outline-offset:1px}
 #rd-pre #ck-sum{font-size:18px;font-weight:700}#ck{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #ck .ckr{display:grid;grid-template-columns:34px 1fr auto;gap:6px 10px;align-items:center;text-align:left;padding:10px 12px;border-top:1px solid var(--line)}#ck .ckr:first-child{border-top:0}
 #ck .ckr>.ic{width:26px;height:26px;margin:0;color:var(--mute)}#ck .ckr b{display:block;font-size:16px}#ck .ckr span{font-size:14px;line-height:1.3;color:var(--mute)}
@@ -482,7 +483,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
  <div id="rd-pre" role="dialog" aria-label="Mode conduite">
   <h2>Avant de partir</h2>
   <p id="rd-name"></p>
-  <div class="ckw"><input type="date" id="ck-day" aria-label="Jour du départ"><input type="time" id="ck-dep" step="300" aria-label="Heure de départ"></div>
+  <div class="ckw"><label class="ckb"><small>Jour</small><b id="ck-day-t"></b><span class="ckp"></span><input type="date" id="ck-day" aria-label="Jour du départ"></label><label class="ckb"><small>Heure</small><b id="ck-dep-t"></b><span class="ckp"></span><input type="time" id="ck-dep" step="300" aria-label="Heure de départ"></label></div>
   <p id="ck-sum" role="status"></p>
   <div id="ck"></div>
   <button class="pri" id="rd-start" data-ic="navigation">Partir</button>
@@ -711,7 +712,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.11.0';
+const APP_VERSION='1.11.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2089,8 +2090,13 @@ function ckRows(v,K){
  for(const r of R){r.lv=r.L.some(x=>x.lv==='bad')?'bad':r.L.length?'warn':r.wait?'wait':r.err||r.ask?'ask':'ok';r.L.forEach(x=>x.s=x.s||when(x.m0))}
  return R;
 }
+function ckDate(){
+ const d=$('ck-day').value,x=d?new Date(d+'T12:00'):new Date();$('ck-day-t').textContent=x.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});$('ck-dep-t').textContent=$('ck-dep').value}
+document.querySelectorAll('.ckp').forEach(e=>e.outerHTML=ico('pencil'));
+// ordinateur : un clic n'importe où sur le bouton ouvre le calendrier ou l'horloge
+['ck-day','ck-dep'].forEach(k=>$(k).addEventListener('click',e=>{try{e.target.showPicker()}catch(x){}}));
 function ckPaint(){
- const v=variants[sel];if(!ckOn||!v)return;const K=ckClock(v);ckWeather(v,K);const R=ckRows(v,K),n=R.reduce((a,r)=>a+r.L.length,0),un=R.some(r=>r.err||r.ask),wt=R.some(r=>r.wait);
+ const v=variants[sel];if(!ckOn||!v)return;ckDate();const K=ckClock(v);ckWeather(v,K);const R=ckRows(v,K),n=R.reduce((a,r)=>a+r.L.length,0),un=R.some(r=>r.err||r.ask),wt=R.some(r=>r.wait);
  $('ck-sum').textContent=wt?tx('Contrôle en cours…'):n?tx(n>1?'{n} points à regarder':'Un point à regarder',{n}):un?tx('Contrôle incomplet'):tx('Rien à signaler, bonne route');
  const open=[...$('ck').querySelectorAll('.all')].map(e=>e.dataset.r);
  $('ck').innerHTML=R.map((r,i)=>{const all=open.includes(''+i),L=[...r.L].sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||a.m0-b.m0),V=all?L:L.slice(0,2);
@@ -2100,8 +2106,8 @@ function ckPaint(){
 }
 function ckOpen(){ckOn=true;const t=ymd(new Date());$('ck').innerHTML='';$('ck-day').min=t;$('ck-day').value=ckDay()||t;$('ck-dep').value=S.dep||'09:00';ckPaint();detLoad()}
 function ckClose(){ckOn=false}
-$('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';save();ckPaint()};
-$('ck-dep').onchange=()=>{if(!$('ck-dep').value)return;$('dep').value=$('ck-dep').value;$('dep').onchange();ckPaint()};
+$('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';if(!x)$('ck-day').value=ymd(new Date());save();ckPaint()};
+$('ck-dep').onchange=()=>{if(!$('ck-dep').value){$('ck-dep').value=S.dep||'09:00';return}$('dep').value=$('ck-dep').value;$('dep').onchange();ckPaint()};
 $('ck').onclick=e=>{const b=e.target.closest('button'),v=variants[sel];if(!b||!v)return;
  if(b.dataset.more){b.closest('.ckr').classList.add('all');return ckPaint()}
  if(b.dataset.retry){if(b.dataset.retry==='0'){v.osmErr=null;detLoad()}else if(b.dataset.retry==='1')ckW=null;else{v.anErr=null;analyze(v).then(()=>{renderDet()})}return ckPaint()}
