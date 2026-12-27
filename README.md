@@ -10,7 +10,7 @@ Prototype perso : placer des étapes sur une carte, calculer plusieurs variantes
 - Météo du contrôle avant départ : Open-Meteo (sans clé, usage non commercial, 10 000 appels par jour)
 - Export GPX : points d'étape (`wpt`), itinéraire avec points de passage et points de forme (extension de trajet `trp:ViaPoint` / `trp:ShapingPoint`, reconnue par la plupart des GPS moto) tous les N km, trace dense (`trk`)
 
-L'app tient dans `index.html` (aucune compilation), avec les traductions dans `i18n.js` le guidage du mode conduite dans `ride.js` et le contrôle avant départ dans `depart.js`, sans dépendance à la page ni à la carte (tests : `npm test`). Publié via GitHub Pages.
+L'app tient dans `index.html` (aucune compilation), avec les traductions dans `i18n.js` le guidage du mode conduite dans `ride.js` le contrôle avant départ dans `depart.js` et le nettoyage des GPX importés dans `trace.js`, sans dépendance à la page ni à la carte (tests : `npm test`). Publié via GitHub Pages.
 
 ## Comment les variantes sont notées
 

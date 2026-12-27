@@ -697,6 +697,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
 <script src="paysage.js"></script>
 <script src="lieux.js"></script>
 <script src="depart.js"></script>
+<script src="trace.js"></script>
 <script>
 {
 const VAL='https://valhalla1.openstreetmap.de/';
@@ -712,7 +713,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.11.1';
+const APP_VERSION='1.12.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1462,29 +1463,72 @@ async function search(q){
 // ---------- import GPX
 $('imp-btn').onclick=()=>$('imp').click();
 $('imp').addEventListener('change',async e=>{
- const f=e.target.files[0];if(!f)return;
- const x=new DOMParser().parseFromString(await f.text(),'application/xml');
- let pts=[...x.querySelectorAll('rtept')];if(!pts.length)pts=[...x.querySelectorAll('wpt')];
- if(!pts.length){const t=[...x.querySelectorAll('trkpt')];if(t.length){const k=Math.max(1,Math.floor(t.length/8));pts=t.filter((p,i)=>i%k===0||i===t.length-1)}}
- const via=pts.filter(p=>!p.getElementsByTagNameNS('*','ShapingPoint').length);if(via.length>=2)pts=via;
- if(!pts.length)return;
- mark(tx('import'));
- S.wps=pts.slice(0,29).map((p,i)=>({lon:+(+p.getAttribute('lon')).toFixed(6),lat:+(+p.getAttribute('lat')).toFixed(6),name:p.querySelector('name')?.textContent||tx('Étape {n}',{n:i+1})}));
- const nm=x.querySelector('metadata>name,rte>name,trk>name');if(nm){S.name=nm.textContent;S.nameManual=true;$('g-name').value=S.name}
- changed();
- // le tracé du fichier importé est gardé tel quel comme variante : seuls les points de forme sont refaits pour le GPS
- const trk=[...x.querySelectorAll('trkpt')].map(p=>[+p.getAttribute('lon'),+p.getAttribute('lat')]).filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]);
- if(trk.length>1&&S.wps.length>=2){
-  let d=0;for(let i=1;i<trk.length;i++)d+=hav(trk[i-1],trk[i]);d/=1000;
-  const cr=x.documentElement.getAttribute('creator')||'';
-  const v={name:tx('Tracé importé'),preset:PRESETS[1],pts:trk,dist:d,dur:d/55*3600,hwy:0,toll:false,mans:[],legsEnd:[],col:VCOL[0],imported:true};
-  v.legsEnd=vIdx(v).slice(1);v.curv=curviness(trk);cali(v);
-  imported=v;variants=[v];sel=0;picked=true;scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
-  status(tx('Tracé importé gardé tel quel. Analyse des villes et carrefours en cours…'));
-  analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();saveLast();status(v.anErr?tx('Tracé importé gardé (analyse indisponible). Recalculer ajoute des variantes Valhalla à comparer.'):tx('Tracé importé gardé et analysé. Recalculer ajoute des variantes Valhalla à comparer.'))});
- }
- fitAll();e.target.value='';
+ const f=e.target.files[0];if(!f)return;if(busy){e.target.value='';return}
+ try{await importGpx(await f.text())}catch(x){setBusy(false);status(tx('Ce fichier GPX est illisible ou vide.'),true)}
+ e.target.value='';
 });
+const MAXWP=29;
+async function importGpx(text){
+ const x=new DOMParser().parseFromString(text,'application/xml'),ok=p=>p.every(Number.isFinite);
+ const ll=p=>[+p.getAttribute('lon'),+p.getAttribute('lat')],tag=(n,t)=>[...n.getElementsByTagNameNS('*',t)],nameOf=p=>[...p.children].find(c=>c.localName==='name')?.textContent.trim()||'';
+ // la trace du fichier ; à défaut, celle que certains GPS rangent dans les étapes de la route (points rpt)
+ let T=tag(x,'trk').map(k=>tag(k,'trkpt').map(p=>({p:ll(p),t:Date.parse(tag(p,'time')[0]?.textContent)||null}))),R=tag(x,'rtept');
+ if(!T.some(t=>t.length>1)&&tag(x,'rpt').length)T=tag(x,'rte').slice(0,1).map(r=>tag(r,'rtept').flatMap(p=>[p,...tag(p,'rpt')].map(q=>({p:ll(q),t:null}))));
+ const ch=Trace.chain(T),cl=Trace.clean(ch.pts);let P=cl.pts;const has=P.length>1;
+ // étapes : celles de la route du fichier ; sinon ses points nommés qui sont sur la trace ; sinon des points répartis sur la trace
+ const spread=L=>L.length<=MAXWP?L:Array.from({length:MAXWP},(_,i)=>L[Math.round(i*(L.length-1)/(MAXWP-1))]);
+ let W=[];const via=R.filter(p=>!tag(p,'ShapingPoint').length);if(via.length>=2)R=via;
+ if(R.length>=2)W=spread(R).map(p=>({p:ll(p),name:nameOf(p)}));
+ else{const pts=[...tag(x,'wpt')].map(p=>({p:ll(p),name:nameOf(p)})).filter(w=>ok(w.p));
+  if(!has)W=spread(pts);
+  else{const C=Trace.cumul(P),tot=C[C.length-1];
+   const on=pts.map(w=>{let i=0,d=1e9;P.forEach((q,k)=>{const h=hav(q,w.p);if(h<d){d=h;i=k}});return{...w,i,d}}).filter(w=>w.d<=150&&C[w.i]>300&&C[w.i]<tot-300).sort((a,b)=>a.i-b.i);
+   const mid=on.length?spread(on).slice(0,MAXWP-2):Array.from({length:7},(_,k)=>{const m=tot*(k+1)/8;return{i:C.findIndex(c=>c>=m)}}).filter((w,k,L)=>w.i>0&&w.i<P.length-1&&(!k||w.i>L[k-1].i)).map(w=>({...w,p:P[w.i]}));
+   const end=k=>pts.find(w=>hav(w.p,P[k])<=150)?.name||'';
+   W=[{i:0,p:P[0],name:end(0)},...mid,{i:P.length-1,p:P[P.length-1],name:end(P.length-1)}]}}
+ W=W.filter(w=>ok(w.p));if(!W.length)throw new Error('vide');
+ mark(tx('import'));
+ S.wps=W.map((w,i)=>({lon:+w.p[0].toFixed(6),lat:+w.p[1].toFixed(6),name:w.name||(has&&!i?tx('Départ'):has&&i===W.length-1?tx('Arrivée'):tx('Étape {n}',{n:has?i:i+1}))}));
+ const nm=['metadata','trk','rte'].map(t=>tag(x,t)[0]).map(n=>n?nameOf(n):'').find(Boolean);if(nm){S.name=nm;S.nameManual=true;$('g-name').value=S.name}
+ changed();
+ if(has&&S.wps.length>=2){
+  const len=Q=>Trace.cumul(Q).pop()/1000,H=Trace.holes(P).slice(0,5);let ends=W.every(w=>w.i!=null)?W.slice(1).map(w=>w.i):null,filled=0;
+  // enregistrement coupé puis repris plus loin : on cherche la route entre les deux, sinon la ligne droite reste
+  if(H.length){setBusy(true);status(tx('Lecture du tracé…'));
+   for(const h of H.reverse()){try{const A=P[h],B=P[h+1],d=await api('route',{locations:[A,B].map(p=>({lon:p[0],lat:p[1]})),costing:'motorcycle',directions_type:'none'}),q=decode(d.trip.legs[0].shape);
+    if(d.trip.summary.length>3*hav(A,B)/1000+5)continue;P=P.slice(0,h+1).concat(q,P.slice(h+1));if(ends)ends=ends.map(i=>i>h?i+q.length:i);filled++}catch(e){}}
+   setBusy(false)}
+  const d=len(P),v={name:tx('Tracé importé'),preset:PRESETS[1],pts:P,dist:d,dur:d/55*3600,hwy:0,toll:false,mans:[],legsEnd:ends||[],col:VCOL[0],imported:true};
+  if(!ends)v.legsEnd=vIdx(v).slice(1);v.curv=curviness(P);cali(v);
+  imported=v;variants=[v];sel=0;picked=true;scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
+  const did=[cl.stops+cl.jumps?tx('arrêts et sauts du GPS retirés'):'',filled?tx('coupure comblée par la route'):'',ch.left?tx('seul le tracé le plus long du fichier est repris'):''].filter(Boolean).join(', ');
+  status(tx('Tracé importé. Recherche des virages en cours…'));
+  // l'analyse des villes continue ensuite, sans faire attendre
+  analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns();renderGpxInfo();saveLast()});
+  GUIDE.get(v).then(()=>{if(!variants.includes(v))return;const n=v.mans.filter(m=>![7,8,27].includes(m.type)).length;
+   status((v.gd==='err'?tx('Tracé importé, sans indications de virage : le service ne répond pas. Nouvel essai au contrôle avant départ.'):tx('Tracé importé, {n} indications de virage prêtes.',{n}))+(did?' '+tx('Nettoyage : {x}.',{x:did}):''))});
+ }
+ fitAll();
+}
+// indications de virage d'un tracé importé : le service reconnaît les routes suivies, Trace.lay les reporte sur la trace (trace.js)
+const GUIDE=new WeakMap();
+async function guide(v){
+ for(let n=0;n<3;n++){
+  const P=v.pts,cu=Trace.parts(P),pc=[];let time=0,miss=0;
+  for(let c=0;c<cu.length-1;c++){
+   try{const d=await api('trace_route',{encoded_polyline:encode(P.slice(cu[c],cu[c+1]+1)),shape_match:'map_snap',costing:'motorcycle',units:'kilometers',language:'fr-FR',directions_type:'maneuvers'});
+    // à chaque demi-tour, le service ouvre un nouveau morceau, rangé dans « alternates »
+    for(const t of[d.trip,...(d.alternates||[]).map(a=>a.trip)]){time+=t.summary.time;for(const l of t.legs)pc.push({pts:decode(l.shape),mans:l.maneuvers.filter(m=>m.type>6).map(m=>manOf(m,m.begin_shape_index))})}
+   }catch(e){miss++}
+   if(!variants.includes(v))return}
+  if(v.pts!==P)continue;// parcours modifié entre-temps : on recommence sur le nouveau
+  if(miss===cu.length-1){v.gd='err';return}
+  const o=Trace.lay(P,pc),d=Trace.cumul(o.pts).pop()/1000,known=pc.reduce((a,x)=>a+Trace.cumul(x.pts).pop()/1000,0);
+  v.pts=o.pts;v.mans=o.mans;v.legsEnd=v.legsEnd.map(i=>o.at[i]);v.dist=d;if(known>d*.5)v.dur=time*d/known;
+  v.gd=miss?'err':1;v.gdKm=Math.round(o.off/100)/10;CUM.delete(v);v.curv=curviness(v.pts);cali(v);v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null;
+  if(variants[sel]===v){scoreAll();renderVars();drawVars();renderGpxInfo();saveLast()}
+  return}
+}
 
 // ---------- sélecteurs
 const repaint=[];
@@ -1817,6 +1861,7 @@ function loadLast(){
 
 // ---------- analyse d'une route par trace_attributes
 async function analyze(v){
+ if(v.imported&&v.gd!==1){if(!GUIDE.has(v))GUIDE.set(v,guide(v).finally(()=>GUIDE.delete(v)));await GUIDE.get(v)}
  // le serveur public refuse plus de 200 km par requête : tronçons d'au plus 3500 points et 180 km.
  // Solution temporaire : avec un Valhalla auto-hébergé (mise en ligne pour un public plus large), la limite sera relevée.
  const pts=v.pts,CH=3500,KM=180,edges=[],cuts=[0];
@@ -2087,6 +2132,8 @@ function ckRows(v,K){
  // revêtement
  {const L=v.an?detItems(v).filter(x=>x.k==='unpaved'||x.k==='ford').map(x=>({lv:'warn',t:tx(FEAT[x.k].t)+(x.k==='unpaved'?' · '+fmtLen(x.m1-x.m0):''),m0:x.m0,m1:x.m1})):[];
   R.push({ic:'road',t:'Revêtement',L,wait:!v.an&&!v.anErr&&!v.far,err:!v.an&&v.anErr,ask:!v.an&&v.far?tx('Non vérifié sur un trajet aussi long.'):'',ok:tx('Aucun tronçon non goudronné connu.')})}
+ // tracé importé : la ligne n'apparaît que si des indications de virage manquent
+ if(v.imported&&(v.gd!==1||v.gdKm>0)){const on=GUIDE.has(v);R.push({ic:'navigation',t:'Indications de virage',L:[],wait:on,err:!on&&v.gd!==1,ask:v.gd===1?tx('Absentes sur {n} km : la carte ne connaît pas ces chemins. Suivez le tracé.',{n:v.gdKm.toLocaleString(LOC)}):''})}
  for(const r of R){r.lv=r.L.some(x=>x.lv==='bad')?'bad':r.L.length?'warn':r.wait?'wait':r.err||r.ask?'ask':'ok';r.L.forEach(x=>x.s=x.s||when(x.m0))}
  return R;
 }
@@ -2104,13 +2151,13 @@ function ckPaint(){
   return`<div class="ckr ${r.lv}${all?' all':''}" data-r="${i}">${ico(r.ic)}<div><b>${tx(r.t)}</b>${s?`<span>${esc(s)}</span>`:''}</div><i class="st">${r.lv==='wait'?'…':ico({ok:'circle-check',ask:'help-circle'}[r.lv]||'alert-triangle')}</i>${V.map(x=>`<button type="button" class="cki" data-m="${Math.round(x.m0)},${Math.round(x.m1)}"><span style="color:inherit">${esc(x.t)}</span><small>${esc(x.s)}</small></button>`).join('')}${L.length>V.length?`<button type="button" class="cki" data-more="${i}">${tx('Voir les {n} autres',{n:L.length-V.length})}</button>`:''}${r.err?`<button type="button" class="cki" data-retry="${i}">${tx('Réessayer')}</button>`:''}</div>`}).join('')
   +`<p class="ckf">${K.late?tx('Heure de départ passée : calculé pour un départ maintenant.')+' ':''}${tx('Sources : OpenStreetMap et Open-Meteo. Une fermeture récente peut manquer : confirmez les cols avant de partir.')}</p>`;
 }
-function ckOpen(){ckOn=true;const t=ymd(new Date());$('ck').innerHTML='';$('ck-day').min=t;$('ck-day').value=ckDay()||t;$('ck-dep').value=S.dep||'09:00';ckPaint();detLoad()}
+function ckOpen(){ckOn=true;const t=ymd(new Date());$('ck').innerHTML='';$('ck-day').min=t;$('ck-day').value=ckDay()||t;$('ck-dep').value=S.dep||'09:00';const v=variants[sel];if(v&&v.imported&&v.gd!==1&&!GUIDE.has(v))analyze(v).then(()=>{if(ckOn)ckPaint()});ckPaint();detLoad()}
 function ckClose(){ckOn=false}
 $('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';if(!x)$('ck-day').value=ymd(new Date());save();ckPaint()};
 $('ck-dep').onchange=()=>{if(!$('ck-dep').value){$('ck-dep').value=S.dep||'09:00';return}$('dep').value=$('ck-dep').value;$('dep').onchange();ckPaint()};
 $('ck').onclick=e=>{const b=e.target.closest('button'),v=variants[sel];if(!b||!v)return;
  if(b.dataset.more){b.closest('.ckr').classList.add('all');return ckPaint()}
- if(b.dataset.retry){if(b.dataset.retry==='0'){v.osmErr=null;detLoad()}else if(b.dataset.retry==='1')ckW=null;else{v.anErr=null;analyze(v).then(()=>{renderDet()})}return ckPaint()}
+ if(b.dataset.retry){if(b.dataset.retry==='0'){v.osmErr=null;detLoad()}else if(b.dataset.retry==='1')ckW=null;else{v.anErr=null;analyze(v).then(()=>{renderDet();if(ckOn)ckPaint()})}return ckPaint()}
  const[a,z]=b.dataset.m.split(',').map(Number);if(!mapOK)return;$('rd-cancel').click();if(mob())setSheet('mini');
  if(z-a<300)map.flyTo({center:ptAt(v,a),zoom:14});else{const bb=new maplibregl.LngLatBounds(ptAt(v,a),ptAt(v,a));for(let i=1;i<=50;i++)bb.extend(ptAt(v,a+(z-a)*i/50));map.fitBounds(bb,{padding:60,maxZoom:14})}};
 async function fuelLoad(v,onProg){
