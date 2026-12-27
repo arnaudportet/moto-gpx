@@ -1,6 +1,11 @@
 // Traductions de l'interface : la clé est le texte français. Langues : en, de, es, it.
 window.I18N={
 "en": {
+"Recherche de la meilleure route…": "Finding the best route…",
+"Trajet ajusté. Les autres itinéraires suivent.": "Route adjusted. The other routes will follow.",
+"Départ : votre position.": "Start: your location.",
+"Partir de {x}": "Start from {x}",
+"Départ posé. Indiquez l’arrivée.": "Start set. Now choose the finish.",
 "Trajet": "Trip",
 "Boucle": "Loop",
 "Sinuosité": "Twistiness",
@@ -725,7 +730,7 @@ window.I18N={
 "Trajet mis à jour seulement sur la partie modifiée.": "Route updated only on the changed part.",
 "Recalcul local impossible ({e}). Touchez « Recalculer ».": "Local recalculation failed ({e}). Tap “Recalculate”.",
 "Tirez le trait du trajet choisi pour le faire passer ailleurs : seule cette partie est recalculée.": "Drag the line of the selected route to send it elsewhere: only that part is recalculated.",
-"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes changent avec « Recalculer ».": "Drag the line of the selected route (mouse or finger) to send it elsewhere: a via stop is added and only that part of the selected route is recalculated. The other variants change with “Recalculate”.",
+"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes sont refaites ensuite.": "Drag the line of the selected route (mouse or finger) to send it elsewhere: a via stop is added and only that part of the selected route is recalculated. The other variants are worked out again afterwards.",
 "Les étapes du trajet ont été retrouvées.": "The route's stops have been recovered.",
 "Prêt": "Ready",
 "Calcul en cours : les modifications sont bloquées jusqu’à la fin.": "Calculating: changes are locked until it finishes.",
@@ -1015,6 +1020,11 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla."
 },
 "de": {
+"Recherche de la meilleure route…": "Beste Route wird gesucht…",
+"Trajet ajusté. Les autres itinéraires suivent.": "Strecke angepasst. Die anderen Routen folgen.",
+"Départ : votre position.": "Start: Ihr Standort.",
+"Partir de {x}": "Ab {x} starten",
+"Départ posé. Indiquez l’arrivée.": "Start gesetzt. Jetzt das Ziel angeben.",
 "Trajet": "Strecke",
 "Boucle": "Rundtour",
 "Sinuosité": "Kurvigkeit",
@@ -1739,7 +1749,7 @@ window.I18N={
 "Trajet mis à jour seulement sur la partie modifiée.": "Route nur im geänderten Teil aktualisiert.",
 "Recalcul local impossible ({e}). Touchez « Recalculer ».": "Lokale Neuberechnung nicht möglich ({e}). Tippe auf „Neu berechnen“.",
 "Tirez le trait du trajet choisi pour le faire passer ailleurs : seule cette partie est recalculée.": "Ziehe die Linie der gewählten Route, um sie anders zu führen: Nur dieser Teil wird neu berechnet.",
-"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes changent avec « Recalculer ».": "Ziehe die Linie der gewählten Route (Maus oder Finger), um sie anders zu führen: Ein Durchgangspunkt wird hinzugefügt und nur dieser Teil der gewählten Route neu berechnet. Die anderen Varianten ändern sich mit „Neu berechnen“.",
+"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes sont refaites ensuite.": "Ziehe die Linie der gewählten Route (Maus oder Finger), um sie anders zu führen: Ein Durchgangspunkt wird hinzugefügt und nur dieser Teil der gewählten Route neu berechnet. Die anderen Varianten werden danach neu berechnet.",
 "Les étapes du trajet ont été retrouvées.": "Die Etappen der Route wurden wiederhergestellt.",
 "Prêt": "Fertig",
 "Calcul en cours : les modifications sont bloquées jusqu’à la fin.": "Berechnung läuft: Änderungen sind bis zum Ende gesperrt.",
@@ -2029,6 +2039,11 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla."
 },
 "es": {
+"Recherche de la meilleure route…": "Buscando la mejor ruta…",
+"Trajet ajusté. Les autres itinéraires suivent.": "Ruta ajustada. Las demás rutas llegan enseguida.",
+"Départ : votre position.": "Salida: su posición.",
+"Partir de {x}": "Salir de {x}",
+"Départ posé. Indiquez l’arrivée.": "Salida fijada. Indique la llegada.",
 "Trajet": "Trayecto",
 "Boucle": "Bucle",
 "Sinuosité": "Curvas",
@@ -2753,7 +2768,7 @@ window.I18N={
 "Trajet mis à jour seulement sur la partie modifiée.": "Ruta actualizada solo en la parte modificada.",
 "Recalcul local impossible ({e}). Touchez « Recalculer ».": "Recálculo local imposible ({e}). Toca «Recalcular».",
 "Tirez le trait du trajet choisi pour le faire passer ailleurs : seule cette partie est recalculée.": "Arrastra la línea de la ruta elegida para desviarla: solo se recalcula esa parte.",
-"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes changent avec « Recalculer ».": "Arrastra la línea de la ruta elegida (ratón o dedo) para desviarla: se añade una parada de paso y solo se recalcula esa parte de la ruta elegida. Las demás variantes cambian con «Recalcular».",
+"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes sont refaites ensuite.": "Arrastra la línea de la ruta elegida (ratón o dedo) para desviarla: se añade una parada de paso y solo se recalcula esa parte de la ruta elegida. Las demás variantes se rehacen después.",
 "Les étapes du trajet ont été retrouvées.": "Se han recuperado las paradas de la ruta.",
 "Prêt": "Listo",
 "Calcul en cours : les modifications sont bloquées jusqu’à la fin.": "Calculando: los cambios están bloqueados hasta el final.",
@@ -3043,6 +3058,11 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla."
 },
 "it": {
+"Recherche de la meilleure route…": "Ricerca della strada migliore…",
+"Trajet ajusté. Les autres itinéraires suivent.": "Percorso adattato. Seguono gli altri itinerari.",
+"Départ : votre position.": "Partenza: la Sua posizione.",
+"Partir de {x}": "Partire da {x}",
+"Départ posé. Indiquez l’arrivée.": "Partenza impostata. Indichi l’arrivo.",
 "Trajet": "Tragitto",
 "Boucle": "Anello",
 "Sinuosité": "Tortuosità",
@@ -3767,7 +3787,7 @@ window.I18N={
 "Trajet mis à jour seulement sur la partie modifiée.": "Percorso aggiornato solo nella parte modificata.",
 "Recalcul local impossible ({e}). Touchez « Recalculer ».": "Ricalcolo locale impossibile ({e}). Tocca «Ricalcola».",
 "Tirez le trait du trajet choisi pour le faire passer ailleurs : seule cette partie est recalculée.": "Trascina la linea del percorso scelto per farlo passare altrove: solo quella parte viene ricalcolata.",
-"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes changent avec « Recalculer ».": "Trascina la linea del percorso scelto (mouse o dito) per farlo passare altrove: si aggiunge una tappa di passaggio e solo quella parte del percorso scelto viene ricalcolata. Le altre varianti cambiano con «Ricalcola».",
+"Tirez le trait du trajet choisi (souris ou doigt) pour le faire passer ailleurs : une étape de passage est ajoutée et seule cette partie du trajet choisi est recalculée. Les autres variantes sont refaites ensuite.": "Trascina la linea del percorso scelto (mouse o dito) per farlo passare altrove: si aggiunge una tappa di passaggio e solo quella parte del percorso scelto viene ricalcolata. Le altre varianti vengono rifatte dopo.",
 "Les étapes du trajet ont été retrouvées.": "Le tappe del percorso sono state recuperate.",
 "Prêt": "Pronto",
 "Calcul en cours : les modifications sont bloquées jusqu’à la fin.": "Calcolo in corso: le modifiche sono bloccate fino alla fine.",
