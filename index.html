@@ -2568,7 +2568,7 @@ async function adjustSel(v){
 // et on garde, tronçon par tronçon, la route qui a le meilleur indice de virages sans rallonger de plus de 40 % (distance et durée).
 // vias : villages déjà choisis, pour refaire la même route avec d'autres consignes sans tout chercher de nouveau
 async function superTrip(p,extra={},vias){
- const W=S.wps,L=[],n=W.length-1,tries=Math.max(2,Math.min(6,Math.round(18/n)));
+ const W=S.wps,L=[],n=W.length-1,tries=vias?0:Math.max(2,Math.min(6,Math.round(18/n)));
  for(let k=0;k<n;k++){
   const a=W[k],b=W[k+1],st=legSt(k+1);
   status(tx('Très sinueux : tronçon {i} sur {n}…',{i:k+1,n}));
@@ -2578,23 +2578,27 @@ async function superTrip(p,extra={},vias){
  // un détour qui fait reprendre une route déjà prise sur un autre tronçon est abandonné
  const dbl=T=>{const pts=T.flatMap((d,k)=>d.trip.legs.flatMap((l,j)=>decode(l.shape).slice(k||j?1:0))),x={pts,legsEnd:[pts.length-1],mans:[],dist:1,dur:1};twice(x);return x.twiceKm};
  if(n>1&&L.some(d=>d.base)){let cur=dbl(L);for(let k=0;k<n&&cur>.5;k++){if(!L[k].base)continue;const T=L.map((d,j)=>j===k?{trip:d.base}:d),t=dbl(T);if(t<cur-.5){L[k]=T[k];cur=t}}}
- return{trip:joinTrips(L.map(d=>d.trip)),vias:L.map(d=>d.via||null)};
+ const t=joinTrips(L.map(d=>d.trip));
+ // plusieurs étapes : le trajet « Sinueux » d'un seul tenant tourne parfois plus que les tronçons mis bout à bout ; on garde le meilleur
+ if(n>1&&!vias){const val=t=>{const x=see(t.legs);return(x.cali||0)*Math.max(.4,1-3*x.twiceKm/Math.max(x.dist,1))};
+  try{const u=(await routeTrip(p,extra)).trip;if(val(u)>=val(t))return{trip:u}}catch(e){}}
+ return{trip:t,vias:L.map(d=>d.via||null)};
 }
 // endroits essayés : part du chemin déjà faite, côté, écart (part de la distance)
 const VIAS=[[.5,-90,.12],[.33,-90,.1],[.67,-90,.1],[.5,90,.12],[.67,90,.1],[.33,90,.1]];
+// mesuré comme la route finale : sans les allers-retours que l'app coupe ensuite
+const see=L=>{const x={pts:[],legsEnd:[],mans:[],dist:0,dur:0};L.forEach((l,k)=>{const q=decode(l.shape);x.pts=x.pts.concat(k?q.slice(1):q);x.legsEnd.push(x.pts.length-1);x.dist+=l.summary.length;x.dur+=l.summary.time});deSpur(x);twice(x);cali(x);return x};
 async function curvyLeg(p,a,b,{extra={},tries=4,via}={}){
  const A=wpp(a),B=wpp(b),L=hav(A,B),P=[a,b].map(w=>({lat:w.lat,lon:w.lon}));
  if(L>MAXAIR)return routeTrip(p,extra,P);
  const ask=async c=>{const q=routeBody(p,extra,P);if(c)q.locations.splice(1,0,{lat:c.lat,lon:c.lon,type:'through',radius:1500});return(await api('route',q)).trip};
  if(via)return{trip:await ask(via),via};
- // mesuré comme la route finale : sans les allers-retours que l'app coupe ensuite
- const see=l=>{const x={pts:decode(l.shape),dist:l.summary.length,dur:l.summary.time,mans:[]};x.legsEnd=[x.pts.length-1];deSpur(x);twice(x);cali(x);return x};
- const base=await ask();let best=base,bc=see(base.legs[0]).cali||0,bv=null;
+ const base=await ask();let best=base,bc=see(base.legs).cali||0,bv=null;
  if(L>8000)for(const[f,side,o]of VIAS.slice(0,tries)){try{
   const c=destPt([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],bearing(A,B)+side,Math.min(25000,Math.max(3000,o*L))/1000);
   const v=(await townsNear(c)).find(t=>[A,B].every(q=>hav(q,[t.lon,t.lat])>1500));if(!v)continue;
   const t=await ask(v);if(t.legs.length!==1||t.summary.length>base.summary.length*1.4||t.summary.time>base.summary.time*1.4)continue;
-  const x=see(t.legs[0]);if(gap(x.pts)>MAXGAP||x.twiceKm>.3)continue;
+  const x=see(t.legs);if(gap(x.pts)>MAXGAP||x.twiceKm>.3)continue;
   const cc=x.cali||0;if(cc>Math.max(bc*1.03,bc+1)){best=t;bc=cc;bv={lat:v.lat,lon:v.lon}}}catch(e){}}
  return{trip:best,via:bv,base:bv?base:null};
 }
