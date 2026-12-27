@@ -99,5 +99,9 @@ function store({base,get,lang='fr',max=700,par=6}){
 function uniq(L){const o=[];for(const x of L)if(!o.some(y=>y.k===x.k&&hav([x.lon,x.lat],[y.lon,y.lat])<(x.name&&x.name===y.name?120:!x.name||!y.name?25:0)))o.push(x);return o}
 // détour aller-retour estimé à partir de la distance à vol d'oiseau (la route est environ 1,3 fois plus longue) ; 0 = sur la route
 const detour=off=>off<60?0:Math.round(off*2.6/100)*100;
-root.Lieux={CATS,parse,store,uniq,detour,toTile,hav};
+// le lieu à montrer, dans une liste rangée le long du parcours : le premier au bord de la route (moins de 500 m),
+// sauf s'il faut rouler plus de 15 km de plus que pour le premier lieu un peu à l'écart
+const BORD=500,PLUS=15000;
+function best(L){const a=L[0],b=L.find(x=>x.off<=BORD);return b&&b.m-a.m<=PLUS?b:a}
+root.Lieux={CATS,parse,store,uniq,detour,best,toTile,hav};
 })(typeof window!=='undefined'?window:globalThis);

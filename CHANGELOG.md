@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.12.1] — 2026-12-27
+
+### Corrigé
+- Lieux en haut de la carte : quand un trajet est affiché, ils sont pris sur ce trajet et non plus autour de vous. L'app préfère un lieu au bord de la route (moins de 500 m) à un lieu plus à l'écart, en préparation comme en conduite. Le kilomètre du parcours remplace la distance à vol d'oiseau.
+- La liste des lieux s'ouvre sur « Sur le parcours » quand un trajet est affiché.
+
 ## [1.12.0] — 2026-12-27
 
 ### Ajouté
