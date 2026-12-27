@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.11.0] — 2026-12-27
+
+### Ajouté
+- Contrôle avant départ, en un seul écran : jour et heure du départ, cols et routes fermés à cette date, météo à l'heure du passage (15 jours de prévision), revêtement. Un toucher sur un point le montre sur la carte. Ce qui n'a pas pu être vérifié est dit clairement.
+- Les conditions de fermeture d'OpenStreetMap sont comparées à la date du passage. Un col de plus de 1 500 m est signalé de novembre à mai, même si la carte ne dit rien.
+
+### Modifié
+- « Conduire » ouvre ce contrôle ; les conseils de conduite sont repliés dessous.
+- La relecture de l'assistant utilise le jour de départ choisi.
+
 ## [1.10.0] — 2026-12-27
 
 ### Ajouté

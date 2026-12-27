@@ -7,9 +7,10 @@ Prototype perso : placer des étapes sur une carte, calculer plusieurs variantes
 - Carte : MapLibre GL JS + tuiles OpenFreeMap ; relief du fond « Paysage » : Terrain Tiles (données ouvertes AWS, sans clé)
 - Routage : serveur public Valhalla de FOSSGIS (`valhalla1.openstreetmap.de`, profil `motorcycle`, usage raisonnable : 1 requête/s)
 - Recherche de lieux : Nominatim (OpenStreetMap)
+- Météo du contrôle avant départ : Open-Meteo (sans clé, usage non commercial, 10 000 appels par jour)
 - Export GPX : points d'étape (`wpt`), itinéraire avec points de passage et points de forme (extension de trajet `trp:ViaPoint` / `trp:ShapingPoint`, reconnue par la plupart des GPS moto) tous les N km, trace dense (`trk`)
 
-L'app tient dans `index.html` (aucune compilation), avec les traductions dans `i18n.js` et le guidage du mode conduite dans `ride.js`, sans dépendance à la page ni à la carte (tests : `npm test`). Publié via GitHub Pages.
+L'app tient dans `index.html` (aucune compilation), avec les traductions dans `i18n.js` le guidage du mode conduite dans `ride.js` et le contrôle avant départ dans `depart.js`, sans dépendance à la page ni à la carte (tests : `npm test`). Publié via GitHub Pages.
 
 ## Comment les variantes sont notées
 
