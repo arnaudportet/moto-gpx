@@ -1,0 +1,23 @@
+// npm test : le contrôle avant départ
+import test from 'node:test';import assert from 'node:assert/strict';import'../depart.js';
+const{holds,winterPass,spots,url,risk,read}=globalThis.Depart;const D=(m,d,h=12)=>new Date(2027,m-1,d,h);
+test('fermeture hivernale à cheval sur deux années',()=>{for(const[m,d,r]of[[12,27,true],[2,1,true],[4,30,true],[5,1,false],[11,14,false],[11,15,true]])assert.equal(holds('Nov 15-Apr 30',D(m,d)),r,m+'/'+d)});
+test('mois entiers, un seul mois, jours d’un même mois',()=>{assert.equal(holds('Nov-May',D(5,31)),true);assert.equal(holds('Nov-May',D(6,1)),false);assert.equal(holds('Dec',D(12,3)),true);assert.equal(holds('Jul 1-15',D(7,20)),false);assert.equal(holds('Jul 1-15',D(7,10)),true);assert.equal(holds('Jul 14',D(7,15)),false)});
+test('heures, et mois avec heures',()=>{assert.equal(holds('22:00-06:00',D(7,1,23)),true);assert.equal(holds('22:00-06:00',D(7,1,12)),false);assert.equal(holds('Jul-Aug 09:00-18:00',D(7,1,12)),true);assert.equal(holds('Jul-Aug 09:00-18:00',D(9,1,12)),false)});
+test('plusieurs conditions ; une condition illisible n’est jamais « ouvert »',()=>{assert.equal(holds('Jan; Jul',D(7,2)),true);assert.equal(holds('Jan; Jul',D(3,2)),false);
+ for(const c of['snow','winter','yes','Sa,Su','Jan; snow','Jul-Aug Sa 09:00-18:00','',"weight>3.5"])assert.equal(holds(c,D(7,3)),null,c)});
+test('col élevé en hiver',()=>{assert.equal(winterPass(2000,D(1,5)),true);assert.equal(winterPass(2000,D(7,5)),false);assert.equal(winterPass(900,D(1,5)),false);assert.equal(winterPass(null,D(1,5)),false)});
+test('points météo : départ et arrivée compris, 40 au plus',()=>{assert.deepEqual(spots(5000),[0,5000]);const s=spots(2e6);assert.equal(s.length,40);assert.equal(s[39],2e6)});
+const P=[0,10000,20000].map((m,i)=>({m,lon:7.4+i/10,lat:48.5,t:new Date(Date.UTC(2027,5,1,8+i,30))}));
+const hr=o=>({hourly:Object.assign({time:Array.from({length:24},(_,i)=>Date.UTC(2027,5,1,i)/1000),temperature_2m:Array(24).fill(15),precipitation:Array(24).fill(0),precipitation_probability:Array(24).fill(0),weather_code:Array(24).fill(1),wind_gusts_10m:Array(24).fill(20)},o)});
+const at=(i,v,b)=>Array.from({length:24},(_,k)=>k===i?v:b);
+test('météo : chaque point est lu à son heure de passage',()=>{
+ const wet=h=>hr({precipitation:at(h,2,0),precipitation_probability:at(h,80,0)});
+ assert.deepEqual(read(P,[wet(9),hr(),hr()]).list,[]);// pluie à 9 h, mais on y passe à 8 h 30
+ const r=read(P,[hr(),wet(9),wet(10)]);assert.equal(r.list.length,1);assert.deepEqual([r.list[0].k,r.list[0].m0,r.list[0].m1,r.list[0].v],['rain',10000,20000,2]);assert.equal(r.min,15);
+});
+test('météo : gravité, valeurs absentes, réponse incomplète',()=>{
+ const x={temp:15,rain:0,prob:0,code:1,gust:10};assert.equal(risk(x),null);assert.equal(risk({...x,code:95}),'storm');assert.equal(risk({...x,temp:1,rain:.4,prob:90}),'ice');assert.equal(risk({...x,rain:1,prob:10}),null);assert.equal(risk({...x,gust:75}),'wind');assert.equal(risk({...x,temp:null}),'none');
+ assert.equal(read(P,[hr(),hr(),hr({temperature_2m:Array(24).fill(null)})]).miss,1);assert.throws(()=>read(P,[hr()]));
+});
+test('adresse : positions arrondies, jours du voyage',()=>{const u=url(P);assert.ok(u.includes('latitude=48.50,48.50,48.50'));assert.ok(u.includes('start_date=2027-06-01&end_date=2027-06-01'))});
