@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+### Modifié
+- « Créer une boucle » ne demande plus que le départ, la distance et la direction. Les cols et la pause café se demandent à l'assistant ou s'ajoutent comme étapes.
+
 ## [1.13.1] — 2026-12-27
 
 ### Modifié

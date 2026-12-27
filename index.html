@@ -584,8 +584,6 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
     <h3>Départ</h3><select id="lp-from" aria-label="Départ de la boucle"></select>
     <h3>Distance <b id="lp-kmv"></b></h3><input type="range" id="lp-km" min="40" max="500" step="10" value="150" aria-label="Distance de la boucle">
     <h3>Direction</h3><select id="lp-dir" aria-label="Direction de la boucle"><option value="">Peu importe</option><option value="north">Nord</option><option value="northeast">Nord-est</option><option value="east">Est</option><option value="southeast">Sud-est</option><option value="south">Sud</option><option value="southwest">Sud-ouest</option><option value="west">Ouest</option><option value="northwest">Nord-ouest</option></select>
-    <h3>Cols</h3><div class="seg" id="lp-cols" style="--n:4"><button type="button" data-v="0" aria-pressed="true">Aucun</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button></div>
-    <label class="chk"><input type="checkbox" id="lp-cafe">Pause café à mi-parcours</label>
     <button type="button" class="pri" id="lp-go" style="width:100%">Construire la boucle</button>
     <p class="note">Elle suit vos réglages de l'onglet Itinéraire et remplace le parcours affiché (« Annuler » le ramène). Comptez une à deux minutes.</p>
    </details>
@@ -3768,20 +3766,19 @@ S.wps.filter(w=>!w.city).forEach(place);
 {const q=new URLSearchParams(location.search),p=q.get('p'),ex=q.get('ex');if(p)openShare(p);else if(ex)openExample(+ex-1);else{let seen=null;try{seen=localStorage.getItem(WELC)}catch(e){}if(!seen&&S.wps.length<2)welcome(true)}}
 // ---------- boucle sans l'assistant : même construction, demandée depuis l'onglet Étapes
 {
- let cols=0;const D=$('lp'),km=$('lp-km'),lab=()=>$('lp-kmv').textContent=km.value+' km';km.oninput=lab;lab();
+ const D=$('lp'),km=$('lp-km'),lab=()=>$('lp-kmv').textContent=km.value+' km';km.oninput=lab;lab();
  const from=()=>{const o=$('lp-from').value,W=S.wps;$('lp-from').innerHTML=(W.length?`<option value="w">${esc(W[0].name)}</option>`:'')+`<option value="me">${tx('Ma position')}</option>`+favs().slice(0,30).map((f,i)=>`<option value="f${i}">${esc(f.title)}${f.city&&f.city!==f.title?' · '+esc(f.city):''}</option>`).join('')+`<option value="c">${tx('Centre de la carte')}</option>`;if([...$('lp-from').options].some(x=>x.value===o)&&o!=='w')$('lp-from').value=o};
  D.addEventListener('toggle',()=>{if(D.open){from();closeCard()}});
- $('lp-cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;cols=+b.dataset.v;$('lp-cols').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  $('lp-go').onclick=async()=>{
   if(busy||aiBusy||viewOnly)return;const k=$('lp-from').value,f=k[0]==='f'?favs()[+k.slice(1)]:null,c=mapOK?map.getCenter():null;let at=null;
   if(k==='w'&&S.wps[0])at={name:S.wps[0].name,lat:S.wps[0].lat,lon:S.wps[0].lon};else if(f)at={name:f.title,lat:f.lat,lon:f.lon};else if(k==='c'&&c)at={name:tx('Départ'),lat:c.lat,lon:c.lng};
   else{toast(tx('Recherche de votre position…'),12000);at=await gpsPos();$('toast').hidden=true;if(!at)return toast(tx('Position introuvable : choisissez un autre départ.'),5000)}
   if(busy||aiBusy)return;
   mark(tx('boucle'));aiBusy=hold=true;setBusy(true);busy=false;tab('t-rt');S.nameManual=false;let err='';
-  try{await buildLoop({at,length_km:+km.value,direction:$('lp-dir').value,cols,cafe:$('lp-cafe').checked,criterion:S.crit,allow_highways:true})}catch(e){err=e.message}
+  try{await buildLoop({at,length_km:+km.value,direction:$('lp-dir').value,criterion:S.crit,allow_highways:true})}catch(e){err=e.message}
   hold=aiBusy=false;setBusy(false);D.open=false;renderWps();renderDet();fitAll();peek();saveLast();autoName();
   if(err)status(tx('Boucle impossible ({e}). Essayez une autre direction ou une autre distance.',{e:err}),true);
-  else{const v=variants[sel];if(cols&&S.wps.filter(w=>w.kind==='col').length<cols)toast(tx('Moins de cols que demandé : il n’y en a pas assez sur cette boucle.'),6000);else if(v)toast(tx('Boucle de {n} km prête.',{n:Math.round(v.dist)}),3000)}
+  else{const v=variants[sel];if(v)toast(tx('Boucle de {n} km prête.',{n:Math.round(v.dist)}),3000)}
  };
 }
 // ---------- mode conduite : le guidage lui-même est dans ride.js, ici l'écran, la carte, la voix et le GPS
