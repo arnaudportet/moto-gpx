@@ -4,6 +4,19 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.25.1] — 2026-12-29
+
+### Corrigé
+- Assistant : un tracé importé reste tel quel quand on demande des pauses, des pleins ou des nuits. Les pleins déjà posés par l'app faisaient croire à un autre voyage, et tout était recalculé.
+- Assistant : les pleins déjà placés restent quand on ajoute des pauses.
+- Assistant : le jour du départ choisi dans Étapes lui est transmis, au lieu de la date d'aujourd'hui. Une autre date écrite dans la conversation est reportée dans Étapes.
+- Assistant : au-delà de 20 lieux, la fin du parcours n'est plus coupée.
+- Carte : le tracé est dessiné avant tout le reste ; une panne d'affichage ailleurs ne peut plus le faire disparaître ni bloquer « Recalculer ».
+- L'itinéraire choisi est analysé dès que l'assistant a fini (villes, tunnels, dénivelé, fermetures).
+
+### Ajouté
+- Si une demande à l'assistant remplace un tracé importé, un bouton « Revenir au tracé importé » le ramène.
+
 ## [1.25.0] — 2026-12-29
 
 ### Ajouté
