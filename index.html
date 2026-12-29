@@ -314,7 +314,7 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #rb{font:10.5pt/1.3 system-ui,sans-serif;color:#111}#rb.mes{display:block;position:absolute;left:-9999px;top:0;width:180mm;visibility:hidden}
 #rb header{display:flex;gap:10px;align-items:center}#rb h1{font-size:18pt;margin:0}#rb header p{margin:0;color:#444}
 #rb .rbbox{display:flex;flex-wrap:wrap;gap:6px;margin:10pt 0}#rb .rbbox div{border:1.5px solid #111;padding:4pt 8pt;text-align:center;min-width:24mm;font-size:9pt}#rb .rbbox b{display:block;font-size:15pt}
-#rb .rbmap{width:100%;max-height:105mm;object-fit:contain;border:1px solid #999}#rb .rbprof svg{width:100%;height:24mm;display:block;margin-top:4pt}#rb .rbprof #prof-cur{display:none}
+#rb .rbmap{display:block;width:100%;border:1px solid #999}#rb .rbleg{display:flex;flex-wrap:wrap;gap:2pt 10pt;margin:4pt 0;font-size:8.5pt}#rb .rbleg span{display:inline-flex;align-items:center;gap:3pt}#rb .rbleg svg{width:12pt;height:12pt;flex:none}#rb .rbleg svg svg{width:24px;height:24px}#rb .rbprof svg{width:100%;height:24mm;display:block;margin-top:4pt}#rb .rbprof #prof-cur{display:none}
 #rb table{width:calc(100% - 1px);border-collapse:collapse}#rb th,#rb td{border:1px solid #111;padding:2pt 4pt;text-align:left;vertical-align:top}#rb th{font-size:8pt;background:#eee}
 #rb .rbdays{margin-top:8pt;font-size:9.5pt}#rb .rbwarn{margin-top:10pt;border:2px solid #111;padding:6pt 8pt;font-size:9pt}
 #rb .rbpg{break-before:page;break-inside:avoid}
@@ -744,7 +744,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.24.0';
+const APP_VERSION='1.25.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2248,14 +2248,14 @@ function poiLegend(v){
  const n=kinds.length+(guide?1:0)+ps.length+dk.length;
  return`<details${legOpen?' open':''}><summary>${tx('POI')} (${n})</summary>`+kinds.map(k=>`<div>${k.night?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot"${kdBg(k)}>${ico(k.ic)}</span>`}<span>${k.t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')
   +ps.map(p=>`<div><span class="dot c">${ico('mountain')}</span><span>${esc(p.name)}${p.ele?' '+p.ele+' m':''} <small>· km ${Math.round(p.m/1000)}</small></span></div>`).join('')
-  +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${tx(FEAT[k].t)}</span></div>`).join('')+'</details>';
+  +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${featT(k,detItems(v).filter(x=>x.k===k))}</span></div>`).join('')+'</details>';
 }
 function legend(){
  const L=$('legend'),v=variants[sel],pay=mapOK&&S.base==='pay'?[tx('Route sinueuse'),tx('Route très sinueuse')].map((t,i)=>`<div><i style="height:7px;background:${Paysage.COL[i]}"></i><span>${t}</span></div>`).join(''):'';
  if(!variants.length&&!pay){L.hidden=true;return}
  L.hidden=false;
  const M=mob(),lo=legOpen;if(M)legOpen=true;
- L.innerHTML=!v?pay:`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+pay+poiLegend(v);
+ L.innerHTML=!v?pay:`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${featT(k,detItems(v).filter(x=>x.k===k))}</span></div>`).join('')+pay+poiLegend(v);
  if(M){legOpen=lo;const n=(L.querySelector('details summary')?.textContent.match(/\((\d+)\)/)||[])[1];
   // smartphone : toute la légende tient dans une pastille repliée ; elle et le dénivelé ne s'ouvrent pas en même temps
   L.innerHTML=`<details class="mleg"${mlegOpen?' open':''}><summary>${ico('map-pins')} ${tx('Légende')}${n?` · ${tx('POI')} ${n}`:''}</summary>${L.innerHTML}</details>`;
@@ -3064,15 +3064,55 @@ $('favs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=fa
  writeFavs(f);renderFavs();renderWpsStars()};
 
 // ---------- roadbook imprimable (impression du navigateur, puis « Enregistrer en PDF »)
-async function mapShot(v){
+// carte de la page de garde : même cadre quel que soit l'écran, puis tous les repères de l'app (drapeaux, heures, étapes, cols, tunnels…) dessinés sur l'image
+const RBMAP=860; // largeur en px pour la largeur de la page (180 mm mesurés à l'écran) : les repères y gardent à peu près leur taille d'écran
+async function mapShot(v,mm=105){
  if(!mapOK)return'';
- const cam={center:map.getCenter(),zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()};
+ const box=map.getContainer(),css=box.style.cssText,cam={center:map.getCenter(),zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()},W=RBMAP,H=Math.round(RBMAP*mm/180);
  try{
+  Object.assign(box.style,{left:'0',top:'0',right:'auto',bottom:'auto',width:W+'px',height:H+'px'});map.setPixelRatio(2);map.resize();map.jumpTo({bearing:0,pitch:0});
   const b=v.pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(v.pts[0],v.pts[0]));
-  map.fitBounds(b,{padding:40,animate:false});
-  await new Promise(r=>{const t=setTimeout(r,5000);map.once('idle',()=>{clearTimeout(t);r()})});
-  return await new Promise(r=>{map.once('render',()=>{try{r(map.getCanvas().toDataURL('image/jpeg',.85))}catch(e){r('')}});map.triggerRepaint()});
- }catch(e){return''}finally{map.jumpTo(cam)}
+  map.fitBounds(b,{padding:{top:85,bottom:28,left:80,right:80},animate:false});
+  await new Promise(r=>{const t=setTimeout(r,8000);map.once('idle',()=>{clearTimeout(t);r()});map.triggerRepaint()});
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');
+  await new Promise(r=>{map.once('render',()=>{try{g.drawImage(map.getCanvas(),0,0,W*2,H*2)}catch(e){}r()});map.triggerRepaint()});
+  g.scale(2,2);
+  try{await rbMarks(g,box,W,H)}catch(e){console.warn('roadbook',e)}
+  return cv.toDataURL('image/jpeg',.88);
+ }catch(e){return''}finally{box.style.cssText=css;map.setPixelRatio(null);map.resize();map.jumpTo(cam)}
+}
+// dessine les repères HTML de la carte sur le canevas g, à la place et avec les couleurs qu'ils ont à l'écran ; les heures sont toujours sur fond blanc
+async function rbMarks(g,box,W,H){
+ const o=box.getBoundingClientRect(),at=e=>{const r=e.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+ const L=[...detMks,...markers.filter(m=>!m.getElement().classList.contains('flagmk')),...markers.filter(m=>m.getElement().classList.contains('flagmk'))].map(m=>{
+  const e=m.getElement(),s=getComputedStyle(e),q=e.querySelector('svg'),t=e.querySelector('.tlab');
+  const lab=t&&t.textContent&&{...at(t),c:getComputedStyle(t).borderTopColor,rows:[...t.querySelectorAll('small,b')].filter(x=>x.offsetWidth).map(x=>({...at(x),t:x.textContent,big:x.tagName==='B'}))};
+  return{...at(e),flag:e.classList.contains('flagmk'),bg:s.backgroundColor,bd:s.borderTopColor,bw:parseFloat(s.borderTopWidth)||0,col:s.color,txt:q?'':e.textContent,svg:q&&{...at(q),q},lab}});
+ const pic=async s=>{const q=s.q.cloneNode(true);q.setAttribute('xmlns','http://www.w3.org/2000/svg');q.setAttribute('width',s.w*3);q.setAttribute('height',s.h*3);q.setAttribute('color',s.col);
+  const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(q.outerHTML);await im.decode();return im};
+ const im=await Promise.all(L.map(m=>m.svg?pic({...m.svg,col:m.col}).catch(()=>null):null));
+ g.textAlign='center';g.textBaseline='middle';
+ L.forEach((m,i)=>{
+  if(!m.flag){const r=m.w/2;g.beginPath();g.arc(m.x+r,m.y+r,r,0,7);g.fillStyle=m.bd;g.fill();g.beginPath();g.arc(m.x+r,m.y+r,r-m.bw,0,7);g.fillStyle=m.bg;g.fill()}
+  if(im[i])g.drawImage(im[i],m.svg.x,m.svg.y,m.svg.w,m.svg.h);
+  else if(m.txt){g.fillStyle=m.col;g.font='700 13px system-ui,sans-serif';g.fillText(m.txt,m.x+m.w/2,m.y+m.h/2+.5)}
+ });
+ L.filter(m=>m.lab).forEach(({lab:t})=>{
+  const x=Math.max(2,Math.min(W-t.w-2,t.x)),y=Math.max(2,t.y),dx=x-t.x,dy=y-t.y,p=(i,r)=>{g.beginPath();g.moveTo(x+i+r,y+i);const X=x+t.w-i,Y=y+t.h-i;g.arcTo(X,y+i,X,Y,r);g.arcTo(X,Y,x+i,Y,r);g.arcTo(x+i,Y,x+i,y+i,r);g.arcTo(x+i,y+i,X,y+i,r);g.closePath();g.fill()};
+  g.fillStyle=t.c;p(0,8);g.fillStyle='#fff';p(2,6);
+  t.rows.forEach(r=>{g.fillStyle=r.big?'#1d2a36':'#4a5a68';g.font=(r.big?'700 14px':'600 11px')+' system-ui,sans-serif';g.fillText(r.t,r.x+dx+r.w/2,r.y+dy+r.h/2+.5,r.w+1)})});
+ const src=box.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent.trim();
+ if(src){g.font='10px system-ui,sans-serif';g.textAlign='right';const w=g.measureText(src).width;g.fillStyle='#ffffffcc';g.fillRect(W-w-8,H-15,w+8,15);g.fillStyle='#333';g.fillText(src,W-4,H-7)}
+}
+// légende sous la carte : seulement les repères présents ; les pastilles sont des dessins, car les navigateurs n'impriment pas les fonds de couleur
+function rbLegend(v){
+ const mid=S.wps.slice(1,-1),dot=(c,col,bd,inn)=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${c}" stroke="${bd}" stroke-width="1.6"/>${inn(col)}</svg>`,ic=n=>col=>`<g transform="translate(4.8 4.8) scale(.6)" color="${col}">${ico(n).replace('<svg','<svg width="24" height="24"')}</g>`;
+ const L=[];if(mid.some(w=>w.kind==='night'))L.push([nightSvg(24),KIND.night.t]);
+ new Map(mid.filter(w=>KIND[w.kind]&&w.kind!=='night').map(w=>[kdOf(w).t,kdOf(w)])).forEach(k=>L.push([dot(k.c||'#DDE58A','#1d2a36','#1d2a36',ic(k.ic)),k.t]));
+ if(mid.some(w=>!KIND[w.kind]))L.push([dot('#3C4F62','#fff','#1d2a36',c=>`<text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">1</text>`),tx('Étape de guidage')]);
+ if(passOn(v).length)L.push([dot('#DDE58A','#1d2a36','#1d2a36',ic('mountain')),tx('Col')]);
+ new Set(detItems(v).map(x=>x.k)).forEach(k=>FEAT[k]&&L.push([dot(FEAT[k].c,'#fff','#1d2a36',ic(FEAT[k].ic)),featT(k,detItems(v).filter(x=>x.k===k))]));
+ return L.length?`<div class="rbleg">${L.map(([s,t])=>`<span>${s}${esc(t)}</span>`).join('')}</div>`:'';
 }
 // hauteur remplie par page, en mm. A4 moins les marges = 277, mais Safari agrandit l'impression d'environ 5 % : il n'y tient que 262 mm mesurés à l'écran.
 // Le reste est une réserve pour les arrondis ; à 262, une seule ligne plus haute que les autres débordait sur une page de plus.
@@ -3088,12 +3128,12 @@ async function roadbook(){
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return}
  const rows=rbRows(v),sc=sched(),W=S.wps,n=W.length,tot=rows.tot;
  const km=m=>(m/1000).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2});
- const img=await mapShot(v),prof=$('prof-svg')?$('prof-svg').outerHTML:'';
  const days=1+W.slice(1,-1).filter(w=>w.kind==='night').length;
+ const prof=$('prof-svg')?$('prof-svg').outerHTML:'';
  // page de garde
  let o=`<section class="rbcover"><header><img src="favicon.svg" width="40" height="40" alt=""><div><h1>${esc(S.name||tx('Parcours'))}</h1><p>${esc(v.name)} · Bikap GPX · ${new Date().toLocaleDateString(LOC)}</p></div></header>
  <div class="rbbox"><div><b>${Math.round(v.dist)}</b>km</div><div><b>${fmtT(v.dur)}</b>${tx('de route')}</div><div><b>${n}</b>${tx('étapes')}</div><div><b>${days}</b>${days>1?tx('jours'):tx('jour')}</div>${v.el?`<div><b>${v.el.up.toLocaleString(LOC)} m</b>${tx('Dénivelé positif')}</div>`:''}${S.range?`<div><b>${S.range} km</b>${tx('Autonomie')}</div>`:''}</div>`;
- if(img)o+=`<img class="rbmap" src="${img}" alt="">`;
+ o+='<!--carte-->'+(mapOK?rbLegend(v):'');
  if(prof)o+=`<div class="rbprof">${prof}</div>`;
  // résumé par jour
  const ends=[...W.map((w,i)=>i>0&&i<n-1&&w.kind==='night'?i:-1).filter(i=>i>0),n-1];let st=0;
@@ -3115,6 +3155,10 @@ async function roadbook(){
  const page=(d,L,more)=>`<section class="rbpg"><h2 class="rbday">${tx('Jour {n}',{n:d+1})}${more?' - '+tx('Suite'):''}${way(d)}</h2><table class="rbt">${head}${L.join('')}</table></section>`;
  const foot=`<footer>${tx('Horaires estimés : durée de la variante, plus 30 min par pause et 15 min par lieu à voir. Fermetures d’après OpenStreetMap, à vérifier avant de partir.')}<br>Bikap GPX · ${new Date().toLocaleDateString(LOC)}</footer>`;
  let rb=$('rb');if(!rb){rb=document.createElement('div');rb.id='rb';document.body.append(rb)}
+ // la carte prend la hauteur que le reste de la page de garde lui laisse, entre 70 et 150 mm
+ rb.className='mes';rb.innerHTML=o;
+ const img=await mapShot(v,Math.max(70,Math.min(150,RB_PAGE-4-rb.firstElementChild.getBoundingClientRect().height*25.4/96)));
+ o=o.replace('<!--carte-->',()=>img?`<img class="rbmap" src="${img}" alt="">`:'');
  // Safari coupe les lignes de tableau entre deux pages : on mesure les lignes et on fait les pages nous-mêmes
  rb.className='mes';rb.innerHTML=J.map((L,d)=>page(d,L)).join('')+foot;
  const hgt=e=>e.getBoundingClientRect().height,fh=hgt(rb.querySelector('footer')),max=RB_PAGE*96/25.4;
@@ -3175,8 +3219,11 @@ function tulip(r,rb){// rb : pastilles et ronds-points agrandis, pour les petite
  const pt=(a,l)=>[(50+l*Math.sin(rad(a))).toFixed(1),(52-l*Math.cos(rad(a))).toFixed(1)];
  const svg=x=>`<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${x}</svg>`;
  if(r.k==='wp'){const w=r.w;const big=r.first?flag('s',60):r.last?flag('e',60):w.kind==='night'?nightSvg(60):'';
-  if(big)return`<div class="tbig">${big}</div>`;const kd=kdOf(w);return dot(kd&&kd.c||'#DDE58A','#111',kd?kd.ic:'map-pin',rb)}
- if(r.k==='info'){const f=r.f==='pass'?{ic:'mountain',c:'#3C4F62'}:FEAT[r.f];return dot(f.c,'#fff',f.ic,rb)}
+  if(big)return`<div class="tbig">${big}</div>`;const kd=kdOf(w);
+  // roadbook : mêmes pastilles que sur la carte (étape de guidage numérotée, col en vert clair)
+  if(rb&&!kd)return svg(`<circle cx="50" cy="50" r="42" fill="#3C4F62" stroke="#111" stroke-width="4"/><text x="50" y="64" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">${r.wi}</text>`);
+  return dot(kd&&kd.c||'#DDE58A','#111',kd?kd.ic:'map-pin',rb)}
+ if(r.k==='info'){const f=r.f==='pass'?{ic:'mountain',c:rb?'#DDE58A':'#3C4F62'}:FEAT[r.f];return dot(f.c,rb&&r.f==='pass'?'#111':'#fff',f.ic,rb)}
  const arrow=(a,l)=>{const[e1,e2]=pt(a,l),[h1,h2]=pt(a-24,l-11),[k1,k2]=pt(a+24,l-11);return`<polygon points="${e1},${e2} ${h1},${h2} ${k1},${k2}" fill="#111"/>`};
  let g='';
  if(r.type===26){

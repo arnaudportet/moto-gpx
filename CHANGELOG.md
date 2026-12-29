@@ -4,7 +4,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
-## [1.24.0] — 2026-12-29
+## [1.25.0] — 2026-12-29
 
 ### Ajouté
 - Étapes : le jour du départ se choisit à gauche de l'heure, avec les mêmes boutons que dans « Avant de partir ». Le jour et l'heure sont les mêmes des deux côtés. Le jour est gardé avec les favoris, les liens de partage et le trajet repris sur un autre appareil.
@@ -12,6 +12,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 ### Modifié
 - Fermetures : une fois le jour choisi, chaque route est vérifiée au jour et à l'heure du passage, en comptant les journées d'un long trajet. Une route fermée en hiver disparaît d'un trajet d'été ; une route fermée la nuit indique l'heure du passage et les heures de fermeture de ce jour-là. Même tri dans Itinéraire, sur la carte et dans le roadbook.
 - Sans jour choisi, toutes les périodes de fermeture restent affichées. Une condition que l'app ne sait pas lire reste « à vérifier ».
+
+## [1.24.0] — 2026-12-29
+
+### Ajouté
+- Roadbook : la carte de la première page montre les mêmes repères que l'app (drapeaux, heures d'arrivée et de départ, étapes, stations, cols, tunnels, péages, gués, frontières, routes non goudronnées, fermetures), avec une légende.
+
+### Modifié
+- Roadbook : la carte occupe toute la largeur et la place libre de la première page, quel que soit l'écran.
+- Roadbook : dans les tableaux, les cols et les étapes de guidage numérotées ont la même pastille que sur la carte.
 
 ## [1.23.1] — 2026-12-29
 
