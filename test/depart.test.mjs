@@ -82,3 +82,15 @@ test('avertissements regroupés : même chose et proche, une seule ligne',()=>{
  assert.deepEqual(S(group([f('toll',1,2),f('tunnel',2.5,2.6),f('toll',3.9,5),f('toll',7.1,8),f('border',9,9),f('border',9.5,9.5)])).map(x=>x[0]+x[3]),['toll2','tunnel1','toll1','border2']);
  assert.equal(group([f('toll',1,5),f('toll',2,3),f('toll',4,6)])[0].len,5000);
 });
+const{during}=globalThis.Depart;
+test('au moment du passage : ouverte, fermée la nuit, fermée en saison, à vérifier',()=>{
+ assert.deepEqual(during(GG,D(6,24,10),D(6,24,11)),{s:'open',hrs:['20:30-05:30']});// Großglockner un matin de juin
+ assert.equal(during(GG,D(6,24,20),D(6,24,21)).s,'shut');// on y entre avant la fermeture, on en sort après
+ assert.equal(during(GG,D(12,29,10)).s,'shut');assert.deepEqual(during('Nov-Apr',D(6,24)),{s:'open',hrs:[]});
+ assert.equal(during('snow',D(6,24)).s,'maybe');assert.equal(during('?',D(6,24)).s,'maybe');assert.equal(during('',D(6,24)).s,'maybe');
+ assert.equal(during('Nov-Apr ; ?',D(6,24)).s,'open');assert.equal(during('22:00-06:00 ; ?',D(6,24)).s,'maybe');
+});
+test('au moment du passage : travaux datés, et heure de départ inconnue',()=>{
+ const c='2027 Jul 08-2027 Aug 14';assert.equal(during(c,D(6,24)).s,'open');assert.equal(during(c,D(7,20)).s,'shut');assert.equal(during(c,D(8,15)).s,'open');
+ assert.deepEqual(during(GG,D(6,24,23),D(6,24,23),false),{s:'open',hrs:['20:30-05:30']});assert.equal(during(GG,D(12,1),D(12,1),false).s,'shut');
+});

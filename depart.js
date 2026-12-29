@@ -8,10 +8,11 @@ const NPTS=40;        // points météo au plus sur tout le parcours
 
 // une condition OpenStreetMap (« Nov 15-Apr 30 », « 22:00-06:00 », « Nov-May ») est-elle vraie à cette date ?
 // true, false, ou null quand on ne sait pas la lire : dans ce cas l'app dit « à vérifier », jamais « ouvert »
+const yearly=(r,d)=>{const md=d.getMonth()*100+d.getDate();return r.Y.every(([a,b])=>d>=a&&d<=b)
+ &&r.M.every(({a,b})=>{const f=a[0]*100+(a[1]||1),t=b[0]*100+(b[1]||31);return f<=t?md>=f&&md<=t:md>=f||md<=t})};
 function holds(cond,d){
- const md=d.getMonth()*100+d.getDate(),mn=d.getHours()*60+d.getMinutes(),min=t=>+t.slice(0,-3)*60+ +t.slice(-2);
- const R=split(cond).map(rule).map(r=>r&&r.Y.every(([a,b])=>d>=a&&d<=b)
-  &&r.M.every(({a,b})=>{const f=a[0]*100+(a[1]||1),t=b[0]*100+(b[1]||31);return f<=t?md>=f&&md<=t:md>=f||md<=t})
+ const mn=d.getHours()*60+d.getMinutes(),min=t=>+t.slice(0,-3)*60+ +t.slice(-2);
+ const R=split(cond).map(rule).map(r=>r&&yearly(r,d)
   &&r.H.every(([a,b])=>{const f=min(a),t=min(b);return f<=t?mn>=f&&mn<t:mn>=f||mn<t}));
  return R.includes(true)?true:!R.length||R.includes(null)?null:false;
 }
@@ -26,6 +27,15 @@ function rule(s){
   M.push({a:[i,+ad||0],b:[j,+(bd||sd)||(b?0:+ad||0)]});return''});
  s=s.replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,(x,a,b)=>{H.push([a,b]);return''});
  return Y.length+M.length+H.length&&!s.replace(/[\s:]/g,'')?{Y,M,H}:null;
+}
+// une route au moment du passage, de d0 (entrée) à d1 (sortie) : s = 'shut' fermée, 'maybe' à vérifier, 'open' ouverte ; hrs = heures de fermeture ce jour-là
+// timed faux : heure de départ inconnue, seules les périodes (saison, travaux) comptent. « ? » (saison sans dates) s'efface devant une période connue.
+function during(cond,d0,d1=d0,timed=true){
+ let S=split(cond),R=S.map(rule);if(R.some(r=>r&&r.M.length+r.Y.length&&!r.H.length)){S=S.filter(s=>s!=='?');R=S.map(rule)}
+ const hrs=[...new Set(R.filter(r=>r&&r.H.length&&(yearly(r,d0)||yearly(r,d1))).flatMap(r=>r.H.map(h=>h.join('-'))))];
+ const all=R.some(r=>r&&!r.H.length&&(yearly(r,d0)||yearly(r,d1))),shut=all||timed&&[d0,d1].some(d=>holds(S.join(';'),d));
+ if(all)hrs.length=0; // fermée toute la journée : les heures n'apportent rien
+ return{s:shut?'shut':!R.length||R.includes(null)?'maybe':'open',hrs};
 }
 // fermeture datée (travaux) déjà terminée le jour du départ : elle ne concerne plus personne
 const expired=(cond,d)=>{const R=split(cond).map(rule);return R.length>0&&R.every(r=>r&&r.Y.some(y=>y[1]<d))};
@@ -144,5 +154,5 @@ async function refuel({tot,lim,fix=[],find,check=async()=>null}){
   at=end}
  return{list,miss};
 }
-root.Depart={say,expired,group,refuel,holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
+root.Depart={say,during,expired,group,refuel,holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
 })(typeof window!=='undefined'?window:globalThis);
