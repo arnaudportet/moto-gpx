@@ -744,7 +744,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.25.0';
+const APP_VERSION='1.25.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -793,6 +793,8 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps)){S=
 const FUEL_ON=false,fuelR=()=>FUEL_ON?(+S.range||0):0;
 // réglages avec lesquels le tracé affiché a été calculé : s'ils n'ont pas changé, poser des arrêts ne refait jamais la route
 let planKey='';const planKeyNow=()=>JSON.stringify([S.crit,S.avoid,S.opts]);
+// une panne dans un bloc d'affichage n'arrête ni le calcul, ni le dessin du tracé ; elle est gardée pour le gestionnaire (fin d'une demande à l'assistant)
+const PERR=[];const calm=f=>{try{return f()}catch(e){console.error(f.name,e);if(PERR.length<5)PERR.push((f.name||'?')+' : '+((e&&e.message)||e)+' '+String((e&&e.stack)||'').split('\n').slice(0,3).join(' ').slice(0,300))}};
 let imported=null,variants=[],sel=-1,picked=false,markers=[],busy=false,lastMk=0,runId=0,bg=false,part=false,laterT=0;
 const VCOL=['#2D6CB0','#C0841A','#4E8A3A','#7E57C2','#1F9AA8','#6A6C5B','#B04A8C','#3C4F62','#8A6D3B','#5C7CFA'];
 // style d'un tronçon : porté par l'étape où il arrive (w.st) ; vide = réglage du trajet. Un arrêt calculé (soft 1) suit le tronçon de l'étape suivante
@@ -1220,7 +1222,7 @@ function renderWps(){
   return m;
  });
  $('go').disabled=$('go2').disabled=n<2||busy;
- peek();updDays();
+ peek();calm(updDays);
 }
 // type d'étape : un passage (sans arrêt, guide seulement le tracé) ou un arrêt avec sa durée
 const KOPT=[['',()=>tx('Passage (sans arrêt)'),'Le GPS passe par là, sans arrêt.'],['pause',()=>KIND.pause.t,'+30 min'],['poi',()=>KIND.poi.t,'+15 min'],['fuel',()=>KIND.fuel.t,''],['col',()=>KIND.col.t,'Passage, sans arrêt'],['night',()=>KIND.night.t,'Le jour suivant repart à l’heure de départ']];
@@ -1805,7 +1807,7 @@ async function again(v,extra={}){
 // keep : trajet déjà ajusté, gardé et choisi, à côté duquel on refait les autres
 async function route(quick,keep){
  if(S.wps.length<2||busy||keep&&!variants.includes(keep))return;stopBg();const id=++runId;
- try{await runRoute(quick,keep,id)}catch(e){if(id!==runId)return;bgOn(false);if(busy)setBusy(false);throw e}
+ try{await runRoute(quick,keep,id)}catch(e){if(id!==runId)return;bgOn(false);if(busy)setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;if(variants.length){calm(scoreAll);calm(renderVars);calm(drawVars)}throw e}
 }
 async function runRoute(quick,keep,id){
  const ok=p=>p.then(x=>{if(id!==runId)throw HALT;return x},e=>{throw id===runId?e:HALT});
@@ -2221,7 +2223,7 @@ const fmtT=s=>{s=Math.round(s/60)*60;const h=Math.floor(s/3600),m=Math.round(s%3
 const nDays=v=>1+(v.wps||(v===variants[sel]?S.wps:[])).slice(1,-1).filter(w=>w.kind==='night').length;
 function renderVars(){
  const box=$('vars');
- if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();renderDet();return}
+ if(!variants.length){box.innerHTML='<p class="empty">'+tx('Ajoutez au moins deux étapes puis lancez le calcul.')+'</p>';peek();calm(renderDet);return}
  const order=variants.map((v,i)=>i).sort((a,b)=>variants[b].rk-variants[a].rk);
  const ci=v=>v.cali!=null?`<span class="ci${v.byC?'':' sec'}" title="${tx('Indice de virages : part du temps passé en courbe, de 0 (autoroute) à 200 (route de col)')}" aria-label="${tx('Indice de virages')} ${v.cali}">${v.cali}${ico('wave-sine')}</span>`:'',nt=v=>`<span class="score${v.byC?' sec':''}" title="${tx('Note de la variante sur 100, selon le critère choisi')}">${v.score}<small>/100</small></span>`;
  const stl=stale?`<p class="note stalen">${ico('alert-triangle')} ${tx('Étapes modifiées : le tracé affiché n’a pas changé. Touchez « Recalculer » pour le mettre à jour.')}</p>`:'';
@@ -2230,7 +2232,7 @@ function renderVars(){
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>${tx('distance')}</span><span><b>${fmtT(v.dur)}</b>${tx('durée')}</span><span><b>${Math.round(v.hwy*100)} %</b>${tx('autoroute')}${v.toll?tx(', péage'):''}</span></div>${nDays(v)>1?`<div class="u"><b>${tx('{n} jours',{n:nDays(v)})}</b>${v.wps?' · '+tx('pauses et nuits propres à cette variante'):''}</div>`:''}
   <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):'')+(v.viol&&v.viol.length?`<br><i>⚠ ${tx('Consigne non respectée :')} ${esc(v.viol.join(', '))}</i>`:''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':v.far&&v!==variants[sel]?tx('Très long trajet : analysé quand vous le choisissez.'):tx('Analyse des villes en attente…')}</div>
   <div class="bar"><i style="width:${v.byC?v.cali/2:v.score}%"></i></div></div>`}).join('');
- peek();renderDet();updDays();
+ peek();calm(renderDet);calm(updDays);
 }
 $('vars').addEventListener('click',e=>{const d=e.target.closest('.var');if(d)pick(+d.dataset.i,true)});
 $('vars').addEventListener('keydown',e=>{const d=e.target.closest('.var');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+d.dataset.i,true)}});
@@ -2264,9 +2266,10 @@ function legend(){
 }
 let mlegOpen=false;
 $('elev').addEventListener('toggle',()=>{if(mob()&&$('elev').open){const d=document.querySelector('#legend .mleg');if(d)d.open=false}});
-function drawVars(){b3Route();legend();
+function drawVars(){
+ // le tracé d'abord : rien de ce qui suit ne doit pouvoir le faire disparaître
  const s=map.getSource('vars');if(s)s.setData(fc(variants.map((v,i)=>({type:'Feature',properties:{i,sel:i===sel?1:0,col:v.col},geometry:{type:'LineString',coordinates:v.pts}})).sort((a,b)=>a.properties.sel-b.properties.sel)));
- drawTowns();drawDet();
+ [b3Route,legend,drawTowns,drawDet].forEach(calm);
 }
 function drawTowns(){const s=map.getSource('towns');if(!s)return;const v=variants[sel];
  map.getSource('twice')?.setData(fc(v&&v.twice?v.twice.map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]));s.setData(fc(v&&v.an?v.an.towns.filter(t=>t.bad).map(t=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:v.pts.slice(t.b,t.e+1)}})):[]))}
@@ -3588,7 +3591,7 @@ const AI_TOOLS=[
 ];
 function aiCtx(){
  const c=mapOK?map.getCenter():null;
- return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Moto choisie : ${bike()?bike().name+' ('+(bike().en==='el'?'électrique':'essence')+(bRange(bike())?', environ '+bRange(bike())+' km d’autonomie':'')+')':'non précisée'}.${tastes().length?' Goûts notés avec le motard lors de bilans passés (pour départager deux choix ou proposer une idée en question ; ce n’est PAS une demande) : '+tastes().slice(-20).map(t=>(t.like?'aime ':'n’aime pas ')+t.text.replace(/\s+/g,' ')).join(' ; ')+'.':''} Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Heure de départ : ${S.dep||'non indiquée'}. Sinuosité actuelle : ${{fast:'rapide',bal:'équilibré',curvy:'sinueux',super:'très sinueux'}[S.crit]}. Réglages choisis par le motard : ${S.avoid?'contourner les villes, ':''}${[['toll','éviter les péages'],['hwy','exclure les autoroutes'],['main','éviter les grands axes'],['narrow','éviter les très petites routes'],['ferry','éviter les bacs'],['unpaved','éviter le non goudronné']].filter(o=>S.opts[o[0]]).map(o=>o[1]).join(', ')||'aucune exclusion'}. Parcours déjà affiché (ce n'est pas une demande) : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')').join(' ; '):'aucune'}. Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
+ return `[Contexte app] Date : ${new Date().toLocaleDateString('fr-FR')}. Moto choisie : ${bike()?bike().name+' ('+(bike().en==='el'?'électrique':'essence')+(bRange(bike())?', environ '+bRange(bike())+' km d’autonomie':'')+')':'non précisée'}.${tastes().length?' Goûts notés avec le motard lors de bilans passés (pour départager deux choix ou proposer une idée en question ; ce n’est PAS une demande) : '+tastes().slice(-20).map(t=>(t.like?'aime ':'n’aime pas ')+t.text.replace(/\s+/g,' ')).join(' ; ')+'.':''} Centre de la carte : ${c?c.lat.toFixed(4)+', '+c.lng.toFixed(4):'inconnu'}. Jour du départ : ${ckDay()||'non indiqué'}. Heure de départ : ${S.dep||'non indiquée'}. Sinuosité actuelle : ${{fast:'rapide',bal:'équilibré',curvy:'sinueux',super:'très sinueux'}[S.crit]}. Réglages choisis par le motard : ${S.avoid?'contourner les villes, ':''}${[['toll','éviter les péages'],['hwy','exclure les autoroutes'],['main','éviter les grands axes'],['narrow','éviter les très petites routes'],['ferry','éviter les bacs'],['unpaved','éviter le non goudronné']].filter(o=>S.opts[o[0]]).map(o=>o[1]).join(', ')||'aucune exclusion'}. Parcours déjà affiché (ce n'est pas une demande) : ${S.wps.length?S.wps.map(w=>w.name+' ('+w.lat+', '+w.lon+')'+(KIND[w.kind]?' ['+w.kind+(w.soft===1?', posé par l’app':'')+']':'')).join(' ; '):'aucune'}.${imported?' Ce parcours suit un TRACÉ IMPORTÉ par le motard : garde ce tracé. Pauses et pleins : plan_route avec les mêmes lieux ; un lieu à ajouter ou à retirer : set_stop.':''} Adresses favorites : ${favs().slice(0,10).map(f=>f.title+(f.city?' ('+f.city+')':'')+' '+f.lat.toFixed(4)+', '+f.lon.toFixed(4)).join(' ; ')||'aucune'}.`;
 }
 const vSum=(v,i)=>({index:i,name:v.name,dist_km:Math.round(v.dist),duration_min:Math.round(v.dur/60),curves_deg_per_km:Math.round(v.curv),curve_index_0_200:v.cali??null,highway_pct:Math.round(v.hwy*100),urban_km:v.an?+v.an.urbanKm.toFixed(1):null,traffic_lights:v.an?v.an.sig:null,urban_junctions:v.an?v.an.inter:null,painful_town_crossings:v.an?v.an.towns.filter(t=>t.bad).map(t=>({street:t.label||'?',km:+(t.km||0).toFixed(1)})):null,towns_avoided:v.avoided?.length||0,very_slow:!!v.slow,settings_not_met:v.viol||[],dead_end_spurs_removed:v.spurs||0,ridden_twice_km:+(v.twiceKm||0).toFixed(1),ridden_twice_sections:(v.twice||[]).map(t=>({km:t.km,near_waypoint:t.near})),score:v.score,selected:i===sel,...(i===sel&&sched()?{estimated_times:sched().wp.map((w,k)=>({waypoint:S.wps[k]?.name,day:w.day,arrival:clock(w.arr)}))}:{})});
 // les modèles ouverts envoient parfois nombres, booléens ou listes sous forme de texte : on les remet au bon type
@@ -3821,12 +3824,25 @@ function aiKnown(lat,lon){
   for(const re of[/"lat":(-?[\d.]+),"lon":(-?[\d.]+)/g,/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g,/!3d(-?[\d.]+)!4d(-?[\d.]+)/g])for(const x of t.matchAll(re))if(hav([+x[2],+x[1]],[lon,lat])<3000)return true}
  return false;
 }
+// jour du départ : celui d'Étapes, sauf si le motard en a écrit un autre ; il est alors reporté dans Étapes. Le modèle met parfois la date d'aujourd'hui de lui-même
+function aiDay(x){const d=ckDay(),m=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(x||''));if(!m||x===d)return d||'';
+ const said=(aiSrc||[]).some(q=>q.role==='user'&&!String(q.content).startsWith('[Message de l’app')&&new RegExp('(^|\\D)0?'+ +m[2]+'(\\D|$)').test(String(q.content).replace(/^\[Contexte app\][^\n]*\n\n/,'')));
+ if(said&&x>=ymd(new Date()))setDay(x);return said?x:d||(x===ymd(new Date())?'':x)}
+// le modèle redonne-t-il le voyage du tracé importé ? Oui s'il reprend, dans l'ordre, au moins 6 étapes sur 10. Il ajoute souvent les pleins posés par l'app, ou oublie le départ.
+// Rend les lieux nouveaux (extra) et les étapes oubliées (missing) ; null si c'est un autre voyage
+function aiTrip(L){
+ const W=S.wps,n=W.length;if(!imported||!variants.length||n<2||L.length<2)return null;
+ const near=(x,w)=>hav(wpp(x),wpp(w))<300,hard=W.filter(w=>!w.soft),mid=hard.slice(1,-1),ends=near(L[0],W[0])+near(L[L.length-1],W[n-1]);
+ let j=0,hit=0;for(const w of mid){const k=L.findIndex((x,i)=>i>=j&&near(x,w));if(k>=0){hit++;j=k+1}}
+ if(mid.length?hit<mid.length*.6||mid.length<3&&!ends:ends<2)return null;
+ return{hard,extra:L.filter(x=>!W.some(w=>near(x,w))),missing:hard.filter(w=>!L.some(x=>near(x,w)))};
+}
 // relecture : seulement des faits mesurés par l'app ; c'est l'assistant qui en tire des conseils
 async function aiReview(a){
  const v=variants[sel],W=S.wps,n=W.length;if(!v)throw new Error('aucun parcours calculé à relire : propose au motard d’en créer un');
  if(!v.legsEnd||v.legsEnd.length!==n-1||stale)throw new Error('les étapes ont changé depuis le calcul : relance le calcul avant la relecture');
- const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(a.date||ckDay()||'')),d0=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
- if(!v.an&&!v.far&&!v.anErr)await analyze(v);if(!v.el&&!v.elErr)try{await elev(v)}catch(e){v.elErr=e.message}
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(aiDay(a.date)),d0=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+ if(!v.an&&!v.anErr){v.far=false;await analyze(v)}if(!v.el&&!v.elErr)try{await elev(v)}catch(e){v.elErr=e.message}
  detLoad();for(let i=0;i<20&&v.an&&!v.osm&&!v.osmErr;i++)await sleep(1000);
  const c=cum(v),tot=c[c.length-1]||1,rate=v.dur/3600/tot,at=k=>k?c[v.legsEnd[k-1]]:0,km=x=>Math.round(x*v.dist/tot),sc=sched(),near=async x=>{const t=(await townsNear(ptAt(v,x)))[0];return t?t.name:null};
  const days=[];let s0=0;
@@ -3887,6 +3903,7 @@ async function aiTool(name,a){
    const w=(a.waypoints||[]).filter(x=>isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,40);
    if(w.length<2)throw new Error('il faut au moins 2 étapes valides');
    aiCheck(w);
+   if(aiTrip(w))throw new Error('le parcours affiché suit le tracé importé par le motard : set_waypoints l’effacerait, rien n’a été changé. Pauses, pleins ou nuits : plan_route avec les mêmes lieux (break_every_h, fuel_every_km…), le tracé est gardé. Ajouter, remplacer ou retirer un lieu : set_stop.');
    S.wps=w.map((x,i)=>{const o={lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)};if(i&&i<w.length-1&&KIND[x.kind])o.kind=x.kind;if(o.kind==='night'&&hm(x.next_day_departure)!=null)o.dep=x.next_day_departure.padStart(5,'0');return o});
    if(hm(a.departure_time)!=null){aiSet('dep',a.departure_time.padStart(5,'0'));$('dep').value=S.dep}
    S.nameManual=false;changed();fitAll();
@@ -3906,6 +3923,7 @@ async function aiTool(name,a){
    const quick=a.mode==='quick'||aiQuick;
    await route(quick);
    if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
+   if(variants[sel].wps)await snapStops(variants[sel]); // pauses et pleins reposés : de vrais lieux, pas des repères
    return{mode:quick?'quick':'full',status:$('rt-status').textContent,variants:variants.map(vSum),days:daySum()};
   }
   case 'select_variant':{
@@ -3914,8 +3932,8 @@ async function aiTool(name,a){
   }
   case 'plan_route':{
    if(busy)throw new Error('un calcul est déjà en cours');
-   const w=(Array.isArray(a.places)?a.places:[]).filter(x=>x&&isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180).slice(0,20);
-   if(w.length<2)throw new Error('il faut au moins le départ et l’arrivée, avec lat et lon');
+   const w=(Array.isArray(a.places)?a.places:[]).filter(x=>x&&isFinite(x.lat)&&isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180);
+   if(w.length<2)throw new Error('il faut au moins le départ et l’arrivée, avec lat et lon');if(w.length>40)throw new Error('40 lieux au plus');
    aiCheck(w);
    // pauses, nuits et pleins : seulement avec les mots du motard qui les demandent
    const no=[];if(+a.break_every_h>0&&!riderSaid(a.breaks_asked))no.push('break_every_h (breaks_asked)');if((hm(a.latest_arrival)!=null||+a.days>1)&&!riderSaid(a.nights_asked))no.push('latest_arrival / days (nights_asked)');if(+a.fuel_every_km>0&&!riderSaid(a.fuel_asked))no.push('fuel_every_km (fuel_asked)');
@@ -3923,15 +3941,20 @@ async function aiTool(name,a){
    const plan={every:Math.max(0,Math.min(12,+a.break_every_h||0)),until:hm(a.latest_arrival)!=null?a.latest_arrival.padStart(5,'0'):'',fuel:Math.max(0,+a.fuel_every_km||0),days:Math.max(0,Math.min(30,Math.round(+a.days||0)))},stops=plan.every||plan.until||plan.fuel||plan.days>1;
    if(plan.fuel&&plan.fuel<50)plan.fuel=50;
    if(hm(a.departure_time)!=null){aiSet('dep',a.departure_time.padStart(5,'0'));$('dep').value=S.dep}
-   const mk=(x,i)=>{const o={lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)};if(i&&i<w.length-1&&KIND[x.kind])o.kind=x.kind;if(i&&LSTY[x.style])o.st=LSTY[x.style];return o},hard=w.map(mk);
-   const key=planKeyNow(),now=S.wps.filter(x=>!x.soft);
+   const mk=(x,i)=>{const o={lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6),name:String(x.name||'Étape').slice(0,80)};if(i&&i<w.length-1&&KIND[x.kind])o.kind=x.kind;if(i&&LSTY[x.style])o.st=LSTY[x.style];return o},key=planKeyNow(),now=S.wps.filter(x=>!x.soft);
+   // tracé importé : les lieux du voyage ne changent pas ici. Les arrêts posés par l'app, que le modèle recopie souvent, ne sont pas des lieux demandés
+   const trip=aiTrip(w),copy=x=>S.wps.some(y=>y.soft===1&&hav(wpp(x),wpp(y))<150),w1=w.filter(x=>!copy(x)),
+    w2=w1.length===now.length?w1:w,hard=trip?now.map(({plan,...x})=>x):w2.map((x,i)=>{const o=mk(x,w.indexOf(x)),y=w2===w1&&now[i];if(y&&x.kind==null&&y.kind&&hav(wpp(x),wpp(y))<150)o.kind=y.kind;return o});
    // mêmes lieux et mêmes réglages : la route ne change pas, seuls les arrêts sont posés de nouveau
    let kept=false;
-   const same=now.length===hard.length&&now.every((x,k)=>hav(wpp(x),wpp(hard[k]))<150&&(x.kind||'')===(hard[k].kind||'')&&(x.st||'')===(hard[k].st||''));
+   const same=!!trip||now.length===hard.length&&now.every((x,k)=>hav(wpp(x),wpp(hard[k]))<150&&(x.kind||'')===(hard[k].kind||'')&&(x.st||'')===(hard[k].st||''));
    // mêmes lieux, autres réglages : le tracé importé reste, les variantes viennent à côté
    const imp=same&&variants.length?imported:null;
    if(variants.length&&!stale&&planKey===key&&same){
-    kept=true;replan(plan);if(!stops)delete S.wps[0].plan;save();renderWps();renderVars();drawVars();
+    kept=true;
+    // les pleins déjà posés sur ce trajet restent, avec les nouvelles pauses
+    if(!plan.fuel&&S.wps.some(x=>x.soft===1&&x.kind==='fuel')){const q=refuels(variants[sel]);plan.fuel=(planOf()||{}).fuel||(q?tankLim(q):0)}
+    replan(plan);if(!stops&&!plan.fuel)delete S.wps[0].plan;save();renderWps();renderVars();drawVars();
    }else{
     if(imp)noSoft(imp,imp.wps||S.wps,w=>!w.soft);
     S.wps=hard;if(stops)S.wps[0].plan=plan;S.nameManual=false;changed();if(imp){imported=imp;variants=[imp];sel=0;picked=true}fitAll();
@@ -3941,7 +3964,7 @@ async function aiTool(name,a){
    }
    if(!variants.length)throw new Error($('rt-status').textContent||'aucun itinéraire');
    await snapStops(variants[sel]);saveLast();
-   return{same_route_kept:kept,variants:variants.map((v,i)=>({...varSum(v,i),days:daysOf(i,1)})),selected:sel,days:daySum(),stops:stopSum(),...(imp&&!kept?{imported_track:'Le tracé importé par le motard est gardé et reste choisi. Dis-lui que les autres variantes sont à côté ; select_variant seulement s’il en veut une.'}:{}),note:stops?'Chaque variante a ses propres pauses et nuits. select_variant change de variante et donne ses villes.':'Trajet sans pause ni nuit, car le motard n’en a pas demandé. S’il dépasse 10 h de route, propose-lui d’en ajouter.'};
+   return{same_route_kept:kept,variants:variants.map((v,i)=>({...varSum(v,i),days:daysOf(i,1)})),selected:sel,days:daySum(),stops:stopSum(),...(trip&&(trip.extra.length||trip.missing.length)?{not_applied:{new_places:trip.extra.map(x=>x.name),missing_places:trip.missing.map(x=>x.name),note:'Tracé importé : ces lieux n’ont été ni ajoutés, ni retirés. Si le motard l’a demandé, fais-le avec set_stop, un par un.'}}:{}),...(imp&&kept?{imported_track:'Le tracé importé par le motard n’a pas bougé.'}:{}),...(imp&&!kept?{imported_track:'Le tracé importé par le motard est gardé et reste choisi. Dis-lui que les autres variantes sont à côté ; select_variant seulement s’il en veut une.'}:{}),note:stops?'Chaque variante a ses propres pauses et nuits. select_variant change de variante et donne ses villes.':'Trajet sans pause ni nuit, car le motard n’en a pas demandé. S’il dépasse 10 h de route, propose-lui d’en ajouter.'};
   }
   case 'set_stop':{
    const v=variants[sel],W=S.wps,n=W.length;if(!v)throw new Error('aucun trajet calculé : commence par plan_route');
@@ -4037,7 +4060,7 @@ $('ai-log').addEventListener('click',async e=>{const b=e.target.closest('[data-r
 const LSTY={fast:'fast',fast_twisty:'bal',twisty:'curvy',super_twisty:'super'};
 const FREE_EXTRA=[
  {name:'review_route',description:"Relit le parcours affiché et renvoie les faits utiles pour conseiller le motard ou préparer son départ : chaque journée (km, heures de route, arrivée, coucher du soleil, plus longue durée sans arrêt), autonomie de sa moto et pleins ou recharges à prévoir, points hauts, cols, fermetures possibles, péages, bacs, tunnels, non goudronné, pays traversés, passages parcourus deux fois. Ne modifie rien.",
-  input_schema:{type:'object',properties:{date:{type:'string',description:'Date du départ AAAA-MM-JJ, si le motard l’a donnée. Sinon absent (aujourd’hui).'}}}},
+  input_schema:{type:'object',properties:{date:{type:'string',description:'Date du départ AAAA-MM-JJ, seulement si le motard en écrit une. Sinon absent : l’app prend le jour du départ choisi dans Étapes.'}}}},
  {name:'set_section_style',description:"Change le style d'UN tronçon du parcours affiché, sans toucher au reste : seule cette partie est recalculée.",
   input_schema:{type:'object',properties:{to_stop:{type:'integer',description:'Numéro de l’étape où le tronçon ARRIVE (1 = première étape après le départ), comme dans stops'},style:{type:'string',enum:['same_as_route',...Object.keys(LSTY)]}},required:['to_stop','style']}},
  {name:'save_taste',description:"Note un goût durable du motard, dit par lui pendant un bilan de sortie. Un appel par goût. Il le voit et peut l'effacer dans l'onglet Favoris.",
@@ -4045,7 +4068,7 @@ const FREE_EXTRA=[
  {name:'save_bike',description:"Enregistre la moto et son autonomie dans le garage du motard, seulement s'il a accepté de la garder. Elle devient la moto active.",
   input_schema:{type:'object',properties:{name:{type:'string',description:'Nom donné par le motard. Absent s’il ne l’a pas dit.'},range_km:{type:'number'},electric:{type:'boolean'},quote:{type:'string',description:'Les mots exacts du motard qui donnent l’autonomie'}},required:['range_km','quote']}},
  {name:'plan_route',description:"À utiliser pour tout trajet d'un point à un autre, d'un ou plusieurs jours. Donne SEULEMENT le départ, l'arrivée et les lieux que le motard demande vraiment, dans l'ordre. L'app calcule d'abord plusieurs variantes de route, puis, seulement si le motard en a demandé, pose elle-même les pauses, les pleins et les nuits le long de chaque variante, sans modifier la route. Pour ajouter ou changer ces arrêts plus tard, rappelle plan_route avec les mêmes lieux : la route est gardée. Renvoie les variantes (km, heures de route, nombre de jours, virages, autoroute), les journées et les arrêts de la variante choisie.",
-  input_schema:{type:'object',properties:{places:{type:'array',minItems:2,maxItems:20,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'},style:{type:'string',enum:Object.keys(LSTY),description:'Style du tronçon qui ARRIVE à ce lieu, seulement si le motard veut un style différent pour cette partie. Absent = réglage du trajet.'},kind:{type:'string',enum:['poi','col','pause','night','fuel','via'],description:"Pour un lieu intermédiaire demandé : poi (lieu à voir), col, pause, night (le motard veut dormir là), fuel, via (simple passage)"}},required:['name','lat','lon']}},departure_time:{type:'string',description:'Heure de départ de chaque jour, HH:MM'},latest_arrival:{type:'string',description:'Heure limite d’arrivée chaque jour, HH:MM. Seulement si le motard donne une heure limite ou demande des nuits (19:00 s’il ne précise pas l’heure). Sinon, absent.'},break_every_h:{type:'number',description:'Une pause toutes les X heures de route. Seulement si le motard demande des pauses. Sinon, absent.'},breaks_asked:{type:'string',description:'Avec break_every_h : les mots exacts du motard qui demandent des pauses, recopiés de son message'},nights_asked:{type:'string',description:'Avec latest_arrival ou days : les mots exacts du motard qui demandent des nuits, plusieurs jours ou une heure limite, recopiés de son message'},fuel_asked:{type:'string',description:'Avec fuel_every_km : les mots exacts du motard qui demandent des pleins'},days:{type:'integer',description:'Nombre de jours, seulement si le motard le fixe. Sinon l’app prend le plus petit nombre de jours qui tient l’heure limite.'},fuel_every_km:{type:'number',description:'Un plein tous les X km, seulement si le motard le demande'}},required:['places','departure_time']}},
+  input_schema:{type:'object',properties:{places:{type:'array',minItems:2,maxItems:40,items:{type:'object',properties:{name:{type:'string'},lat:{type:'number'},lon:{type:'number'},style:{type:'string',enum:Object.keys(LSTY),description:'Style du tronçon qui ARRIVE à ce lieu, seulement si le motard veut un style différent pour cette partie. Absent = réglage du trajet.'},kind:{type:'string',enum:['poi','col','pause','night','fuel','via'],description:"Pour un lieu intermédiaire demandé : poi (lieu à voir), col, pause, night (le motard veut dormir là), fuel, via (simple passage)"}},required:['name','lat','lon']}},departure_time:{type:'string',description:'Heure de départ de chaque jour, HH:MM'},latest_arrival:{type:'string',description:'Heure limite d’arrivée chaque jour, HH:MM. Seulement si le motard donne une heure limite ou demande des nuits (19:00 s’il ne précise pas l’heure). Sinon, absent.'},break_every_h:{type:'number',description:'Une pause toutes les X heures de route. Seulement si le motard demande des pauses. Sinon, absent.'},breaks_asked:{type:'string',description:'Avec break_every_h : les mots exacts du motard qui demandent des pauses, recopiés de son message'},nights_asked:{type:'string',description:'Avec latest_arrival ou days : les mots exacts du motard qui demandent des nuits, plusieurs jours ou une heure limite, recopiés de son message'},fuel_asked:{type:'string',description:'Avec fuel_every_km : les mots exacts du motard qui demandent des pleins'},days:{type:'integer',description:'Nombre de jours, seulement si le motard le fixe. Sinon l’app prend le plus petit nombre de jours qui tient l’heure limite.'},fuel_every_km:{type:'number',description:'Un plein tous les X km, seulement si le motard le demande'}},required:['places','departure_time']}},
  {name:'set_stop',description:"Après plan_route : remplace, ajoute ou retire UN arrêt sur la variante choisie (hôtel retenu par le motard, restaurant, station). Seul ce morceau de route est recalculé ; les pauses se répartissent de nouveau. Un appel par arrêt.",
   input_schema:{type:'object',properties:{replace:{type:'integer',description:"Numéro (number) de l'arrêt à remplacer dans la dernière liste stops. Absent = ajouter un arrêt."},remove:{type:'boolean',description:"true = retirer l'arrêt numéro replace"},name:{type:'string'},lat:{type:'number'},lon:{type:'number'},kind:{type:'string',enum:['night','pause','fuel','poi','col','via']}}}},
  {name:'my_position',description:"Position GPS actuelle du motard. À utiliser quand il dit « ma position », « ici »…",input_schema:{type:'object',properties:{},additionalProperties:false}},
@@ -4079,6 +4102,8 @@ Décider avec le motard :
 Au-delà du trajet :
 - Relecture (« relis », « qu'en penses-tu », « est-ce raisonnable ») : appelle review_route, puis donne les 2 à 4 points les plus utiles, du plus gênant au moins gênant, chacun avec son chiffre, le lieu et une correction prête. Repères, à adapter au motard : plus de 2 h 30 sans arrêt, plus de 7 à 8 h de route par jour, arrivée après le coucher du soleil, autonomie dépassée, point haut au-dessus de 1 500 m entre novembre et mai (col peut-être fermé ou enneigé, à vérifier), longue portion non goudronnée. Si tout va bien, dis-le en une phrase, sans chercher de défaut. Ne corrige rien avant son accord : propose avec une ligne CHOIX.
 - Préparation du départ : appelle review_route (demande la date si elle change tes conseils), puis donne une liste courte faite pour CE voyage et CETTE moto : pleins ou recharges avec les km, contrôles utiles (une moto électrique n'a pas d'huile moteur), papiers selon les pays traversés, vêtements selon la saison et l'altitude, réservations, points à vérifier la veille (météo, cols, bacs). Pas de liste générale. 200 mots au plus. Tu ne connais ni la météo ni la température : ne donne aucun chiffre de température et n'affirme pas qu'une station, un col ou un hôtel sera ouvert ou fermé ; dis de vérifier.
+- Tracé importé : c'est la route choisie par le motard, elle reste. N'utilise ni set_waypoints, ni build_loop pour la modifier. Pauses, nuits et pleins : plan_route avec les mêmes lieux. Un lieu en plus ou en moins : set_stop, qui n'aménage que cette zone.
+- Jour du départ : celui du contexte fait foi pour la saison, les cols et le soleil. S'il n'est pas indiqué, demande-le avant de parler de saison ; ne prends jamais la date d'aujourd'hui à sa place.
 - Pleins ou recharges : place-les avec plan_route et fuel_every_km, à 75 % de l'autonomie, seulement si le motard est d'accord. Pour ajouter des pleins, des pauses ou des nuits au parcours affiché, redonne exactement ses lieux et ne change aucun réglage : l'app garde la route (same_route_kept: true). Si same_route_kept est false, la route a changé : dis-le au motard, avec les km et heures avant et après. S'il donne une autonomie sans moto active, utilise-la tout de suite, puis propose de la garder dans son garage (save_bike s'il accepte). S'il ne répond pas à une de tes questions, avance avec ce que tu as et repose-la au besoin, sans reproche.
 - Bilan après une sortie : pose d'abord 2 ou 3 questions courtes sur CE parcours (partie préférée et partie pénible, en citant de vraies étapes ou de vrais km ; rythme ; fatigue ou autonomie réelle), avec des lignes CHOIX. Quand il a répondu, note avec save_taste ses goûts durables, avec ses mots exacts, puis dis ce que tu as noté. N'invente jamais un goût.
 - Goûts notés : ils servent à départager deux variantes ou à proposer une idée sous forme de question. Ils n'ajoutent jamais d'arrêt, de col ou de réglage à la demande.
@@ -4139,7 +4164,7 @@ async function aiAgent({msgs,sys,tools,conv,consent,model,bench,turns=20,stop,ne
 $('ai-form').onsubmit=async e=>{
  e.preventDefault();const q=$('ai-q').value.trim();if(!q||aiBusy)return;
  closeCard();mark(tx('demande à l’assistant'));aiBusy=true;$('ai-send').disabled=true;$('ai-q').value='';$('ai-ex').innerHTML='';document.querySelectorAll('.ai-ch').forEach(x=>x.remove());aiLine('u',q);
- aiStart();
+ aiStart();const imp0=imported;PERR.length=0;
  try{
   if(!aiConv)aiConv=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
   aiSeen={};const consent=localStorage.getItem(AICONS)==='1',model=acct&&acct.admin?$('ai-model').value:undefined;
@@ -4164,6 +4189,12 @@ $('ai-form').onsubmit=async e=>{
  aiRender();
  aiStop();aiBusy=false;$('ai-send').disabled=false;
  if(UND.length&&shotKey(UND[UND.length-1])===shotKey(shot('')))UND.pop();undoUI(); aiActs();
+ // le tracé importé n'est jamais perdu sans le dire : un toucher le ramène
+ if(imp0&&!imported&&UND.length){const u=UND[UND.length-1],w=document.createElement('div');w.className='ai-ch';w.innerHTML=`<small>${tx('Le tracé importé a été remplacé.')}</small><div><button type="button">${ico('arrow-back-up')} ${tx('Revenir au tracé importé')}</button></div>`;
+  w.querySelector('button').onclick=()=>{if(busy||aiBusy)return;while(UND.length&&UND[UND.length-1]!==u)UND.pop();if(UND.length)undo();w.remove()};$('ai-log').append(w);w.scrollIntoView({block:'nearest'})}
+ if(PERR.length&&acct&&acct.admin)aiLine('e',tx('Affichage incomplet :')+' '+PERR.join(' | '));
+ // la route choisie est analysée dès que l'assistant a fini : villes, tunnels, dénivelé, fermetures
+ const v=variants[sel];if(v&&!stale&&!busy&&!bg){if(!v.an&&!v.anErr)reAn(v);else detLoad()}
 };
 aiReady=true;aiRender();
 
