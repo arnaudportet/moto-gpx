@@ -770,13 +770,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='motogpx.v1';
 // anciens réglages (avant la 1.14) : « Petites routes » devient « Sinueux », les niveaux de contournement des villes deviennent oui ou non
 const critOf=c=>['fast','bal','curvy','super'].includes(c)?c:'curvy',avOf=a=>a?2:0,wpsOf=W=>W.map(w=>w.st==='small'?{...w,st:'curvy'}:{...w});
+// noms donnés par l'app (« Étape 3 », « Départ ») : remis dans la langue de l'app ; un nom de lieu ou un nom écrit par le motard ne change pas
+const AUTON=['Départ','Arrivée','Étape','Pause','Nuit','Ma position'].flatMap(k=>[k,...Object.values(window.I18N||{}).map(d=>d[k])].filter(Boolean).map(t=>[t,k])),STEPN=['Étape {n}',...Object.values(window.I18N||{}).map(d=>d['Étape {n}'])].filter(Boolean).map(t=>t.split('{n}'));
+const wpNames=W=>{W.forEach(w=>{const n=String(w.name||''),x=AUTON.find(x=>x[0]===n),q=x?null:STEPN.find(([a,b])=>n.startsWith(a)&&n.endsWith(b)&&/^\d+$/.test(n.slice(a.length,n.length-b.length)));if(x)w.name=tx(x[1]);else if(q)w.name=tx('Étape {n}',{n:n.slice(q[0].length,n.length-q[1].length)})});return W};
 const mob=()=>innerWidth<=760;
 if(navigator.standalone===true)document.documentElement.classList.add('app');
 
 // ---------- état
 let viewOnly=false;
 let S={wps:[],dep:'',range:0,crit:'curvy',avoid:2,dens:2,fmt:'gps',base:'road',ins:true,tap:'card',opts:{toll:true,hwy:false,main:false,narrow:false,ferry:true,unpaved:true},name:tx('Balade moto'),theme:'auto',lang:'auto'};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps)){S={...S,...s,opts:{...S.opts,...s.opts}};S.crit=critOf(S.crit);S.avoid=avOf(S.avoid);S.wps=wpsOf(S.wps)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wps)){S={...S,...s,opts:{...S.opts,...s.opts}};S.crit=critOf(S.crit);S.avoid=avOf(S.avoid);S.wps=wpNames(wpsOf(S.wps))}}catch(e){}
 {const q=new URLSearchParams(location.search).get('wps');if(q){const w=q.split('|').map(x=>x.split(',')).filter(x=>x.length>=2&&isFinite(x[0])&&isFinite(x[1])).map((x,i)=>({lat:+x[0],lon:+x[1],name:x.slice(2).join(',')||tx('Étape {n}',{n:i+1})}));if(w.length){S.wps=w;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}history.replaceState(null,'',location.pathname)}}
 // recherche des stations en pause pendant la bêta (trop lente sur les serveurs publics) : remettre FUEL_ON à true pour la réactiver
 const FUEL_ON=false,fuelR=()=>FUEL_ON?(+S.range||0):0;
@@ -2009,7 +2012,7 @@ function loadLast(){
   // réglage changé depuis le calcul : les itinéraires calculés ne valent plus, mais un tracé importé ne dépend pas des réglages
   const k0=String(d.k).replace(/,small(?=[|#])/g,',curvy').replace(/#[13]\{/,'#2{'),k1=wkey();
   if(k0!==k1){if(k0.split('#')[0]!==k1.split('#')[0])return;d.v=d.v.filter(v=>v.imported)}
-  d.v.forEach(v=>{if(v.iw)v.wps=v.iw.map(w=>!w.soft&&S.wps.find(x=>!x.soft&&x.lat===w.lat&&x.lon===w.lon)||w);delete v.iw});
+  d.v.forEach(v=>{if(v.iw)v.wps=wpNames(v.iw).map(w=>!w.soft&&S.wps.find(x=>!x.soft&&x.lat===w.lat&&x.lon===w.lon)||w);delete v.iw});
   d.v=d.v.filter((v,i)=>v.legsEnd.length===(v.wps||S.wps).length-1);if(!d.v.length||!d.v[0].imported&&d.v[0].wps)return;
   if(d.v[0].wps)S.wps=d.v[0].wps;else if(d.v.some(v=>v.wps))d.v.forEach(v=>v.wps=v.wps||S.wps);
   planKey=planKeyNow();variants=d.v.map(unpackV);variants.forEach(v=>{if(v.cali===undefined)cali(v)});imported=variants.find(v=>v.imported)||null;sel=d.v.length===1?0:d.sel;picked=d.picked;setTimeout(()=>variants.forEach(v=>{if(!v.an&&!v.anErr&&!v.far)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns()}).catch(()=>{})}),1500);
@@ -3239,7 +3242,7 @@ function openRoute(x){
 // remplace le trajet affiché par x (étapes, réglages, et la variante choisie si elle est connue)
 function putTrip(x){
  stopBg();part=false;
- S.wps=wpsOf(x.wps);S.crit=critOf(x.crit);S.avoid=avOf(x.avoid);S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
+ S.wps=wpNames(wpsOf(x.wps));S.crit=critOf(x.crit);S.avoid=avOf(x.avoid);S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
  planKey=planKeyNow();stale=!!x.stale;if(detMk){detMk.remove();detMk=null}variants=x.v?[unpackV(x.v)]:[];imported=variants[0]&&variants[0].imported?variants[0]:null;sel=x.v?0:-1;picked=!!x.v;
  repaint.forEach(f=>f());optBoxes();$('g-name').value=S.name||'';
  renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();

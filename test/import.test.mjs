@@ -20,3 +20,5 @@ test('nom traduit depuis n’importe quelle langue',()=>{
  assert.equal(nameIn('de')('Tracé importé'),'Importierte Strecke');assert.equal(nameIn('fr')('Importierte Strecke · angepasst'),'Tracé importé · ajusté');
  assert.equal(nameIn('en')('Très sinueux · contournement'),'Very twisty · bypass');assert.equal(nameIn('it')('Sinueux · par Metz, Toul · modifiée'),'Tortuoso · via Metz, Toul · modificata');
  assert.equal(nameIn('es')('Mon nom à moi'),'Mon nom à moi')});
+const wpN=l=>new Function('window','tx',cut('const AUTON=','const mob=')+'return W=>wpNames(W.map(name=>({name}))).map(w=>w.name)')(win,(k,o)=>{let t=l==='fr'?k:win.I18N[l][k];for(const x in o||{})t=t.replace('{'+x+'}',o[x]);return t});
+test('étapes nommées par l’app : traduites ; lieux et noms du motard : intacts',()=>{const de=wpN('de')(['Départ','Étape 3','München','Étape 3 du Tour']);assert.equal(de[0],win.I18N.de['Départ']);assert.equal(de[1],win.I18N.de['Étape {n}'].replace('{n}',3));assert.deepEqual(de.slice(2),['München','Étape 3 du Tour']);assert.deepEqual(wpN('fr')(de),['Départ','Étape 3','München','Étape 3 du Tour'])});

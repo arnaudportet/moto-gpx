@@ -15,6 +15,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ### Corrigé
 - Le nom d'un itinéraire (« Tracé importé », « Sinueux »…) suit la langue de l'app, y compris pour un parcours enregistré ou partagé dans une autre langue.
+- Les noms d'étapes donnés par l'app (« Départ », « Étape 3 », « Arrivée ») suivent aussi la langue.
 
 ## [1.18.0] — 2026-12-29
 
