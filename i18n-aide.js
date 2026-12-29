@@ -1,6 +1,7 @@
 // Traductions propres aux pages d'aide (decouvrir.html, guide.html) : la clé est le texte français. Le reste vient de i18n.js.
 window.I18N_AIDE={
 "en": {
+"Tant qu'un calcul est en cours, ces boutons restent grisés et l'app indique ce qu'elle cherche encore.": "While a calculation is running, these buttons stay greyed out and the app shows what it is still looking for.",
 "Bikap GPX : découvrir l'app": "Bikap GPX: discover the app",
 "Bikap GPX : mode d'emploi": "Bikap GPX: how to use",
 "L'app sur ordinateur : trois variantes notées et la carte Paysage": "The app on a computer: three rated variants and the Landscape map",
@@ -157,6 +158,7 @@ window.I18N_AIDE={
 "Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Score: all your choices count, curves, time, motorway and towns."
 },
 "de": {
+"Tant qu'un calcul est en cours, ces boutons restent grisés et l'app indique ce qu'elle cherche encore.": "Solange eine Berechnung läuft, bleiben diese Tasten ausgegraut und die App zeigt, was sie noch sucht.",
 "Bikap GPX : découvrir l'app": "Bikap GPX: die App entdecken",
 "Bikap GPX : mode d'emploi": "Bikap GPX: Bedienung",
 "L'app sur ordinateur : trois variantes notées et la carte Paysage": "Die App am Computer: drei bewertete Varianten und die Karte „Landschaft“",
@@ -313,6 +315,7 @@ window.I18N_AIDE={
 "Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Bewertung: Alle Ihre Vorgaben zählen, Kurven, Dauer, Autobahn und Städte."
 },
 "es": {
+"Tant qu'un calcul est en cours, ces boutons restent grisés et l'app indique ce qu'elle cherche encore.": "Mientras hay un cálculo en curso, estos botones quedan desactivados y la app indica lo que aún busca.",
 "Bikap GPX : découvrir l'app": "Bikap GPX: descubre la app",
 "Bikap GPX : mode d'emploi": "Bikap GPX: guía de uso",
 "L'app sur ordinateur : trois variantes notées et la carte Paysage": "La app en el ordenador: tres variantes puntuadas y el mapa Paisaje",
@@ -469,6 +472,7 @@ window.I18N_AIDE={
 "Note : tous vos choix comptent, virages, durée, autoroute et villes.": "Nota: cuentan todas tus elecciones, curvas, duración, autopista y ciudades."
 },
 "it": {
+"Tant qu'un calcul est en cours, ces boutons restent grisés et l'app indique ce qu'elle cherche encore.": "Finché un calcolo è in corso, questi pulsanti restano disattivati e l'app indica che cosa sta ancora cercando.",
 "Bikap GPX : découvrir l'app": "Bikap GPX: scopri l'app",
 "Bikap GPX : mode d'emploi": "Bikap GPX: guida all'uso",
 "L'app sur ordinateur : trois variantes notées et la carte Paysage": "L'app sul computer: tre varianti valutate e la mappa Paesaggio",
