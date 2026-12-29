@@ -139,9 +139,13 @@ ol#wps{list-style:none;margin:0;padding:0}
 .deprow.need{outline:2px solid #F29A2E}
 #wps .wn{display:grid;min-width:0}
 #wps small.eta{font-size:12px;color:var(--mute);padding-left:2px}
-.tlab{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;padding:1px 6px;border-radius:6px;background:#1d2a36;color:#fff;font:600 11px system-ui;white-space:nowrap;pointer-events:none}
+.tlab{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;padding:2px 8px;border-radius:8px;border:2px solid #C96F06;background:light-dark(#fff,#1d2a36);color:light-dark(#1d2a36,#fff);font:14px/1.3 system-ui;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;pointer-events:none}
+.tlab small{font-size:11px;font-weight:600;color:light-dark(#4a5a68,#c3ced8)}.tlab .nx{display:none}.tlab.two .nx{display:block}
 .tlab:empty{display:none}
-.curmk .tlab{margin-top:4px}
+/* départ vers la gauche, arrivée vers la droite : jamais l'un sur l'autre quand ils sont au même endroit */
+.tlab.s{left:auto;right:9px;transform:none;border-color:#2F8F3A}.tlab.e{left:9px;transform:none;border-color:#E33024}.curmk .tlab{margin-bottom:5px;border-color:#E33024}
+/* drapeaux et heures devant les icônes du tracé, point de suivi devant tout ; l'ordre reste interne à la carte */
+.maplibregl-canvas-container{isolation:isolate}.flagmk{z-index:1}.pinmk,.me,.rdpos{z-index:2}.curmk{z-index:3}
 #wps li.day .dnext{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:600}
 #wps li.day .dnext input{min-height:34px;font-size:15px;padding:2px 6px;border-radius:8px;width:auto}
 #wps li.stale{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:0;border-radius:10px;background:light-dark(#FFF4D6,#3a3216);color:light-dark(#5a4300,#f3dc9a);font-size:14px}#wps li.stale span{flex:1}#wps li.stale button{flex:none}.stalen{background:light-dark(#FFF4D6,#3a3216);color:light-dark(#5a4300,#f3dc9a);border-radius:10px;padding:8px 10px}
@@ -741,7 +745,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.22.0';
+const APP_VERSION='1.23.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1111,11 +1115,11 @@ const KIND={pause:{ic:'coffee',t:tx('Pause demandée'),sym:'Restaurant'},col:{ic
 // icône, nom et couleur d'une étape avec arrêt : ceux du lieu choisi (w.poi, catégorie de lieux.js) tant que son type n'a pas été changé, sinon ceux du type
 const kdOf=w=>{const k=KIND[w.kind],p=k&&Lieux.CATS[w.poi];return p&&p.kind===w.kind?{ic:p.ic,t:tx(p.t),c:p.c}:k};
 const kdBg=k=>k&&k.c?` style="background:${k.c}"`:'';
-// fin de journée : double drapeau (jaune derrière, orange devant, contour foncé) et pastille lit en bas à droite
+// fin de journée : double drapeau (jaune derrière, orange devant, contour foncé), le lit dans le drapeau de devant
 const BEDP='M3 6a1 1 0 0 1 .993 .883l.007 .117v6h6v-5a1 1 0 0 1 .883 -.993l.117 -.007h8a3 3 0 0 1 2.995 2.824l.005 .176v8a1 1 0 0 1 -1.993 .117l-.007 -.117v-3h-16v3a1 1 0 0 1 -1.993 .117l-.007 -.117v-11a1 1 0 0 1 1 -1zM7 8a2 2 0 1 1 -1.995 2.15l-.005 -.15l.005 -.15a2 2 0 0 1 1.995 -1.85z';
 function nightSvg(h){
  const f=(tr,c)=>`<path transform="${tr}" d="${FLAGP.e}" fill="${c}" stroke="#1d2a36" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke"/>`;
- return`<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-label="${tx('Fin de journée (nuit)')}">${f('translate(6.5 -1) scale(.72)','#F2C230')}${f('translate(0 3.4) scale(.82)','#F29A2E')}<circle cx="19.2" cy="19.6" r="4.4" fill="#fff" stroke="#1d2a36" stroke-width="1.1"/><path transform="translate(16.21 16.61) scale(.2514)" d="${BEDP}" fill="#1d2a36"/></svg>`;
+ return`<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-label="${tx('Fin de journée (nuit)')}">${f('translate(6.5 -1) scale(.72)','#F2C230')}${f('translate(0 3.4) scale(.82)','#F29A2E')}<path transform="translate(4.1 4.6) scale(.5)" d="${BEDP}" fill="#1d2a36"/></svg>`;
 }
 // découpage en jours : chaque fin de journée (nuit) ouvre le jour suivant ; distance et durée estimées si la variante choisie colle aux étapes
 function dayInfo(){
@@ -1148,6 +1152,11 @@ function sched(){
  return{wp,at,days:day};
 }
 const dayTag=d=>d>1?' · '+tx('J{n}',{n:d}):'';
+const tlabT=(t,d)=>(d?`<small>${tx('J{n}',{n:d})}</small> `:'')+`<b>${clock(t)}</b>`;
+// deuxième ligne (départ du lendemain) : sur toutes les fins de journée visibles, ou sur aucune si deux drapeaux sont trop près à l'écran
+function tlabFit(){if(!mapOK||!map)return;const b=map.getContainer(),L=[...document.querySelectorAll('.tlab[data-i]:not(:empty)')].map(e=>{const w=S.wps[+e.dataset.i];return w&&{e,p:map.project(wpp(w))}}).filter(Boolean);
+ const V=L.filter(({p})=>p.x>-80&&p.y>-20&&p.x<b.clientWidth+80&&p.y<b.clientHeight+100),near=(x,y)=>Math.abs(x.p.x-y.p.x)<150&&Math.abs(x.p.y-y.p.y)<105;
+ const two=!V.some(x=>x.e.querySelector('.nx')&&V.some(y=>y!==x&&near(x,y)));L.forEach(x=>x.e.classList.toggle('two',two))}
 // heure de départ du lendemain d'une fin de journée k : la sienne, sinon celle du jour précédent (en remontant jusqu'au premier jour)
 function dayDep(k){for(let j=k;j>0;j--){const w=S.wps[j];if(w.kind==='night'&&w.dep)return w.dep}return S.dep||''}
 const dayNo=i=>1+S.wps.slice(1,i).filter(w=>w.kind==='night').length;
@@ -1156,9 +1165,8 @@ function updDays(){
  updLegs();
  const d=dayInfo();if(d){const t=Object.values(d);document.querySelectorAll('#wps li.day .dtx').forEach((e,k)=>{if(t[k])e.textContent=t[k]})}
  const s=sched(),n=S.wps.length;
- // boucle : départ et arrivée au même endroit, une seule étiquette « 09:00 → 12:31 » pour ne pas superposer les heures
- const loop=n>2&&hav(wpp(S.wps[0]),wpp(S.wps[n-1]))<300;
- document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.textContent=!w?'':i===0?clock(w.dep)+(loop&&s.wp[n-1]?' → '+clock(s.wp[n-1].arr)+dayTag(s.wp[n-1].day):''):loop&&i===n-1?'':clock(w.arr)+dayTag(w.day)});
+ // une heure par drapeau ; fin de journée : aussi l'heure de départ du lendemain, montrée par tlabFit quand la place suffit
+ document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.innerHTML=!w?'':i===0?tlabT(w.dep):tlabT(w.arr,s.days>1&&w.day)+(i<n-1?`<span class="nx"><small>${tx('J{n} départ {h}',{n:w.day+1,h:clock(w.dep)})}</small></span>`:'')});tlabFit();
  $('deprow').classList.toggle('need',!S.dep&&n>=2);$('dep-hint').hidden=!!S.dep;
 }
 // entre deux étapes : distance, durée et style du tronçon
@@ -1182,7 +1190,7 @@ function renderWps(){
  markers=!mapOK?[]:S.wps.map((w,i)=>{
   const kind=i===0?'s':i===n-1&&n>1?'e':'v';
   const el=document.createElement('div');
-  const tl=document.createElement('span');tl.className='tlab';tl.dataset.i=i;
+  const tl=document.createElement('span');tl.className='tlab'+(kind==='v'?'':' '+kind);tl.dataset.i=i;
   if(kind==='v'&&w.kind==='night'){el.className='flagmk nt';el.innerHTML=nightSvg(42);el.title=KIND.night.t+' : '+w.name}
   else if(kind==='v'&&KIND[w.kind]){const kd=kdOf(w);el.className='mk req';el.innerHTML=ico(kd.ic);if(kd.c)el.style.background=kd.c;el.title=kd.t+' : '+w.name}
   else if(kind==='v'){el.className='mk';el.textContent=lbl(i,n);el.title=w.name}else{el.className='flagmk';el.innerHTML=flag(kind,38)}
@@ -1267,7 +1275,10 @@ function fitAll(){
  if(pts.length===1)return map.flyTo({center:pts[0],zoom:12});
  const b=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
  const sh=mob()?sheet==='mini'?60:$('panel').getBoundingClientRect().height:0;
- map.fitBounds(b,{padding:mob()?{top:document.body.classList.contains('b3')?150:80,bottom:sh+20,left:24,right:60}:60,duration:600});
+ // place pour les heures : au-dessus des drapeaux du haut, à gauche du départ, à droite de l'arrivée
+ const W=S.wps,f=v=>Math.min(1,Math.max(0,v||0)),sx=b.getEast()-b.getWest(),sy=b.getNorth()-b.getSouth(),t=!!S.dep&&W.length>1;
+ const up=t&&W.some((w,i)=>(!i||i===W.length-1||w.kind==='night')&&f((b.getNorth()-w.lat)/sy)<.2)?45:0,le=t&&f((W[0].lon-b.getWest())/sx)<.2?45:0,ri=t&&f((b.getEast()-W[W.length-1].lon)/sx)<.2?55:0;
+ map.fitBounds(b,{padding:mob()?{top:(document.body.classList.contains('b3')?150:80)+up,bottom:sh+20,left:24+le,right:60+ri}:{top:60+up,bottom:60,left:60+le,right:60+ri},duration:600});
 }
 function peek(){
  $('ride-go').hidden=$('ride-go2').hidden=busy||!variants[sel];if(typeof setUI==='function')setUI();
@@ -2685,7 +2696,7 @@ function renderDet(){
  if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),H=v.el.h,i=Math.round(f*(H.length-1)),m=f*tot;if(!e.fromRange){const g=$('prof-rng');if(g)g.value=Math.round(f*1000)}
    $('prof-cur').setAttribute('x1',f*320);$('prof-cur').setAttribute('x2',f*320);
    const tip=$('prof-tip');const sc=sched(),tt=sc?sc.at(m):null;tip.textContent=`km ${(m/1000).toFixed(0)} · ${H[i]} m`+(tt?` · ${clock(tt.t)}${dayTag(tt.day)}`:'');tip.style.left=Math.min(r.width-70,Math.max(0,f*r.width-35))+'px';tip.hidden=false;
-   if(mapOK){const p=ptAt(v,m);if(!detMk){const el=document.createElement('div');el.className='curmk';el.innerHTML='<span class="tlab"></span>';detMk=new maplibregl.Marker({element:el}).setLngLat(p).addTo(map)}else detMk.setLngLat(p);detMk.getElement().firstChild.textContent=tt?clock(tt.t)+dayTag(tt.day):''}};
+   if(mapOK){const p=ptAt(v,m);if(!detMk){const el=document.createElement('div');el.className='curmk';el.innerHTML='<span class="tlab"></span>';detMk=new maplibregl.Marker({element:el}).setLngLat(p).addTo(map)}else detMk.setLngLat(p);detMk.getElement().firstChild.innerHTML=tt?tlabT(tt.t,sc.days>1&&tt.day):''}};
   const out=()=>{if($('prof-tip')){$('prof-tip').hidden=true;$('prof-cur').setAttribute('x1',-5);$('prof-cur').setAttribute('x2',-5)}if(detMk){detMk.remove();detMk=null}};
   svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=e=>{if(!rngOn)out()};
   // curseur : même suivi, pratique à la souris ou au clavier ; le point s'efface 4 s après le dernier geste, pour ne pas passer pour une étape
@@ -4107,7 +4118,7 @@ var loopFrom;
  // plan : le parcours préparé, jamais modifié ; path : son cœur ; cur : le trajet guidé, le même ou un chemin de retour cousu devant la suite (alors cur.L est la longueur du retour)
  let plan=null,path=null,cur=null,planM=null,tries=0,backT=0,backId=0;
  const arwSize=()=>{if(!mk)return;const k=Ride.arrowScale(map.getZoom()).toFixed(3);mk.getElement().firstElementChild.style.transform=`scale3d(${k},${k},${k})`};
- map.on('zoom',arwSize);
+ map.on('zoom',arwSize);map.on('moveend',tlabFit);
  const kmTx=m=>m>=9950?`${Math.round(m/1000)} km`:m>=950?`${(m/1000).toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})} km`:`${m<100?Math.round(m/10)*10:Math.round(m/50)*50} m`;
  const kmSay=m=>m>=950?tx(Math.round(m/100)===10?'un kilomètre':'{n} kilomètres',{n:(Math.round(m/100)/10).toLocaleString(LOC)}):tx('{n} mètres',{n:m<100?Math.round(m/10)*10:Math.round(m/50)*50});
  // une étape calculée par l'app (soft 1) n'est pas un arrêt, sauf une vraie station : on garde seulement sa manœuvre

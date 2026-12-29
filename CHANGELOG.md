@@ -4,6 +4,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.23.0] — 2026-12-29
+
+### Modifié
+- Carte : les horaires passent au-dessus des drapeaux, sur fond clair avec un bord à la couleur du drapeau, et ne sont plus cachés par les icônes de tunnel, de col ou de route. Départ et arrivée au même endroit ont chacun leur heure.
+- Fin de journée : l'heure de départ du lendemain s'affiche aussi quand la carte a la place.
+- Point rouge du profil : même étiquette, toujours devant les drapeaux et les icônes.
+- Drapeau de fin de journée : le lit est dans le premier drapeau, sans rond blanc (carte, étapes, légende, aide, roadbook).
+- « Cadrer » garde la place des heures : elles ne sortent plus de l'écran sur téléphone.
+
 ## [1.22.0] — 2026-12-29
 
 ### Modifié
