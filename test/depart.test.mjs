@@ -79,6 +79,6 @@ test('avertissements regroupés : même chose et proche, une seule ligne',()=>{
  assert.deepEqual(S(group([c(273,274),c(275,284),c(310,311),c(319,323),c(291,302)])),[['closed',273,323,5,26]]);
  assert.equal(group([c(10,11),c(12,13,'Dec')]).length,2);assert.equal(group([c(10,11),c(12,13,'Dec'),c(14,15)]).length,2);assert.equal(group([c(10,11),c(22,23)]).length,2);
  assert.equal(group([c(10,11),c(12,13,GG,'Edelweiß')])[0].label,'Großglockner, Edelweiß');
- assert.deepEqual(S(group([f('toll',1,2),f('tunnel',2.5,2.6),f('toll',3.9,5),f('toll',7.1,8),f('border',9,9),f('border',9.5,9.5)])).map(x=>x[0]+x[3]),['toll2','tunnel1','toll1','border1','border1']);
+ assert.deepEqual(S(group([f('toll',1,2),f('tunnel',2.5,2.6),f('toll',3.9,5),f('toll',7.1,8),f('border',9,9),f('border',9.5,9.5)])).map(x=>x[0]+x[3]),['toll2','tunnel1','toll1','border2']);
  assert.equal(group([f('toll',1,5),f('toll',2,3),f('toll',4,6)])[0].len,5000);
 });

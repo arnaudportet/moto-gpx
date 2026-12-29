@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.22.0] — 2026-12-29
+
+### Modifié
+- Passages de frontière à 2 km au plus l'un de l'autre : une seule ligne, « km 76 à 78 », dans le roadbook et dans l'onglet Itinéraire.
+- Roadbook : un col au même endroit qu'une étape (150 m) est indiqué dans la ligne de l'étape. Les virages gardent chacun leur ligne.
+
 ## [1.21.0] — 2026-12-29
 
 ### Modifié

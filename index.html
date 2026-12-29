@@ -741,7 +741,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.21.0';
+const APP_VERSION='1.22.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2651,7 +2651,7 @@ function renderDet(){
  let o=(acct&&acct.ai&&!viewOnly?`<button type="button" id="ask-ai">${ico('sparkles')} ${tx('Demander l’avis de l’assistant')}</button>`:'')+tankHtml(v)+`<div class="dbar">${raw.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
   const len=xs.reduce((a,x)=>a+x.len,0),cnt=xs.reduce((a,x)=>a+x.n,0),roads=new Set(xs.map((x,i)=>x.label||i)).size;
-  const val=k==='closed'?tx(roads>1?'{n} routes':'{n} route',{n:roads}):k==='tunnel'&&cnt>1?`<small>${tx('{n} tunnels',{n:cnt})}${xs.length<cnt?', '+tx(xs.length>1?'{n} endroits':'{n} endroit',{n:xs.length}):''}</small>`:k==='border'||(k==='ford'&&len<1)?(cnt>1?cnt+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
+  const val=k==='closed'?tx(roads>1?'{n} routes':'{n} route',{n:roads}):k==='tunnel'&&cnt>1?`<small>${tx('{n} tunnels',{n:cnt})}${xs.length<cnt?', '+tx(xs.length>1?'{n} endroits':'{n} endroit',{n:xs.length}):''}</small>`:k==='border'||(k==='ford'&&len<1)?(xs.length>1?xs.length+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
   const sub=k==='closed'?`<ul class="dlist">${xs.map((x,i)=>`<li><button type="button" data-k="${k}" data-n="${i}"><b>${x.label?esc(x.label)+' · ':''}${kmSpan(x)}</b>${condSay(x).map(t=>`<span>${esc(t)}</span>`).join('')}</button></li>`).join('')}</ul>`
    :`<div class="dkm">${xs.map((x,i)=>`<button type="button" data-k="${k}" data-n="${i}">${kmSpan(x)}${k==='tunnel'&&x.n>1?` <small>(${x.n})</small>`:''}</button>`).join('')}</div>`;
   const row=`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${tx(FEAT[k].t)}</span><b>${val}</b></button>`;return`<div class="dgr">${row}${sub}</div>`}).join('');
@@ -3105,7 +3105,8 @@ function rbRows(v){
  });
  if(ok)W.forEach((w,k)=>rows.push({k:'wp',m:pos(k),w,wi:k,last:k===n-1,first:k===0}));
  detGroups(v).forEach(x=>{if(x.k==='fuel')return;rows.push({k:'info',m:x.m0,f:x.k,len:x.len,label:x.label,n:x.n,span:x.n>1?kmSpan(x):'',cond:x.k==='closed'?condSay(x).join(' '):''})});
- (v.osm?.pass||[]).forEach(p=>rows.push({k:'info',m:p.m,f:'pass',label:p.name,ele:p.ele}));
+ // un col à moins de 150 m d'une étape va dans la ligne de l'étape
+ (v.osm?.pass||[]).forEach(p=>{const w=rows.find(r=>r.k==='wp'&&!r.pass&&Math.abs(r.m-p.m)<150);if(w)w.pass=p;else rows.push({k:'info',m:p.m,f:'pass',label:p.name,ele:p.ele})});
  const ord={wp:0,man:1,info:2};
  rows.sort((a,b)=>a.m-b.m||(a.first?-1:b.first?1:0)||(b.last?-1:a.last?1:0)||ord[a.k]-ord[b.k]);
  // une manœuvre au même endroit qu'une étape (moins de 30 m) est fusionnée dans la ligne de l'étape
@@ -3115,9 +3116,11 @@ function rbRows(v){
  out.tot=tot;out.days=day;return out;
 }
 const MANT={9:'Légèrement à droite',10:'À droite',11:'Fort à droite',12:'Demi-tour',13:'Demi-tour',14:'Fort à gauche',15:'À gauche',16:'Légèrement à gauche',17:'Tout droit',18:'Bretelle à droite',19:'Bretelle à gauche',20:'Sortie à droite',21:'Sortie à gauche',22:'Tout droit',23:'Serrez à droite',24:'Serrez à gauche',25:'Insérez-vous',37:'Insérez-vous à droite',38:'Insérez-vous à gauche',28:'Prenez le bac',29:'Quittez le bac',8:'Continuez'};
+// col fusionné avec une étape : son nom n'est redit que si l'étape ne le porte pas déjà
+const passSay=r=>{const a=r.w.name.toLowerCase(),b=r.pass.name.toLowerCase();return[a.includes(b)||b.includes(a)?'':esc(r.pass.name),tx('Col'),r.pass.ele?r.pass.ele+' m':''].filter(Boolean).join(' · ')};
 function rbText(r){
  if(r.k==='wp'){const kd=kdOf(r.w);const lab=r.first?tx('Départ'):r.last?tx('Arrivée'):kd?kd.t:tx('Étape');
-  return`<b>${esc(r.w.name)}</b><span>${lab}</span>`+(r.man?`<span>${rbMan(r.man)}</span>`:'')}
+  return`<b>${esc(r.w.name)}</b><span>${[lab,r.pass&&passSay(r)].filter(Boolean).join(' · ')}</span>`+(r.man?`<span>${rbMan(r.man)}</span>`:'')}
  if(r.k==='info'){if(r.f==='pass')return`<b>${esc(r.label)}</b><span>${tx('Col')}${r.ele?' · '+r.ele+' m':''}</span>`;const f=FEAT[r.f];
   return`<b>${tx(f.t)}</b><span>${[r.span||(r.len>50?fmtLen(r.len):''),r.f==='tunnel'&&r.n>1?tx('{n} tunnels',{n:r.n}):'',esc(r.label||''),esc(r.cond||'')].filter(Boolean).join(' · ')}</span>`}
  return rbMan(r);
