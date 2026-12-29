@@ -1,6 +1,13 @@
 // Traductions de l'interface : la clé est le texte français. Langues : en, de, es, it.
 window.I18N={
 "en": {
+"Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.": "Calculating: {x}. Printing and exports unlock when it finishes.",
+"Il manquera dans vos fichiers : {x}.": "Your files will not include: {x}.",
+"itinéraire": "route",
+"virages": "turns",
+"tunnels et péages": "tunnels and tolls",
+"altitudes": "elevation",
+"cols et fermetures": "passes and closures",
 "Recherche de la meilleure route…": "Finding the best route…",
 "Trajet ajusté. Les autres itinéraires suivent.": "Route adjusted. The other routes will follow.",
 "Départ : votre position.": "Start: your location.",
@@ -1043,6 +1050,13 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Icons: Tabler Icons (MIT licence). Maps: OpenFreeMap, data © OpenStreetMap contributors. Routing: Valhalla."
 },
 "de": {
+"Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.": "Berechnung läuft: {x}. Drucken und Export sind danach wieder möglich.",
+"Il manquera dans vos fichiers : {x}.": "In Ihren Dateien fehlt: {x}.",
+"itinéraire": "Route",
+"virages": "Abbiegehinweise",
+"tunnels et péages": "Tunnel und Maut",
+"altitudes": "Höhenangaben",
+"cols et fermetures": "Pässe und Sperrungen",
 "Recherche de la meilleure route…": "Beste Route wird gesucht…",
 "Trajet ajusté. Les autres itinéraires suivent.": "Strecke angepasst. Die anderen Routen folgen.",
 "Départ : votre position.": "Start: Ihr Standort.",
@@ -2085,6 +2099,13 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Symbole: Tabler Icons (MIT-Lizenz). Karten: OpenFreeMap, Daten © OpenStreetMap-Mitwirkende. Berechnung: Valhalla."
 },
 "es": {
+"Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.": "Calculando: {x}. La impresión y las exportaciones se activan al terminar.",
+"Il manquera dans vos fichiers : {x}.": "En tus archivos faltará: {x}.",
+"itinéraire": "itinerario",
+"virages": "giros",
+"tunnels et péages": "túneles y peajes",
+"altitudes": "altitudes",
+"cols et fermetures": "puertos y cierres",
 "Recherche de la meilleure route…": "Buscando la mejor ruta…",
 "Trajet ajusté. Les autres itinéraires suivent.": "Ruta ajustada. Las demás rutas llegan enseguida.",
 "Départ : votre position.": "Salida: su posición.",
@@ -3127,6 +3148,13 @@ window.I18N={
 "Icônes : Tabler Icons (licence MIT). Cartes : OpenFreeMap, données © contributeurs OpenStreetMap. Calcul : Valhalla.": "Iconos: Tabler Icons (licencia MIT). Mapas: OpenFreeMap, datos © colaboradores de OpenStreetMap. Cálculo: Valhalla."
 },
 "it": {
+"Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.": "Calcolo in corso: {x}. Stampa ed esportazioni si sbloccano alla fine.",
+"Il manquera dans vos fichiers : {x}.": "Nei tuoi file mancherà: {x}.",
+"itinéraire": "percorso",
+"virages": "svolte",
+"tunnels et péages": "gallerie e pedaggi",
+"altitudes": "altitudini",
+"cols et fermetures": "passi e chiusure",
 "Recherche de la meilleure route…": "Ricerca della strada migliore…",
 "Trajet ajusté. Les autres itinéraires suivent.": "Percorso adattato. Seguono gli altri itinerari.",
 "Départ : votre position.": "Partenza: la Sua posizione.",

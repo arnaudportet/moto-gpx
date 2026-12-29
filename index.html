@@ -677,6 +677,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
   <label class="chk"><input type="checkbox" id="g-wpt" checked>Étapes en points d'intérêt</label>
   </div>
   <div id="g-status"></div>
+  <div id="g-wait" role="status"></div>
   <div class="btns">
    <button class="pri" data-ic="share" id="share">Partager le fichier</button>
    <div class="row"><button data-ic="download" id="dl">Télécharger</button><button data-ic="copy" id="copy">Copier</button></div>
@@ -740,7 +741,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.20.0';
+const APP_VERSION='1.21.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -951,7 +952,7 @@ function tab(id,open=true){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==id);
  if(open&&mob()&&(sheet==='peek'||sheet==='mini'))setSheet('half');
- if(id==='t-gpx')renderGpxInfo();
+ if(id==='t-gpx'){renderGpxInfo();setTimeout(expPaint)}
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 
@@ -2024,7 +2025,10 @@ function loadLast(){
 }
 
 // ---------- analyse d'une route par trace_attributes
-async function analyze(v){
+// analyses en cours, comptées : un export attend la fin (voir expPend)
+const ANRUN=new WeakMap();
+async function analyze(v){ANRUN.set(v,(ANRUN.get(v)||0)+1);try{return await analyze1(v)}finally{ANRUN.set(v,ANRUN.get(v)-1)}}
+async function analyze1(v){
  if(v.imported&&v.gd!==1){if(!GUIDE.has(v))GUIDE.set(v,guide(v).finally(()=>GUIDE.delete(v)));await GUIDE.get(v)}
  // le serveur public refuse plus de 200 km par requête : tronçons d'au plus 3500 points et 180 km.
  // Solution temporaire : avec un Valhalla auto-hébergé (mise en ligne pour un public plus large), la limite sera relevée.
@@ -2926,7 +2930,33 @@ function kml(){
 }
 const isKml=()=>S.fmt==='kml',mime=()=>isKml()?'application/vnd.google-earth.kml+xml':'application/gpx+xml';
 const fname=()=>(S.name||'parcours').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_')+(isKml()?'.kml':'.gpx');
-function ready(){const st=$('g-status');if(sel<0||!variants[sel]){st.innerHTML='<p class="status err">'+tx('Calculez d’abord un itinéraire (onglet Itinéraire).')+'</p>';return false}st.innerHTML='';return true}
+// ---------- pas d'export ni d'impression pendant un calcul : le fichier serait incomplet (altitudes, cols, fermetures, virages)
+// ce qui se calcule encore pour l'itinéraire choisi, sinon '' ; run : relance ce qui manque et que rien n'est en train de chercher
+let expIdle=0;
+function expPend(run){
+ const v=variants[sel];if(busy||bg||hold)return'itinéraire';if(!v)return'';
+ if(GUIDE.has(v))return'virages';if(ANRUN.get(v))return'tunnels et péages';
+ if(stale)return'';
+ if(!v.an&&!v.anErr&&!v.far){if(run&&++expIdle>3){expIdle=0;reAn(v)}return'tunnels et péages'}
+ expIdle=0;if(!v.an)return'';
+ const p=!v.el&&!v.elErr?'altitudes':!v.osm&&!v.osmErr?'cols et fermetures':'';
+ if(p&&run&&!DETRUN.has(v))detLoad();
+ return p}
+// ce qui manquera au fichier parce qu'un service n'a pas répondu, ou parce que le trajet est trop long pour être analysé
+const expMiss=v=>!v||stale?[]:[v.imported&&v.gd!==1&&'virages',!v.an&&'tunnels et péages',!v.el&&'altitudes',!v.osm&&'cols et fermetures'].filter(Boolean);
+const EXPB=['share','dl','copy','rbk','rbcsv','shl'];let expKey=null;
+function expPaint(){
+ if($('t-gpx').hidden||document.hidden)return;
+ const p=expPend(true),v=variants[sel],m=p?[]:expMiss(v),again=m.length&&!v.far,key=p+'|'+m+'|'+again;
+ EXPB.forEach(k=>$(k).disabled=!!p);if(key===expKey)return;expKey=key;
+ $('g-wait').innerHTML=p?`<p class="status">${esc(tx('Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.',{x:tx(p)}))}</p>`
+  :m.length?`<p class="status">${esc(tx('Il manquera dans vos fichiers : {x}.',{x:m.map(k=>tx(k)).join(', ')}))}</p>${again?`<button type="button" id="g-again">${tx('Réessayer')}</button>`:''}`:'';
+ if($('g-again'))$('g-again').onclick=()=>{v.elErr=v.osmErr=null;if(!v.an||v.imported&&v.gd!==1){v.an=v.anErr=null;reAn(v)}else detLoad();expPaint()}}
+// le calcul a beaucoup de points de départ et d'arrêt : on regarde son état, seulement quand l'onglet GPX est ouvert
+setInterval(expPaint,400);
+// dernier contrôle au toucher
+function expBlock(){const p=expPend();if(p){expPaint();toast(tx('Calcul en cours : {x}. L’impression et les exports se débloquent à la fin.',{x:tx(p)}),3500)}return!!p}
+function ready(){if(expBlock())return false;const st=$('g-status');if(sel<0||!variants[sel]){st.innerHTML='<p class="status err">'+tx('Calculez d’abord un itinéraire (onglet Itinéraire).')+'</p>';return false}st.innerHTML='';return true}
 function msg(t){$('g-status').innerHTML=`<p class="status">${esc(t)}</p>`}
 $('dl').onclick=()=>{if(!ready())return;const u=URL.createObjectURL(new Blob([gpx()],{type:mime()}));const a=document.createElement('a');a.href=u;a.download=fname();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 $('share').onclick=async()=>{if(!ready())return;const f=new File([gpx()],fname(),{type:mime()});
@@ -3015,6 +3045,7 @@ function rbPages(h,max,end){
  out.push([a,h.length]);return out;
 }
 async function roadbook(){
+ if(expBlock())return;
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return}
  const rows=rbRows(v),sc=sched(),W=S.wps,n=W.length,tot=rows.tot;
  const km=m=>(m/1000).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3054,6 +3085,8 @@ async function roadbook(){
  const old=document.title;document.title=(S.name||'Bikap GPX')+' – roadbook';
  const off=()=>{document.body.classList.remove('rb-on');document.title=old;window.removeEventListener('afterprint',off)};
  window.addEventListener('afterprint',off);
+ // la carte et le logo doivent être chargés, sinon ils manquent à l'impression (Edge) ; 4 s au plus
+ await Promise.race([Promise.all([...rb.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
  setTimeout(()=>{window.print();setTimeout(off,60000)},150);
 }
 // lignes du roadbook : manœuvres, étapes et points d'attention, triés par distance
@@ -3117,6 +3150,7 @@ function tulip(r,rb){// rb : pastilles et ronds-points agrandis, pour les petite
 }
 // feuille de route CSV (mêmes colonnes que les planificateurs courants)
 function rbCsv(){
+ if(expBlock())return;
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return}
  const all=rbRows(v),rate=v.dur/Math.max(1,all.tot),rows=all.filter(r=>r.k!=='info');let pv=0;rows.forEach(r=>{r.part=Math.max(0,r.m-pv);pv=r.m});const km=m=>(m/1000).toFixed(2),hm=t=>{t=Math.round(t/60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},q=x=>'"'+String(x).replace(/"/g,'""')+'"';
  const sym=r=>r.k==='wp'?(r.first?'⚐':r.last?'⚑':'●'):r.type===26?'⓪①②③④⑤⑥⑦⑧⑨'[Math.min(9,r.x||0)]:r.rel>150||r.rel<-150?'↶':r.rel>100?'↘':r.rel>45?'→':r.rel>15?'↗':r.rel<-100?'↙':r.rel<-45?'←':r.rel<-15?'↖':'↑';
@@ -3133,6 +3167,7 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 const shareUrl=id=>location.origin+location.pathname+'?p='+encodeURIComponent(id);
 const fileUrl=id=>new URL('api/share/'+encodeURIComponent(id)+'/gpx',location.href).href;
 async function makeShare(){
+ if(expBlock())return null;
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return null}
  if(!acct){toast(tx('Connectez-vous dans l’onglet Favoris pour créer un lien de partage.'),4500);return null}
  const route={name:(S.name||tx('Parcours')).trim(),date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)};

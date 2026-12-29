@@ -4,6 +4,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.21.0] — 2026-12-29
+
+### Modifié
+- Onglet GPX : impression, exports, copie et lien de partage sont grisés tant qu'un calcul est en cours. Une ligne dit ce qui se calcule encore, et les boutons se réactivent seuls à la fin.
+- Si un service ne répond pas, les boutons se réactivent et l'app dit ce qui manquera dans les fichiers, avec un bouton « Réessayer ».
+
+### Corrigé
+- Roadbook (PDF) : l'impression attend le chargement de la carte et du logo, qui pouvait manquer sur Edge.
+
 ## [1.20.0] — 2026-12-29
 
 ### Modifié
