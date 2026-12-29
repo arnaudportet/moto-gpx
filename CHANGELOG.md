@@ -4,6 +4,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.19.0] — 2026-12-29
+
+### Modifié
+- Un tracé importé garde toujours sa route d'origine et reste dans la liste, même quand on cherche des variantes, qu'on en choisit une autre, qu'on change un réglage ou qu'on recharge la page.
+- Étape ajoutée ou déplacée sur un tracé importé : seule la zone autour d'elle est refaite, plus courte qu'avant. Posée sur le trait, elle ne change rien. Les autres étapes ne déplacent plus le tracé.
+- Étape retirée d'un tracé importé : le tracé d'origine revient à cet endroit, au lieu d'un nouveau calcul entre les deux étapes voisines.
+- Tracé importé : inverser le sens, ajouter le retour, retirer ou remplacer le départ ou l'arrivée garde la route du fichier.
+- Itinéraire, « Potentiellement fermé » : trois fermetures visibles, les autres en faisant défiler. Toucher une fermeture la montre sur la carte.
+
+### Corrigé
+- Le nom d'un itinéraire (« Tracé importé », « Sinueux »…) suit la langue de l'app, y compris pour un parcours enregistré ou partagé dans une autre langue.
+
 ## [1.17.0] — 2026-12-27
 
 ### Ajouté
