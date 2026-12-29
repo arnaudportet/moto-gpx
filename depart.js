@@ -49,9 +49,9 @@ function say(cond,tx,loc){
  return o;
 }
 // avertissements regroupés : le même (même genre, même condition) qui reprend un peu plus loin ne fait qu'un.
-// Fermetures : 10 km au plus entre deux morceaux ; le reste : 2 km. Frontières et autonomie restent telles quelles.
+// Fermetures : 10 km au plus entre deux morceaux ; le reste : 2 km, frontières comprises (la carte y compte souvent plusieurs passages). L'autonomie reste telle quelle.
 // Entrée triée ou non : {k,m0,m1,label,raw,cond} ; sortie : m0, m1, n morceaux, len = longueur réellement signalée, parts, names
-const NEAR={closed:10000,border:-1,fuel:-1};
+const NEAR={closed:10000,fuel:-1};
 function group(items){
  const out=[],open=new Map();
  for(const x of[...items].sort((a,b)=>a.m0-b.m0)){
