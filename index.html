@@ -132,11 +132,10 @@ body.calc-busy :is(#sform,#add-mode,#undo,#redo,#card),body.calc-busy .pane:not(
 #sres span{font-size:13px;color:var(--mute)}
 /* étapes */
 ol#wps{list-style:none;margin:0;padding:0}
-.deprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--soft)}
-.deprow label{font-weight:700;font-size:15px}
-.deprow input{min-height:40px;font-size:17px;padding:4px 8px;border-radius:10px;width:auto}
-.deprow .note{margin:0;flex-basis:100%}
-.deprow.need{outline:2px solid #F29A2E}
+.deprow{margin:0 0 8px}.deprow .ckb.no b{font-weight:500;color:var(--mute)}
+.deprow .note{margin:0;grid-column:1/-1}
+.deprow.need .ckb.no:has(#dep){outline:2px solid #F29A2E}
+#det .shut{color:light-dark(#C22A1F,#ffb4ad);font-weight:700}
 #wps .wn{display:grid;min-width:0}
 #wps small.eta{font-size:12px;color:var(--mute);padding-left:2px}
 .tlab{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;padding:2px 8px;border-radius:8px;border:2px solid #C96F06;background:light-dark(#fff,#1d2a36);color:light-dark(#1d2a36,#fff);font:14px/1.3 system-ui;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;pointer-events:none}
@@ -610,7 +609,7 @@ body.ride #b3{z-index:7;left:10px;right:10px;width:auto;max-width:640px;top:var(
  </section>
  <section class="pane" id="t-wp">
   <div class="seg" id="mode" style="--n:2"><button type="button" data-ic="route" data-v="trip" aria-pressed="true">Trajet</button><button type="button" data-ic="repeat" data-v="loop" aria-pressed="false">Boucle</button></div>
-  <div class="deprow" id="deprow"><label for="dep">Heure de départ</label><input type="time" id="dep" step="300"><span class="note" id="dep-hint">Indiquez-la pour voir l’heure à chaque étape et à l’arrivée.</span></div>
+  <div class="ckw deprow" id="deprow"><label class="ckb"><small>Jour</small><b id="day-t"></b><span class="ckp"></span><input type="date" id="day" aria-label="Jour du départ"></label><label class="ckb"><small>Heure</small><b id="dep-t"></b><span class="ckp"></span><input type="time" id="dep" step="300" aria-label="Heure de départ"></label><span class="note" id="dep-hint">Choisissez-les pour voir l’heure à chaque étape et les fermetures au moment de votre passage.</span></div>
   <ol id="wps"></ol>
   <div id="lp" hidden>
    <h2>Départ</h2><select id="lp-from" aria-label="Départ de la boucle"></select>
@@ -745,7 +744,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.24.0';
+const APP_VERSION='1.25.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -1151,6 +1150,16 @@ function sched(){
  const at=m=>{let k=0;while(k<n-1&&pos[k+1]<=m)k++;const w=wp[k];return{t:w.dep+(m-pos[k])*rate,day:k<n-1&&W[k].kind==='night'&&k>0?w.day+1:w.day}};
  return{wp,at,days:day};
 }
+// jour du départ (S.day), le même dans Étapes et dans « Avant de partir » ; un jour passé ne sert plus
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ckDay=()=>S.day&&S.day>=ymd(new Date())?S.day:'';
+const dayTx=x=>new Date(x+'T12:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
+function dayUI(){const d=ckDay();$('day').min=ymd(new Date());$('day').value=d;$('day-t').textContent=d?dayTx(d):tx('À choisir');$('dep-t').textContent=S.dep||tx('À choisir');
+ $('day').parentNode.classList.toggle('no',!d);$('dep').parentNode.classList.toggle('no',!S.dep);$('dep-hint').hidden=!!(d&&S.dep)}
+function setDay(x){x=x&&x>=ymd(new Date())?x:'';if(x!==(S.day||'')){mark(tx('jour de départ'));S.day=x;save()}updDays()}
+// les fermetures dépendent du moment du passage : liste et carte redessinées dès que ce moment change
+let shutSig='';
+function shutRe(){const v=variants[sel];if(!v)return;const k=ckDay()&&ckDay()+detItems(v).filter(x=>x.k==='closed').map(x=>[x.m0,x.st.s,+x.st.t]).join();if(k!==shutSig){shutSig=k;renderDet();drawDet()}}
 const dayTag=d=>d>1?' · '+tx('J{n}',{n:d}):'';
 const tlabT=(t,d)=>(d?`<small>${tx('J{n}',{n:d})}</small> `:'')+`<b>${clock(t)}</b>`;
 // deuxième ligne (départ du lendemain) : sur toutes les fins de journée visibles, ou sur aucune si deux drapeaux sont trop près à l'écran
@@ -1167,7 +1176,7 @@ function updDays(){
  const s=sched(),n=S.wps.length;
  // une heure par drapeau ; fin de journée : aussi l'heure de départ du lendemain, montrée par tlabFit quand la place suffit
  document.querySelectorAll('.tlab[data-i]').forEach(e=>{const i=+e.dataset.i,w=s&&s.wp[i];e.innerHTML=!w?'':i===0?tlabT(w.dep):tlabT(w.arr,s.days>1&&w.day)+(i<n-1?`<span class="nx"><small>${tx('J{n} départ {h}',{n:w.day+1,h:clock(w.dep)})}</small></span>`:'')});tlabFit();
- $('deprow').classList.toggle('need',!S.dep&&n>=2);$('dep-hint').hidden=!!S.dep;
+ $('deprow').classList.toggle('need',!S.dep&&n>=2);dayUI();shutRe();
 }
 // entre deux étapes : distance, durée et style du tronçon
 function legRow(i){const st=legSt(i);return`<li class="lg${st?' own':''}"><span class="lk" data-leg="${i}"></span><select data-st="${i}" aria-label="${tx('Style du tronçon jusqu’à « {a} »',{a:esc(S.wps[i].name)})}"><option value="">${tx('Comme le trajet')}</option>${Object.entries(LST).map(([k,o])=>`<option value="${k}"${k===st?' selected':''}>${o[1]()}</option>`).join('')}</select></li>`}
@@ -1296,7 +1305,7 @@ const UND=[],RED=[];
 function shot(label){
  const M=new Map(),A=new Map(),cw=w=>{if(!M.has(w))M.set(w,{...w,...(w.plan?{plan:{...w.plan}}:{})});return M.get(w)},ca=a=>{if(!a)return a;if(!A.has(a))A.set(a,a.map(cw));return A.get(a)};
  const V=new Map(variants.map(v=>[v,{...v,wps:ca(v.wps),legsEnd:[...(v.legsEnd||[])],redo:v.redo?[...v.redo]:null,back:v.back?[...v.back]:null,mv:v.mv?v.mv.map(cw):null}]));
- return{label,pk:planKey,k:JSON.stringify([S.dep,S.crit,S.avoid,S.opts,S.name,S.nameManual,S.aiPrev]),wps:ca(S.wps),vs:[...V.values()],imp:V.get(imported)||null,sel,picked,stale,part:part||bg};
+ return{label,pk:planKey,k:JSON.stringify([S.dep,S.crit,S.avoid,S.opts,S.name,S.nameManual,S.aiPrev,S.day]),wps:ca(S.wps),vs:[...V.values()],imp:V.get(imported)||null,sel,picked,stale,part:part||bg};
 }
 // deux photos identiques pour le motard : rien à annuler entre les deux
 const shotKey=x=>x.k.replace(/"[^"]*km",(true|false)/,'')+JSON.stringify([x.wps.map(w=>[w.lat,w.lon,w.kind,w.dep,w.st]),x.vs.map(v=>[v.dist,v.pts.length]),x.sel]);
@@ -1306,7 +1315,7 @@ function undo(from=UND,to=RED){
  if(busy||aiBusy||viewOnly)return;
  stopBg();clearTimeout(adjT);const now=shot(''),nk=shotKey(now);let x;while((x=from.pop())&&shotKey(x)===nk);if(!x)return undoUI();
  now.label=x.label;to.push(now);closeCard();
- [S.dep,S.crit,S.avoid,S.opts,S.name,S.nameManual,S.aiPrev]=JSON.parse(x.k).map(v=>v??undefined);if(!S.aiPrev)delete S.aiPrev;S.dep=S.dep||'';
+ [S.dep,S.crit,S.avoid,S.opts,S.name,S.nameManual,S.aiPrev,S.day]=JSON.parse(x.k).map(v=>v??undefined);S.day=S.day||'';if(!S.aiPrev)delete S.aiPrev;S.dep=S.dep||'';
  S.wps=x.wps;planKey=x.pk;variants=x.vs;imported=x.imp;sel=x.sel;picked=x.picked;stale=x.stale;part=x.part;if(detMk){detMk.remove();detMk=null}
  save();if(S.wps.length<2)try{localStorage.removeItem(LAST)}catch(e){}else saveLast();
  $('g-name').value=S.name||'';optUI();renderWps();renderVars();drawVars();renderGpxInfo();$('rt-status').innerHTML='';peek();undoUI();
@@ -1651,6 +1660,7 @@ function seg(id,key,after){
 seg('crit','crit',()=>{picked=false;if(variants.length){scoreAll();renderVars();drawVars();saveLast()}setUI();needCalc()});
 seg('dens','dens',renderGpxInfo);
 $('dep').value=S.dep||'';$('dep').onchange=()=>{mark(tx('heure de départ'));S.dep=$('dep').value;save();renderWps();if(variants.length)renderDet()};
+$('day').onchange=()=>setDay($('day').value);
 // format d'export : un menu par usage, sans nom d'appareil
 const FMTS={gps:'GPS moto récent : étapes, points de forme aux carrefours et trace exacte. Le GPS suit le tracé sans recalculer.',simple:'GPX simple : la trace exacte et les étapes, sans extensions. Pour les applis de navigation et les GPS qui refusent les points de forme.',old:'Ancien GPS : une route GPX de 50 points au plus (étapes et points répartis), sans extensions.',kml:'KML : pour regarder le parcours dans un globe virtuel ou le partager. Ne sert pas à la navigation.'};
 function fmtUI(){$('fmt-note').textContent=tx(FMTS[S.fmt]||FMTS.gps);$('gps-opts').hidden=S.fmt!=='gps'}
@@ -2238,14 +2248,14 @@ function poiLegend(v){
  const n=kinds.length+(guide?1:0)+ps.length+dk.length;
  return`<details${legOpen?' open':''}><summary>${tx('POI')} (${n})</summary>`+kinds.map(k=>`<div>${k.night?`<span style="display:grid;place-items:center;width:22px">${nightSvg(22)}</span>`:`<span class="dot"${kdBg(k)}>${ico(k.ic)}</span>`}<span>${k.t}</span></div>`).join('')+(guide?`<div><span class="dot n">1</span><span>${tx('Étape de guidage')}</span></div>`:'')
   +ps.map(p=>`<div><span class="dot c">${ico('mountain')}</span><span>${esc(p.name)}${p.ele?' '+p.ele+' m':''} <small>· km ${Math.round(p.m/1000)}</small></span></div>`).join('')
-  +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${tx(FEAT[k].t)}</span></div>`).join('')+'</details>';
+  +dk.map(k=>`<div><span class="dot" style="background:${FEAT[k].c};color:#fff">${ico(FEAT[k].ic)}</span><span>${featT(k,detItems(v).filter(x=>x.k===k))}</span></div>`).join('')+'</details>';
 }
 function legend(){
  const L=$('legend'),v=variants[sel],pay=mapOK&&S.base==='pay'?[tx('Route sinueuse'),tx('Route très sinueuse')].map((t,i)=>`<div><i style="height:7px;background:${Paysage.COL[i]}"></i><span>${t}</span></div>`).join(''):'';
  if(!variants.length&&!pay){L.hidden=true;return}
  L.hidden=false;
  const M=mob(),lo=legOpen;if(M)legOpen=true;
- L.innerHTML=!v?pay:`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${tx(FEAT[k].t)}</span></div>`).join('')+pay+poiLegend(v);
+ L.innerHTML=!v?pay:`<div><i style="height:7px;background:${v.col}"></i><span>${tx('Choisie :')} ${esc(v.name)}</span></div>`+(variants.length>1?`<div><i style="height:4px;background:linear-gradient(90deg,${variants.filter((x,i)=>i!==sel).slice(0,4).map(x=>x.col).join(',')||'#999'})"></i><span>${tx('Autres variantes (couleur de la liste)')}</span></div>`:'')+(v.an?.towns?.some(t=>t.bad)?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#E33024 0 5px,transparent 5px 9px)"></i><span>${tx('Ville pénible : feux, carrefours')}</span></div>`:'')+(v.twiceKm?`<div><i style="height:4px;background:repeating-linear-gradient(90deg,#F29A2E 0 5px,transparent 5px 9px)"></i><span>${tx('Route parcourue deux fois')}</span></div>`:'')+[...new Set(detItems(v).map(x=>x.k))].filter(k=>k!=='border'&&k!=='toll').map(k=>`<div><i style="height:5px;background:${FEAT[k].c}"></i><span>${featT(k,detItems(v).filter(x=>x.k===k))}</span></div>`).join('')+pay+poiLegend(v);
  if(M){legOpen=lo;const n=(L.querySelector('details summary')?.textContent.match(/\((\d+)\)/)||[])[1];
   // smartphone : toute la légende tient dans une pastille repliée ; elle et le dénivelé ne s'ouvrent pas en même temps
   L.innerHTML=`<details class="mleg"${mlegOpen?' open':''}><summary>${ico('map-pins')} ${tx('Légende')}${n?` · ${tx('POI')} ${n}`:''}</summary>${L.innerHTML}</details>`;
@@ -2284,9 +2294,6 @@ async function fuelChunk(pts,ctx){
 }
 // ---------- contrôle avant départ : cols et routes, météo, revêtement, autonomie, arrivée de nuit, à la date et à l'heure du passage (règles dans depart.js)
 let ckOn=false,ckW=null;
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-// un jour passé ne sert plus : on revient à « aujourd'hui »
-const ckDay=()=>S.day&&S.day>=ymd(new Date())?S.day:'';
 // heure de passage à m mètres du départ ; si l'heure prévue est déjà passée aujourd'hui, on part maintenant
 function ckClock(v){
  const old=S.dep;let sc;S.dep=old||'09:00';try{sc=sched()}finally{S.dep=old}
@@ -2318,8 +2325,8 @@ function ckRows(v,K){
  // cols et routes
  {const L=[],o=v.osm;if(o){
    for(const x of detGroups(v).filter(x=>x.k==='closed')){// chaque morceau est vérifié à son heure de passage ; seuls ceux qui posent question comptent
-    const P=x.parts.map(y=>({y,h:y.raw==null?null:Depart.holds(y.raw,K.at(y.m0))})),h=P.some(p=>p.h),q=P.filter(p=>h?p.h:p.h===null).map(p=>p.y);if(!q.length)continue;
-    const m0=q[0].m0,m1=Math.max(...q.map(y=>y.m1));L.push({lv:h?'bad':'warn',t:(x.label||tx('Route sans nom'))+' : '+(h?tx('fermée à cette date'):tx('peut être fermée')+'. '+condSay(x).join(' ')),m0,m1,s:kmSpan({m0,m1})+' · '+ckWhen(K.at(m0),t0)})}
+    const P=x.parts.map(y=>({y,h:y.raw==null?null:{shut:true,open:false}[Depart.during(y.raw,K.at(y.m0),K.at(y.m1)).s]??null})),h=P.some(p=>p.h),q=P.filter(p=>h?p.h:p.h===null).map(p=>p.y);if(!q.length)continue;
+    const m0=q[0].m0,m1=Math.max(...q.map(y=>y.m1));L.push({lv:h?'bad':'warn',t:(x.label||tx('Route sans nom'))+' : '+(h?tx('fermée à cette date'):tx('peut être fermée')+'. '+condAll(x).join(' ')),m0,m1,s:kmSpan({m0,m1})+' · '+ckWhen(K.at(m0),t0)})}
    for(const p of o.pass)if(Depart.winterPass(p.ele,K.at(p.m))&&!L.some(x=>p.m>x.m0-3000&&p.m<x.m1+3000))L.push({lv:'warn',t:p.name+' ('+p.ele+' m) : '+tx('souvent fermé en cette saison'),m0:p.m,m1:p.m})}
   R.push({ic:'mountain',t:'Cols et routes',L:L.sort((a,b)=>a.m0-b.m0),wait:!o&&!v.osmErr,err:!o&&v.osmErr,ok:tx('Aucune fermeture connue à cette date.')})}
  // météo
@@ -2345,10 +2352,10 @@ function ckRows(v,K){
  return R;
 }
 function ckDate(){
- const d=$('ck-day').value,x=d?new Date(d+'T12:00'):new Date();$('ck-day-t').textContent=x.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});$('ck-dep-t').textContent=$('ck-dep').value}
+ $('ck-day-t').textContent=dayTx($('ck-day').value||ymd(new Date()));$('ck-dep-t').textContent=$('ck-dep').value}
 document.querySelectorAll('.ckp').forEach(e=>e.outerHTML=ico('pencil'));
 // ordinateur : un clic n'importe où sur le bouton ouvre le calendrier ou l'horloge
-['ck-day','ck-dep'].forEach(k=>$(k).addEventListener('click',e=>{try{e.target.showPicker()}catch(x){}}));
+['ck-day','ck-dep','day','dep'].forEach(k=>$(k).addEventListener('click',e=>{try{e.target.showPicker()}catch(x){}}));
 function ckPaint(){
  const v=variants[sel];if(!ckOn||!v)return;ckDate();const K=ckClock(v);ckWeather(v,K);const R=ckRows(v,K),n=R.reduce((a,r)=>a+r.L.length,0),un=R.some(r=>!r.opt&&(r.err||r.ask)),wt=R.some(r=>r.wait);
  $('ck-sum').textContent=wt?tx('Contrôle en cours…'):n?tx(n>1?'{n} points à regarder':'Un point à regarder',{n}):un?tx('Contrôle incomplet'):tx('Rien à signaler, bonne route');
@@ -2360,7 +2367,7 @@ function ckPaint(){
 }
 function ckOpen(){ckOn=true;const t=ymd(new Date());$('ck').innerHTML='';$('ck-day').min=t;$('ck-day').value=ckDay()||t;$('ck-dep').value=S.dep||'09:00';const v=variants[sel];if(v&&v.imported&&v.gd!==1&&!GUIDE.has(v))analyze(v).then(()=>{if(ckOn)ckPaint()});ckPaint();detLoad()}
 function ckClose(){ckOn=false}
-$('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';if(!x)$('ck-day').value=ymd(new Date());save();ckPaint();renderDet();drawDet()};
+$('ck-day').onchange=()=>{const x=$('ck-day').value;if(!x)$('ck-day').value=ymd(new Date());setDay(x);ckPaint()};
 $('ck-dep').onchange=()=>{if(!$('ck-dep').value){$('ck-dep').value=S.dep||'09:00';return}$('dep').value=$('ck-dep').value;$('dep').onchange();ckPaint()};
 $('ck').onclick=e=>{const b=e.target.closest('button'),v=variants[sel];if(!b||!v)return;
  if(b.dataset.more){b.closest('.ckr').classList.add('all');return ckPaint()}
@@ -2569,10 +2576,13 @@ function cum(v){let c=CUM.get(v);if(c&&c.length===v.pts.length)return c;c=[0];fo
 function ptAt(v,m){const c=cum(v);let lo=0,hi=c.length-1;while(hi-lo>1){const k=(lo+hi)>>1;if(c[k]<m)lo=k;else hi=k}const a=v.pts[lo],b=v.pts[hi],t=c[hi]>c[lo]?(m-c[lo])/(c[hi]-c[lo]):0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 const fmtLen=m=>m>=1000?(m/1000).toLocaleString(LOC,{maximumFractionDigits:m>=10000?0:1})+' km':Math.round(m)+' m';
 // tous les tronçons signalés, en mètres depuis le départ
+// fermetures : dès que le jour du départ est choisi, seules restent celles qui comptent au moment du passage (st, voir Depart.during)
 function detItems(v){
  const c=cum(v),out=[];
  (v.an?.feat||[]).forEach(f=>out.push({k:f.k,m0:c[f.b]||0,m1:c[f.e]||0}));
- {const d=ckDay()?new Date(ckDay()+'T00:00'):new Date();(v.osm?.closed||[]).forEach(f=>{if(f.raw==null||!Depart.expired(f.raw,d))out.push({k:'closed',...f})})}
+ const cl=v.osm?.closed||[];
+ if(cl.length&&ckDay()&&v===variants[sel]){const K=ckClock(v);cl.forEach(f=>{const t=K.at(f.m0),st=f.raw==null?{s:'maybe',hrs:[]}:Depart.during(f.raw,t,K.at(f.m1),!!S.dep);if(st.s!=='open'||st.hrs.length)out.push({k:'closed',...f,st:{...st,t}})})}
+ else{const d=new Date();cl.forEach(f=>{if(f.raw==null||!Depart.expired(f.raw,d))out.push({k:'closed',...f})})}
  (v.osm?.ford||[]).forEach(f=>out.push({k:'ford',...f}));
  (fuelPlan(v)?.risk||[]).forEach(f=>out.push(f));
  return out.sort((a,b)=>a.m0-b.m0);
@@ -2580,7 +2590,16 @@ function detItems(v){
 // les mêmes, regroupés pour l'affichage (règle dans depart.js) : une seule ligne quand un avertissement se répète ou continue
 const detGroups=v=>Depart.group(detItems(v));
 const kmSpan=x=>{const a=Math.round(x.m0/1000),b=Math.round(x.m1/1000);return a===b?'km '+a:tx('km {a} à {b}',{a,b})};
-const condSay=x=>x.raw==null?[x.cond]:Depart.say(x.raw,tx,LOC);
+const condAll=x=>x.raw==null?[x.cond]:Depart.say(x.raw,tx,LOC);
+// état d'une fermeture (ou de plusieurs) au moment du passage : le plus grave ; null tant que le jour n'est pas choisi
+const stOf=L=>{const P=L.flatMap(x=>x.parts||[x]).map(x=>x.st).filter(Boolean);return['shut','maybe','open'].map(s=>P.find(p=>p.s===s)).find(Boolean)||null};
+function condSay(x){
+ const st=stOf([x]);if(!st)return condAll(x);
+ const j=dayTx(ymd(st.t)),d=S.dep?tx('{d} vers {h}',{d:j,h:st.t.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}):j,h=st.hrs.length?[tx('Fermée ce jour-là : {x}.',{x:st.hrs.join(', ')})]:[];
+ if(st.s==='open')return[tx(S.dep?'Ouverte à votre passage, {d}.':'Votre passage : {d}.',{d}),...h];
+ return[tx(st.s==='shut'?'Fermée à votre passage, {d}.':'À vérifier pour votre passage, {d}.',{d}),...(h.length&&st.s==='shut'?h:condAll(x))];
+}
+const featT=(k,L)=>{const st=k==='closed'&&stOf(L);return tx(st?{shut:'Fermé à votre passage',maybe:FEAT.closed.t,open:'Fermé à certaines heures'}[st.s]:FEAT[k].t)};
 // altitudes : le tracé rééchantillonné (3000 points au plus) est envoyé au service d'altitude de Valhalla
 async function elev(v){
  const step=Math.max(100,v.dist*1000/3000),r=resample(v.pts,step);
@@ -2671,10 +2690,11 @@ function renderDet(){
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
   const len=xs.reduce((a,x)=>a+x.len,0),cnt=xs.reduce((a,x)=>a+x.n,0),roads=new Set(xs.map((x,i)=>x.label||i)).size;
   const val=k==='closed'?tx(roads>1?'{n} routes':'{n} route',{n:roads}):k==='tunnel'&&cnt>1?`<small>${tx('{n} tunnels',{n:cnt})}${xs.length<cnt?', '+tx(xs.length>1?'{n} endroits':'{n} endroit',{n:xs.length}):''}</small>`:k==='border'||(k==='ford'&&len<1)?(xs.length>1?xs.length+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
-  const sub=k==='closed'?`<ul class="dlist">${xs.map((x,i)=>`<li><button type="button" data-k="${k}" data-n="${i}"><b>${x.label?esc(x.label)+' · ':''}${kmSpan(x)}</b>${condSay(x).map(t=>`<span>${esc(t)}</span>`).join('')}</button></li>`).join('')}</ul>`
+  const sub=k==='closed'?`<ul class="dlist">${xs.map((x,i)=>`<li><button type="button" data-k="${k}" data-n="${i}"><b>${x.label?esc(x.label)+' · ':''}${kmSpan(x)}</b>${condSay(x).map((t,j)=>`<span${!j&&stOf([x])?.s==='shut'?' class="shut"':''}>${esc(t)}</span>`).join('')}</button></li>`).join('')}</ul>`
    :`<div class="dkm">${xs.map((x,i)=>`<button type="button" data-k="${k}" data-n="${i}">${kmSpan(x)}${k==='tunnel'&&x.n>1?` <small>(${x.n})</small>`:''}</button>`).join('')}</div>`;
-  const row=`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${tx(FEAT[k].t)}</span><b>${val}</b></button>`;return`<div class="dgr">${row}${sub}</div>`}).join('');
+  const row=`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${featT(k,xs)}</span><b>${val}</b></button>`;return`<div class="dgr">${row}${sub}</div>`}).join('');
  o+=rows||(v.an?`<p class="note">${tx('Ni tunnel, ni péage, ni route non goudronnée sur ce tracé.')}</p>`:'');
+ if(v.osm?.closed?.length&&ckDay()&&!it.some(x=>x.k==='closed'))o+=`<p class="note">${ico('circle-check')} ${tx('Aucune fermeture connue à votre passage.')}</p>`;
  o+=wait;
  if(v.an&&!v.osm)o+=`<p class="note">${v.osmErr?tx('Fermetures possibles non vérifiées ({e}).',{e:esc(v.osmErr)}):tx('Recherche des fermetures possibles dans OpenStreetMap…')}</p>`;
  const fb=$('fuelbox');fb.innerHTML=fuelHtml(v);
@@ -2717,7 +2737,7 @@ function drawDet(){
  if(detMk&&!variants[sel]){detMk.remove();detMk=null}
  const s=mapOK&&map.getSource('det');if(!s)return;if(variants.length)legend();const v=variants[sel];
  detMks.forEach(m=>m.remove());detMks=[];
- if(v)detGroups(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=tx(f.t)+' · '+kmSpan(x);el.innerHTML=ico(f.ic);x=x.parts.reduce((a,y)=>y.m1-y.m0>a.m1-a.m0?y:a);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
+ if(v)detGroups(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=featT(x.k,[x])+' · '+kmSpan(x);el.innerHTML=ico(f.ic);x=x.parts.reduce((a,y)=>y.m1-y.m0>a.m1-a.m0?y:a);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
  if(v)passOn(v).slice(0,40).forEach(p=>{const el=document.createElement('div');el.className='detmk pass';el.title=p.name+(p.ele?' '+p.ele+' m':'');el.innerHTML=ico('mountain');detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,p.m)).addTo(map))});
  s.setData(fc(v?detItems(v).filter(x=>FEAT[x.k]&&x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
 }
@@ -3091,7 +3111,7 @@ function rbLegend(v){
  new Map(mid.filter(w=>KIND[w.kind]&&w.kind!=='night').map(w=>[kdOf(w).t,kdOf(w)])).forEach(k=>L.push([dot(k.c||'#DDE58A','#1d2a36','#1d2a36',ic(k.ic)),k.t]));
  if(mid.some(w=>!KIND[w.kind]))L.push([dot('#3C4F62','#fff','#1d2a36',c=>`<text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">1</text>`),tx('Étape de guidage')]);
  if(passOn(v).length)L.push([dot('#DDE58A','#1d2a36','#1d2a36',ic('mountain')),tx('Col')]);
- new Set(detItems(v).map(x=>x.k)).forEach(k=>FEAT[k]&&L.push([dot(FEAT[k].c,'#fff','#1d2a36',ic(FEAT[k].ic)),tx(FEAT[k].t)]));
+ new Set(detItems(v).map(x=>x.k)).forEach(k=>FEAT[k]&&L.push([dot(FEAT[k].c,'#fff','#1d2a36',ic(FEAT[k].ic)),featT(k,detItems(v).filter(x=>x.k===k))]));
  return L.length?`<div class="rbleg">${L.map(([s,t])=>`<span>${s}${esc(t)}</span>`).join('')}</div>`:'';
 }
 // hauteur remplie par page, en mm. A4 moins les marges = 277, mais Safari agrandit l'impression d'environ 5 % : il n'y tient que 262 mm mesurés à l'écran.
@@ -3167,7 +3187,7 @@ function rbRows(v){
   rows.push({k:'man',m:c[m.i],type:m.type,rel:nrm(b-a),x:m.x,s:m.s,d:m.d,cap:cp==null?null:Math.round((cp+360)%360),jx:(v.an?.jx||{})[m.i]?.map(h=>nrm(h-a)),i:m.i});
  });
  if(ok)W.forEach((w,k)=>rows.push({k:'wp',m:pos(k),w,wi:k,last:k===n-1,first:k===0}));
- detGroups(v).forEach(x=>{if(x.k==='fuel')return;rows.push({k:'info',m:x.m0,f:x.k,len:x.len,label:x.label,n:x.n,span:x.n>1?kmSpan(x):'',cond:x.k==='closed'?condSay(x).join(' '):''})});
+ detGroups(v).forEach(x=>{if(x.k==='fuel')return;rows.push({k:'info',m:x.m0,f:x.k,t:featT(x.k,[x]),len:x.len,label:x.label,n:x.n,span:x.n>1?kmSpan(x):'',cond:x.k==='closed'?condSay(x).join(' '):''})});
  // un col à moins de 150 m d'une étape va dans la ligne de l'étape
  (v.osm?.pass||[]).forEach(p=>{const w=rows.find(r=>r.k==='wp'&&!r.pass&&Math.abs(r.m-p.m)<150);if(w)w.pass=p;else rows.push({k:'info',m:p.m,f:'pass',label:p.name,ele:p.ele})});
  const ord={wp:0,man:1,info:2};
@@ -3185,7 +3205,7 @@ function rbText(r){
  if(r.k==='wp'){const kd=kdOf(r.w);const lab=r.first?tx('Départ'):r.last?tx('Arrivée'):kd?kd.t:tx('Étape');
   return`<b>${esc(r.w.name)}</b><span>${[lab,r.pass&&passSay(r)].filter(Boolean).join(' · ')}</span>`+(r.man?`<span>${rbMan(r.man)}</span>`:'')}
  if(r.k==='info'){if(r.f==='pass')return`<b>${esc(r.label)}</b><span>${tx('Col')}${r.ele?' · '+r.ele+' m':''}</span>`;const f=FEAT[r.f];
-  return`<b>${tx(f.t)}</b><span>${[r.span||(r.len>50?fmtLen(r.len):''),r.f==='tunnel'&&r.n>1?tx('{n} tunnels',{n:r.n}):'',esc(r.label||''),esc(r.cond||'')].filter(Boolean).join(' · ')}</span>`}
+  return`<b>${r.t||tx(f.t)}</b><span>${[r.span||(r.len>50?fmtLen(r.len):''),r.f==='tunnel'&&r.n>1?tx('{n} tunnels',{n:r.n}):'',esc(r.label||''),esc(r.cond||'')].filter(Boolean).join(' · ')}</span>`}
  return rbMan(r);
 }
 function rbMan(r){
@@ -3239,7 +3259,7 @@ async function makeShare(){
  if(expBlock())return null;
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return null}
  if(!acct){toast(tx('Connectez-vous dans l’onglet Favoris pour créer un lien de partage.'),4500);return null}
- const route={name:(S.name||tx('Parcours')).trim(),date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)};
+ const route={name:(S.name||tx('Parcours')).trim(),date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',day:ckDay(),crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)};
  try{const d=await call('share',{route,gpx:gpx(),mime:mime(),fname:fname()});return d.id}catch(e){toast(tx('Partage impossible : {e}',{e:e.message}),4500);return null}
 }
 function shareBox(id,file){
@@ -3265,7 +3285,7 @@ async function openShare(id){
 }
 $('vo-copy').onclick=()=>{
  const v=variants[sel];if(!v){toast(tx('Attendez la fin du calcul, puis copiez le parcours.'),3500);return}
- const x={name:(S.name||tx('Parcours')).trim(),date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)};
+ const x={name:(S.name||tx('Parcours')).trim(),date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',day:ckDay(),crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packV(v)};
  viewOnly=false;document.body.classList.remove('view-only');$('vobar').hidden=true;history.replaceState(null,'',location.pathname);
  const r=routes().filter(y=>y.name!==x.name);r.unshift(x);putRoutes(r);renderRoutes();
  save();saveLast();renderWps();toast(tx('Parcours « {name} » copié dans vos parcours (onglet Favoris).',{name:x.name}),4000);
@@ -3292,7 +3312,7 @@ function welcome(show){
 function openExample(i){
  const e=EXAMPLES[i];if(!e)return;welcome(false);
  viewOnly=true;document.body.classList.add('view-only');shareCur={example:true};
- S.wps=e.wps.map(w=>({...w,name:tx(w.name)}));S.dep=e.dep;S.crit=e.crit;S.name=tx(e.t);S.nameManual=true;$('dep').value=S.dep;
+ S.wps=e.wps.map(w=>({...w,name:tx(w.name)}));S.dep=e.dep;S.day='';S.crit=e.crit;S.name=tx(e.t);S.nameManual=true;$('dep').value=S.dep;
  stopBg();imported=null;variants=[];sel=-1;picked=false;
  repaint.forEach(f=>f());renderWps();renderVars();drawVars();$('g-name').value=S.name;
  $('vo-h').textContent=tx('Exemple');$('vo-name').textContent=tx(e.t);$('vobar').hidden=false;
@@ -3311,7 +3331,7 @@ const putRoutes=(r,quiet)=>{const before=routes();const put=()=>{localStorage.se
 function saveRoute(){
  const v=variants[sel];if(!v){toast("Calculez et choisissez d'abord une variante.");return}
  const name=(S.name||'Parcours').trim(),r=routes().filter(x=>x.name!==name),upd=r.length<routes().length;
- r.unshift({name,date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packLite(v)});
+ r.unshift({name,date:Date.now(),wps:S.wps.map(w=>({...w})),dep:S.dep||'',day:ckDay(),crit:S.crit,avoid:S.avoid,opts:{...S.opts},dens:S.dens,v:packLite(v)});
  if(putRoutes(r)){toast(upd?tx('Parcours « {name} » mis à jour.',{name}):tx('Parcours « {name} » enregistré. Retrouvez-le dans l’onglet Favoris.',{name}),3500);renderRoutes()}
 }
 $('save-rt').onclick=$('save-rt2').onclick=saveRoute;
@@ -3359,7 +3379,7 @@ function openRoute(x){
 // remplace le trajet affiché par x (étapes, réglages, et la variante choisie si elle est connue)
 function putTrip(x){
  stopBg();part=false;
- S.wps=wpNames(wpsOf(x.wps));S.crit=critOf(x.crit);S.avoid=avOf(x.avoid);S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;$('dep').value=S.dep||'';save();
+ S.wps=wpNames(wpsOf(x.wps));S.crit=critOf(x.crit);S.avoid=avOf(x.avoid);S.opts={...S.opts,...x.opts};S.dens=x.dens||S.dens;S.name=x.name;if(x.dep)S.dep=x.dep;S.day=x.day||'';$('dep').value=S.dep||'';save();
  planKey=planKeyNow();stale=!!x.stale;if(detMk){detMk.remove();detMk=null}variants=x.v?[unpackV(x.v)]:[];imported=variants[0]&&variants[0].imported?variants[0]:null;sel=x.v?0:-1;picked=!!x.v;
  repaint.forEach(f=>f());optBoxes();$('g-name').value=S.name||'';
  renderWps();scoreAll();renderVars();drawVars();renderGpxInfo();saveLast();
@@ -3512,14 +3532,14 @@ const devId=(()=>{let d=lget(DEV);if(!d){d=Math.random().toString(36).slice(2,12
 let tripNew=null,tripAt='',tripBusy=false,tripLast='',tripN=0;
 const tripMem=()=>{try{return JSON.parse(lget(TRIP))||{}}catch(e){return{}}},tripSet=o=>lset(TRIP,JSON.stringify({...tripMem(),...o}));
 // ce qui compte comme une modification : les étapes, les réglages et la variante choisie ; ni les noms trouvés après coup, ni l'analyse
-function tripKey(){const v=variants[sel],o=S.opts;return JSON.stringify([S.wps.map(w=>[w.lat,w.lon,w.kind||'',w.dep||'',w.st||'']),S.dep||'',S.crit,S.avoid,Object.keys(o).sort().map(k=>[k,o[k]]),v?[v.preset&&v.preset.id,Math.round(v.dist*10),v.pts.length]:0])}
+function tripKey(){const v=variants[sel],o=S.opts;return JSON.stringify([S.wps.map(w=>[w.lat,w.lon,w.kind||'',w.dep||'',w.st||'']),S.dep||'',ckDay(),S.crit,S.avoid,Object.keys(o).sort().map(k=>[k,o[k]]),v?[v.preset&&v.preset.id,Math.round(v.dist*10),v.pts.length]:0])}
 const tripOK=()=>!!acct&&apiOK&&!viewOnly&&!busy&&!aiBusy&&!hold&&!document.body.classList.contains('ride');
 async function tripPush(){
  if(!tripOK()||tripBusy||bg||S.wps.length<2)return;const k=tripKey(),m=tripMem();
  // une proposition est affichée : seule une nouvelle modification faite ici reprend la main
  if(k===m.k||tripNew&&k===tripAt)return;
  tripBusy=true;const v=variants[sel],who=acct.email;
- try{const d=await call('items',{who,items:[{kind:'pref',key:'trip',data:{id:'trip',dev:devId,on:devName().split(' · ')[0],k,wps:S.wps,dep:S.dep||'',crit:S.crit,avoid:S.avoid,opts:S.opts,dens:S.dens,name:S.name||'',man:!!S.nameManual,stale,v:v?packLite(v):null}}]},'PUT');
+ try{const d=await call('items',{who,items:[{kind:'pref',key:'trip',data:{id:'trip',dev:devId,on:devName().split(' · ')[0],k,wps:S.wps,dep:S.dep||'',day:ckDay(),crit:S.crit,avoid:S.avoid,opts:S.opts,dens:S.dens,name:S.name||'',man:!!S.nameManual,stale,v:v?packLite(v):null}}]},'PUT');
   if(acct&&acct.email===who){tripHide();tripSet({k,seen:d.t||Date.now()})}
  }catch(e){}finally{tripBusy=false}
 }

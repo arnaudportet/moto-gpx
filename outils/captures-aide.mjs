@@ -66,7 +66,7 @@ async function open(browser, lang, { user = null, empty = false, desktop = false
     if (localStorage.getItem('motogpx.v1')) return;
     localStorage.setItem('motogpx.welcome', '1');localStorage.setItem('motogpx.v1', s);
     navigator.wakeLock || Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => ({ addEventListener() {}, release: async () => {} }) } });
-  }, JSON.stringify({ wps: empty ? [] : wps, dep: '09:00', crit: 'curvy', lang, theme: 'light', poi3: 'view,castle,water', base }));
+  }, JSON.stringify({ wps: empty ? [] : wps, dep: '09:00', day: '2027-06-12', crit: 'curvy', lang, theme: 'light', poi3: 'view,castle,water', base }));
   await p.goto(HOST + '/index.html');
   await p.waitForFunction(() => window.__moto && window.__moto.map());
   await p.waitForTimeout(2500);
