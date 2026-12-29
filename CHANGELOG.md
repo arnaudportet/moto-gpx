@@ -4,6 +4,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.24.0] — 2026-12-29
+
+### Ajouté
+- Roadbook : la carte de la première page montre les mêmes repères que l'app (drapeaux, heures d'arrivée et de départ, étapes, stations, cols, tunnels, péages, gués, frontières, routes non goudronnées, fermetures), avec une légende.
+
+### Modifié
+- Roadbook : la carte occupe toute la largeur et la place libre de la première page, quel que soit l'écran.
+- Roadbook : dans les tableaux, les cols et les étapes de guidage numérotées ont la même pastille que sur la carte.
+
 ## [1.23.1] — 2026-12-29
 
 ### Corrigé
