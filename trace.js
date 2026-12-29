@@ -104,5 +104,25 @@ function lay(P,pieces){
  mans.sort((a,b)=>a.i-b.i);
  return{pts:out,mans,at,share:cp[P.length-1]?on/cp[P.length-1]:0,off};
 }
-root.Trace={chain,clean,holes,parts,lay,cumul,hav,TOL};
+// distance de p au tracé P, autour du point i
+const dist=(P,i,p)=>Math.min(hav(P[i],p),i?onSeg(p,P[i-1],P[i]).d:1e9,i<P.length-1?onSeg(p,P[i],P[i+1]).d:1e9);
+// étape retirée d'un tracé retouché : quel bout de P, entre les étapes voisines a et b et autour du point c, est à remplacer par le tracé d'origine O ?
+// Rend {i,j,oi,oj} (P[i..j] devient O[oi..oj]), {i,j} seuls si une étape voisine est hors du tracé d'origine, ou null si rien n'a été retouché
+function back(P,a,b,c,O){
+ const key=p=>p[0]+','+p[1],M=new Map();O.forEach((p,i)=>{const k=key(p);M.has(k)?M.get(k).push(i):M.set(k,[i])});
+ const at=i=>M.get(key(P[i]))||[],eq=(i,o)=>o>=0&&o<O.length&&P[i][0]===O[o][0]&&P[i][1]===O[o][1];
+ // une voisine peut être au bout d'un autre crochet : on part de là où il a rejoint le tracé
+ let s=a,e=b;while(s<=c&&!at(s).length)s++;while(e>=c&&!at(e).length)e--;
+ let A=null,B=null;
+ if(s<=c)for(const o of at(s)){let n=0;while(s+n<e&&eq(s+n+1,o+n+1))n++;if(!A||s+n>A.i)A={i:s+n,o:o+n}}
+ if(A&&A.i>=e&&e>=c)return null;
+ if(e>=c)for(const o of at(e)){if(A&&o<=A.o)continue;let n=0;while(e-n>(A?A.i:a)+1&&o-n>(A?A.o:0)+1&&eq(e-n-1,o-n-1))n++;if(!B||e-n<B.i)B={i:e-n,o:o-n}}
+ if(A&&B)return{i:A.i,j:B.i,oi:A.o,oj:B.o};
+ // aucun point commun : le tracé a été reposé sur la route entre-temps, on se repère à la distance
+ const near=(p,from)=>{let k=-1,d=TOL;for(let i=from;i<O.length;i++){const h=hav(O[i],p);if(h<d){d=h;k=i}}return k};
+ const oi=A?A.o:near(P[a],0),oj=B?B.o:oi<0?-1:near(P[b],oi+1);
+ if(oi>=0&&oj>oi)return{i:A?A.i:a,j:B?B.i:b,oi,oj,near:1};
+ return{i:A?A.i:a,j:B?B.i:b};
+}
+root.Trace={chain,clean,holes,parts,lay,cumul,hav,dist,back,TOL};
 })(globalThis);
