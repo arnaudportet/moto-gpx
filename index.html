@@ -301,23 +301,25 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 .fuelrow{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.fuelrow label{flex:1;display:flex;align-items:center;gap:8px}.fuelrow input{width:96px;font-size:16px;text-align:right}
 .detmk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #1d2a36;color:#fff;box-shadow:0 1px 4px #0004}.detmk .ic{width:15px;height:15px}.detmk.pass{width:20px;height:20px;background:var(--lime)!important;color:#1d2a36;border-width:1.5px}.detmk.pass .ic{width:12px;height:12px}
 #rb{display:none}
-@media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}
- body.rb-on #rb{display:block;font:10.5pt/1.3 system-ui,sans-serif;color:#111}
- #rb .rbcover{break-after:page}#rb header{display:flex;gap:10px;align-items:center}#rb h1{font-size:18pt;margin:0}#rb header p{margin:0;color:#444}
- #rb .rbbox{display:flex;flex-wrap:wrap;gap:6px;margin:10pt 0}#rb .rbbox div{border:1.5px solid #111;padding:4pt 8pt;text-align:center;min-width:24mm;font-size:9pt}#rb .rbbox b{display:block;font-size:15pt}
- #rb .rbmap{width:100%;max-height:105mm;object-fit:contain;border:1px solid #999}#rb .rbprof svg{width:100%;height:24mm;display:block;margin-top:4pt}#rb .rbprof #prof-cur{display:none}
- #rb table{width:100%;border-collapse:collapse}#rb th,#rb td{border:1px solid #111;padding:2pt 4pt;text-align:left;vertical-align:top}#rb th{font-size:8pt;background:#eee}
- #rb .rbdays{margin-top:8pt;font-size:9.5pt}#rb .rbwarn{margin-top:10pt;border:2px solid #111;padding:6pt 8pt;font-size:9pt}
- #rb h2.rbday{font-size:13pt;margin:0 0 4pt;break-after:avoid;break-before:page}#rb .rbcover+h2.rbday{break-before:auto}
- #rb .rbt{table-layout:fixed}#rb .rbt col,#rb .rbt th:nth-child(1){width:8mm}#rb .rbt th:nth-child(2){width:30mm}#rb .rbt th:nth-child(3){width:34mm}
- #rb .rbt tr{break-inside:avoid}#rb .rbt tr:not(:first-child){height:25mm}#rb .rbt td.n{font-size:9pt;font-weight:700;vertical-align:bottom}
- #rb .rbt td.km b{display:block;font-size:17pt;line-height:1.1}#rb .rbt td.km span{display:inline-block;border:1.5px solid #111;padding:0 4pt;font-size:11pt;font-weight:700;margin-top:3pt}
- #rb .rbt td.tul{text-align:center;vertical-align:middle;padding:1pt}#rb .rbt td.tul svg{width:24mm;height:24mm}
- #rb .tbig{display:grid;place-items:center;height:22mm}#rb .tbig svg{width:16mm;height:16mm}#rb .tdot{display:grid;place-items:center;width:14mm;height:14mm;border-radius:50%;background:#DDE58A;border:2px solid #111;color:#111}#rb .tdot .ic{width:9mm;height:9mm}#rb .k-info .tdot{color:#fff}
- #rb .rbt td.txt b{display:block;font-size:11.5pt}#rb .rbt td.txt span{display:block;font-size:9.5pt}#rb .rbt td.txt small{display:block;color:#444;margin-top:2pt}#rb .rbt td.txt em{float:right;font-style:normal;font-weight:800;border:1.5px solid #111;padding:0 4pt;margin-top:-14pt}
- #rb .k-wp td{background:#f3f6ea}#rb .k-info td{background:#f6f6f6}#rb .k-info{height:auto}
- #rb footer{margin-top:10pt;font-size:8pt;color:#555}
+@media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}body.rb-on #rb{display:block}
  @page{size:A4;margin:10mm}}
+/* roadbook : styles hors de @media print, car les lignes sont mesurées à l'écran (#rb.mes) pour remplir chaque page */
+#rb{font:10.5pt/1.3 system-ui,sans-serif;color:#111}#rb.mes{display:block;position:absolute;left:-9999px;top:0;width:190mm;visibility:hidden}
+#rb header{display:flex;gap:10px;align-items:center}#rb h1{font-size:18pt;margin:0}#rb header p{margin:0;color:#444}
+#rb .rbbox{display:flex;flex-wrap:wrap;gap:6px;margin:10pt 0}#rb .rbbox div{border:1.5px solid #111;padding:4pt 8pt;text-align:center;min-width:24mm;font-size:9pt}#rb .rbbox b{display:block;font-size:15pt}
+#rb .rbmap{width:100%;max-height:105mm;object-fit:contain;border:1px solid #999}#rb .rbprof svg{width:100%;height:24mm;display:block;margin-top:4pt}#rb .rbprof #prof-cur{display:none}
+#rb table{width:calc(100% - 1px);border-collapse:collapse}#rb th,#rb td{border:1px solid #111;padding:2pt 4pt;text-align:left;vertical-align:top}#rb th{font-size:8pt;background:#eee}
+#rb .rbdays{margin-top:8pt;font-size:9.5pt}#rb .rbwarn{margin-top:10pt;border:2px solid #111;padding:6pt 8pt;font-size:9pt}
+#rb .rbpg{break-before:page;break-inside:avoid}
+#rb h2.rbday{font-size:13pt;line-height:1.2;margin:0;padding-bottom:3pt;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rb h2.rbday span{font-size:10pt;font-weight:400;color:#444}
+#rb .rbt{table-layout:fixed;line-height:1.2}#rb .rbt th{padding:1pt 4pt}#rb .rbt th:nth-child(1){width:9mm}#rb .rbt th:nth-child(2){width:31mm}#rb .rbt th:nth-child(3){width:20mm}
+#rb .rbt tr{break-inside:avoid}#rb .rbt tr:not(:first-child){height:13mm}#rb .rbt td{padding:1.5pt 4pt}#rb .rbt td.n{font-size:9pt;font-weight:700;vertical-align:middle;padding:0 2pt;text-align:center}
+#rb .rbt td.km b{display:block;font-size:16pt;line-height:1.05}#rb .rbt td.km span{display:inline-block;border:1.5px solid #111;padding:0 4pt;font-size:10.5pt;line-height:1.15;font-weight:700;margin-top:1pt}
+#rb .rbt td.tul{text-align:center;vertical-align:middle;padding:0}#rb .rbt td.tul svg{width:12.8mm;height:12.8mm;display:block;margin:auto}#rb .rbt td.tul .tbig svg{width:10mm;height:10mm}
+#rb .rbt td.txt b{display:block;font-size:11.5pt}#rb .rbt td.txt span{display:block;font-size:9.5pt}
+#rb .rbt td.txt div{float:right;text-align:right;margin-left:8pt}#rb .rbt td.txt small{display:block;font-size:9pt;color:#444}#rb .rbt td.txt em{display:inline-block;margin-bottom:1.5pt;font-style:normal;font-weight:800;line-height:1.15;border:1.5px solid #111;padding:0 4pt}
+#rb .k-wp td{background:#f3f6ea}#rb .k-info td{background:#f6f6f6}
+#rb footer{padding-top:6pt;font-size:8pt;color:#555}
 #fab{position:fixed;z-index:4;right:10px;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #fab button{background:var(--bg);box-shadow:0 2px 10px #0003;font-size:13px;padding:8px 12px;border:0}
 #fab button[aria-pressed=true]{background:var(--blue);color:#fff}
@@ -734,7 +736,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.17.0';
+const APP_VERSION='1.19.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2988,6 +2990,14 @@ async function mapShot(v){
   return await new Promise(r=>{map.once('render',()=>{try{r(map.getCanvas().toDataURL('image/jpeg',.85))}catch(e){r('')}});map.triggerRepaint()});
  }catch(e){return''}finally{map.jumpTo(cam)}
 }
+// hauteur remplie par page, en mm : A4 moins les marges, avec une réserve pour les marges propres à chaque navigateur
+const RB_PAGE=262;
+// répartit des lignes (hauteurs h) en pages de hauteur max, sans couper une ligne ; end : place à garder sous la dernière
+function rbPages(h,max,end){
+ const out=[];let a=0,y=0;
+ h.forEach((x,i)=>{if(i>a&&y+x+(i===h.length-1?end:0)>max){out.push([a,i]);a=i;y=0}y+=x});
+ out.push([a,h.length]);return out;
+}
 async function roadbook(){
  const v=variants[sel];if(!v){toast(tx('Calculez et choisissez d’abord une variante.'));return}
  const rows=rbRows(v),sc=sched(),W=S.wps,n=W.length,tot=rows.tot;
@@ -3006,18 +3016,25 @@ async function roadbook(){
  ends.forEach((e,d)=>{o+=`<tr><td>${d+1}</td><td>${esc(W[st].name)}</td><td>${esc(W[e].name)}</td><td>${Math.round((pos(e)-pos(st))/1000)}</td><td>${sc?clock(sc.wp[st].dep)+' → '+clock(sc.wp[e].arr):''}</td></tr>`;st=e});
  o+='</table>';
  o+=`<div class="rbwarn"><b>${tx('Attention')}</b> ${tx('Roadbook calculé automatiquement d’après OpenStreetMap : les distances et les vignettes sont indicatives. Respectez le code de la route et la signalisation, et vérifiez les fermetures avant de partir.')}</div></section>`;
- // vignettes (tulipes), découpées par jour
- const head=`<tr><th>#</th><th>km</th><th>${tx('Vignette')}</th><th>${tx('Indications')}</th></tr>`;
- let day=0,num=0;
+ // vignettes (tulipes) : chaque jour commence une page, par l'arrêt de la veille
+ const head=`<tr><th>#</th><th>km</th><th>${tx('Vignette')}</th><th>${tx('Indications')}</th></tr>`,J=[];let num=0;
+ const line=(k,m,part,tul,txt,t,cap)=>J[J.length-1].push(`<tr class="k-${k}"><td class="n">${++num}</td><td class="km"><b>${km(m)}</b><span>${km(part)}</span></td><td class="tul">${tul}</td><td class="txt"><div>${cap!=null?`<em>${cap}°</em>`:''}${t!=null?`<small>≈ ${clock(t)}</small>`:''}</div>${txt}</td></tr>`);
  rows.forEach(r=>{
-  if(r.day!==day){if(day)o+='</table>';day=r.day;o+=`<h2 class="rbday">${tx('Jour {n}',{n:day})}${rows.days>1?'':''}</h2><table class="rbt">${head}`}
-  num++;const t=sc?sc.at(Math.min(r.m,tot-1)):null;
-  o+=`<tr class="k-${r.k}"><td class="n">${num}</td><td class="km"><b>${km(r.m)}</b><span>${km(r.part)}</span></td><td class="tul">${tulip(r)}</td><td class="txt">${rbText(r)}${t?`<small>≈ ${clock(r.k==='wp'&&r.w&&sc.wp[r.wi]?(r.wi===0?sc.wp[0].dep:sc.wp[r.wi].arr):t.t)}${dayTag(t.day)}</small>`:''}${r.cap!=null?`<em>${r.cap}°</em>`:''}</td></tr>`;
+  if(r.day!==J.length)J.push([]);
+  const wt=r.k==='wp'&&sc&&sc.wp[r.wi],night=r.k==='wp'&&!r.first&&!r.last&&r.w.kind==='night';
+  line(r.k,r.m,r.part,tulip(r,1),rbText(night?{...r,man:null}:r),wt?(r.first?wt.dep:wt.arr):sc?sc.at(Math.min(r.m,tot-1)).t:null,r.cap);
+  if(night){J.push([]);line('wp',r.m,0,tulip({...r,first:true},1),rbText({...r,first:true}),wt?wt.dep:null)}
  });
- o+='</table>';
- o+=`<footer>${tx('Horaires estimés : durée de la variante, plus 30 min par pause et 15 min par lieu à voir. Fermetures d’après OpenStreetMap, à vérifier avant de partir.')}<br>Bikap GPX · ${new Date().toLocaleDateString(LOC)}</footer>`;
+ const way=d=>rows.days===ends.length&&days>1?` <span>· ${esc(W[d?ends[d-1]:0].name)} → ${esc(W[ends[d]].name)}</span>`:'';
+ const page=(d,L,more)=>`<section class="rbpg"><h2 class="rbday">${tx('Jour {n}',{n:d+1})}${more?' - '+tx('Suite'):''}${way(d)}</h2><table class="rbt">${head}${L.join('')}</table></section>`;
+ const foot=`<footer>${tx('Horaires estimés : durée de la variante, plus 30 min par pause et 15 min par lieu à voir. Fermetures d’après OpenStreetMap, à vérifier avant de partir.')}<br>Bikap GPX · ${new Date().toLocaleDateString(LOC)}</footer>`;
  let rb=$('rb');if(!rb){rb=document.createElement('div');rb.id='rb';document.body.append(rb)}
- rb.innerHTML=o;document.body.classList.add('rb-on');
+ // Safari coupe les lignes de tableau entre deux pages : on mesure les lignes et on fait les pages nous-mêmes
+ rb.className='mes';rb.innerHTML=J.map((L,d)=>page(d,L)).join('')+foot;
+ const hgt=e=>e.getBoundingClientRect().height,fh=hgt(rb.querySelector('footer')),max=RB_PAGE*96/25.4;
+ const H=[...rb.querySelectorAll('.rbpg')].map(p=>{const[h,...l]=[...p.querySelectorAll('tr')].map(hgt);return{top:hgt(p.querySelector('h2'))+h+2,l}});
+ J.forEach((L,d)=>{rbPages(H[d].l,max-H[d].top,d===J.length-1?fh:0).forEach(([a,b],i)=>{o+=page(d,L.slice(a,b),i>0)})});
+ rb.innerHTML=o+foot;rb.className='';document.body.classList.add('rb-on');
  const old=document.title;document.title=(S.name||'Bikap GPX')+' – roadbook';
  const off=()=>{document.body.classList.remove('rb-on');document.title=old;window.removeEventListener('afterprint',off)};
  window.addEventListener('afterprint',off);
@@ -3061,19 +3078,19 @@ function rbMan(r){
  return`<b>${t}</b>`+(r.s?`<span>${tx('sur {s}',{s:esc(r.s)})}</span>`:'')+(r.d?`<span>${tx('direction {d}',{d:esc(r.d)})}</span>`:'');
 }
 // pastille ronde dessinée en SVG (imprimée même sans les arrière-plans)
-const dot=(bg,fg,ic)=>`<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="${bg}" stroke="#111" stroke-width="4"/><svg x="30" y="30" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[ic]||''}</svg></svg>`;
+const dot=(bg,fg,ic,big)=>`<svg viewBox="${big?'12 12 76 76':'0 0 100 100'}" width="100" height="100" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="${bg}" stroke="#111" stroke-width="4"/><svg x="30" y="30" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[ic]||''}</svg></svg>`;
 // vignette façon roadbook de rallye : on arrive par le bas, la flèche montre la sortie, les traits fins les autres routes
-function tulip(r){
+function tulip(r,rb){// rb : pastilles et ronds-points agrandis, pour les petites vignettes du roadbook imprimé
  const pt=(a,l)=>[(50+l*Math.sin(rad(a))).toFixed(1),(52-l*Math.cos(rad(a))).toFixed(1)];
  const svg=x=>`<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${x}</svg>`;
  if(r.k==='wp'){const w=r.w;const big=r.first?flag('s',60):r.last?flag('e',60):w.kind==='night'?nightSvg(60):'';
-  if(big)return`<div class="tbig">${big}</div>`;const kd=kdOf(w);return dot(kd&&kd.c||'#DDE58A','#111',kd?kd.ic:'map-pin')}
- if(r.k==='info'){const f=r.f==='pass'?{ic:'mountain',c:'#3C4F62'}:FEAT[r.f];return dot(f.c,'#fff',f.ic)}
+  if(big)return`<div class="tbig">${big}</div>`;const kd=kdOf(w);return dot(kd&&kd.c||'#DDE58A','#111',kd?kd.ic:'map-pin',rb)}
+ if(r.k==='info'){const f=r.f==='pass'?{ic:'mountain',c:'#3C4F62'}:FEAT[r.f];return dot(f.c,'#fff',f.ic,rb)}
  const arrow=(a,l)=>{const[e1,e2]=pt(a,l),[h1,h2]=pt(a-24,l-11),[k1,k2]=pt(a+24,l-11);return`<polygon points="${e1},${e2} ${h1},${h2} ${k1},${k2}" fill="#111"/>`};
  let g='';
  if(r.type===26){
-  const[o1,o2]=pt(r.rel,40),[s1,s2]=pt(r.rel,13);
-  g+=`<circle cx="50" cy="52" r="13" fill="none" stroke="#111" stroke-width="5"/><line x1="50" y1="96" x2="50" y2="65" stroke="#111" stroke-width="7"/><line x1="${s1}" y1="${s2}" x2="${o1}" y2="${o2}" stroke="#111" stroke-width="7"/>${arrow(r.rel,44)}<text x="50" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#111">${r.x||''}</text>`;
+  const R=rb?18:13,[o1,o2]=pt(r.rel,40),[s1,s2]=pt(r.rel,R);
+  g+=`<circle cx="50" cy="52" r="${R}" fill="none" stroke="#111" stroke-width="5"/><line x1="50" y1="96" x2="50" y2="${52+R}" stroke="#111" stroke-width="7"/><line x1="${s1}" y1="${s2}" x2="${o1}" y2="${o2}" stroke="#111" stroke-width="7"/>${arrow(r.rel,44)}<text x="50" y="${rb?60.5:57}" text-anchor="middle" font-size="${rb?24:14}" font-weight="800" fill="#111">${r.x||''}</text>`;
   return svg(g);
  }
  (r.jx||[]).forEach(a=>{if(Math.abs(nrm(a-r.rel))<20||Math.abs(Math.abs(a)-180)<20)return;const[x1,y1]=pt(a,34),[b1,b2]=pt(a-90,5),[c1,c2]=pt(a+90,5);
