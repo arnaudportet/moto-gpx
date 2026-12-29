@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.18.0] — 2026-12-29
+
+### Modifié
+- Roadbook (PDF) : environ moitié moins de pages, sans rien retirer. Les lignes sont plus serrées : 19 par page au lieu de 9 ou 10.
+- Roadbook (PDF) : chaque jour commence sur une nouvelle page, par l'arrêt de la veille et son heure de départ. Les pages suivantes rappellent l'en-tête du tableau et le jour, avec « - Suite » (traduit dans les cinq langues).
+
+### Corrigé
+- Roadbook (PDF) : une étape n'est plus coupée entre deux pages, y compris avec Safari.
+- Roadbook (PDF) : l'arrêt du soir n'est plus marqué du jour suivant.
+
 ## [1.17.0] — 2026-12-27
 
 ### Ajouté
