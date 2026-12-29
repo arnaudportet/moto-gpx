@@ -8,9 +8,10 @@ test('anciens réglages : Petites routes devient Sinueux, les niveaux de villes 
  assert.deepEqual([0,1,2,3,true,false,undefined].map(conv.avOf),[0,2,2,2,2,0,0]);
  assert.deepEqual(conv.wpsOf([{lat:1,st:'small'},{lat:2,st:'bal'},{lat:3}]),[{lat:1,st:'curvy'},{lat:2,st:'bal'},{lat:3}]);
 });
-const lead=(crit,L)=>{const variants=L.map(([id,viol,rk])=>({preset:{id},viol:viol?['péage']:[],rk}));
- new Function('S','variants',cut('const ORDER=','// retire une variante')+cut(' const own=v=>',' const best='))({crit},variants);
+const lead=(crit,L,fair=true)=>{const variants=L.map(([id,viol,rk])=>({preset:{id},viol:viol?['péage']:[],rk}));
+ new Function('S','variants','fair',cut('const ORDER=','// retire une variante')+cut(' const own=v=>',' const best='))({crit},variants,fair);
  return variants.reduce((a,b)=>b.rk>a.rk?b:a).preset.id};
 test('la route du niveau choisi passe devant une route mieux notée',()=>assert.equal(lead('fast',[['super',0,90],['fast',0,40],['country',0,70]]),'fast'));
 test('si elle ne respecte pas une consigne, le niveau voisin la remplace',()=>assert.equal(lead('bal',[['bal',1,50],['super',0,90],['country',0,80]]),'country'));
 test('si aucune ne respecte la consigne, le niveau choisi reste devant',()=>assert.equal(lead('bal',[['bal',1,50],['country',1,80]]),'bal'));
+test('très long trajet, variantes pas toutes analysées : une consigne non respectée ne change pas l’ordre',()=>assert.equal(lead('bal',[['bal',1,50],['country',0,80]],false),'bal'));

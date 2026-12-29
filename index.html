@@ -745,7 +745,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.23.0';
+const APP_VERSION='1.23.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -929,7 +929,7 @@ async function liveAdjust(v){
    scoreAll();renderWps();renderVars();drawVars();renderGpxInfo();saveLast();autoName();
    status(tx(more?'Trajet ajusté. Les autres itinéraires suivent.':variants.length>1?'Trajet choisi mis à jour seulement sur la partie modifiée. Les autres variantes changeront avec « Recalculer ».':'Trajet mis à jour seulement sur la partie modifiée.'));
    if(more){bgOn(true);laterT=setTimeout(()=>route(false,v),1500)}
-   else if(!v.far&&!v.an)analyze(v).then(()=>{if(variants.includes(v)){scoreAll();renderVars();drawTowns()}}).catch(()=>{});
+   else reAn(v);
   }
  }catch(e){status(tx('Recalcul local impossible ({e}). Touchez « Recalculer ».',{e:e.message}),true)}
  setBusy(false);$('go').disabled=$('go2').disabled=S.wps.length<2;peek();
@@ -1693,7 +1693,7 @@ const manOf=(m,i)=>{const o={i,type:m.type},st=(m.street_names||[]).slice(0,2).j
 async function api(path,body){
  // chaque appel réserve son tour : deux calculs en parallèle ne dépassent pas la limite
  const w=lastCall+1100-Date.now();lastCall+=1100;if(w>0)await sleep(w);else lastCall=Date.now();
- const r=await fetch(VAL+path,{method:'POST',body:JSON.stringify(body)});
+ const r=await fetch(VAL+path,{method:'POST',body:JSON.stringify(body),signal:AbortSignal.timeout(60000)}).catch(e=>{throw e.name==='TimeoutError'?new Error(tx('Opération annulée ou délai dépassé.')):e});
  const d=await r.json().catch(()=>({error:tx('réponse illisible')}));
  // tronçon à éviter que le serveur ne retrouve pas sur sa carte : on calcule sans cette liste
  if((!r.ok||d.error)&&body.linear_cost_factors){const{linear_cost_factors,...b}=body;avLines=[];return api(path,b)}
@@ -1708,7 +1708,7 @@ let hold=false,calcW=0;
 // part : cette recherche a été arrêtée avant la fin
 const HALT=new Error('calcul interrompu'),bgOn=b=>{bg=b;document.body.classList.toggle('calc-bg',b)};
 function stopBg(){clearTimeout(laterT);if(!bg)return;runId++;part=true;bgOn(false);$('rt-status').innerHTML='';peek();
- const v=variants[sel];if(v&&!v.an&&!v.anErr&&!v.far)setTimeout(()=>{if(bg||busy||stale||v.an||!variants.includes(v))return;analyze(v).then(()=>{if(variants.includes(v)){scoreAll();renderVars();drawTowns()}}).catch(()=>{})},600)}
+ const v=variants[sel];if(v&&!v.an&&!v.anErr)setTimeout(()=>{if(bg||busy||stale||v.an||v!==variants[sel])return;reAn(v)},600)}
 // soft : le voile n'apparaît que si l'attente dépasse 0,7 s
 function setBusy(b,soft){busy=b;if(!b&&hold)return;document.body.classList.toggle('calc-busy',b);const c=$('calc');if(!c)return;clearTimeout(calcT);clearTimeout(calcW);
  if(b){c.hidden=!!soft;if(soft)calcW=setTimeout(()=>c.hidden=false,700);c.className='on';c.querySelector('b').textContent=tx('Calcul en cours');c.querySelector('small').textContent=''}
@@ -2031,19 +2031,22 @@ function loadLast(){
   d.v.forEach(v=>{if(v.iw)v.wps=wpNames(v.iw).map(w=>!w.soft&&S.wps.find(x=>!x.soft&&x.lat===w.lat&&x.lon===w.lon)||w);delete v.iw});
   d.v=d.v.filter((v,i)=>v.legsEnd.length===(v.wps||S.wps).length-1);if(!d.v.length||!d.v[0].imported&&d.v[0].wps)return;
   if(d.v[0].wps)S.wps=d.v[0].wps;else if(d.v.some(v=>v.wps))d.v.forEach(v=>v.wps=v.wps||S.wps);
-  planKey=planKeyNow();variants=d.v.map(unpackV);variants.forEach(v=>{if(v.cali===undefined)cali(v)});imported=variants.find(v=>v.imported)||null;sel=d.v.length===1?0:d.sel;picked=d.picked;setTimeout(()=>variants.forEach(v=>{if(!v.an&&!v.anErr&&!v.far)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns()}).catch(()=>{})}),1500);
+  planKey=planKeyNow();variants=d.v.map(unpackV);variants.forEach(v=>{if(v.cali===undefined)cali(v)});imported=variants.find(v=>v.imported)||null;sel=d.v.length===1?0:d.sel;picked=d.picked;const L=variants;setTimeout(()=>busy||bg||L.forEach(v=>{if(variants.includes(v)&&!v.an&&!v.anErr&&!v.far)analyze(v).then(()=>{if(!variants.includes(v))return;scoreAll();renderVars();drawTowns()}).catch(()=>{})}),1500);
  }catch(e){}
 }
 
 // ---------- analyse d'une route par trace_attributes
 // analyses en cours, comptées : un export attend la fin (voir expPend)
 const ANRUN=new WeakMap();
-async function analyze(v){ANRUN.set(v,(ANRUN.get(v)||0)+1);try{return await analyze1(v)}finally{ANRUN.set(v,ANRUN.get(v)-1)}}
+// une seule analyse à la fois pour un même tracé : une deuxième demande attend la première
+const ANJOB=new WeakMap();
+function analyze(v){const j=ANJOB.get(v);if(j&&j.pts===v.pts)return j.p;const job={pts:v.pts};ANJOB.set(v,job);return job.p=analyzeRun(v).finally(()=>{if(ANJOB.get(v)===job)ANJOB.delete(v)})}
+async function analyzeRun(v){ANRUN.set(v,(ANRUN.get(v)||0)+1);try{return await analyze1(v)}finally{ANRUN.set(v,ANRUN.get(v)-1)}}
 async function analyze1(v){
  if(v.imported&&v.gd!==1){if(!GUIDE.has(v))GUIDE.set(v,guide(v).finally(()=>GUIDE.delete(v)));await GUIDE.get(v)}
  // le serveur public refuse plus de 200 km par requête : tronçons d'au plus 3500 points et 180 km.
  // Solution temporaire : avec un Valhalla auto-hébergé (mise en ligne pour un public plus large), la limite sera relevée.
- const pts=v.pts,CH=3500,KM=180,edges=[],cuts=[0];
+ const job=ANJOB.get(v);if(job)job.pts=v.pts;const pts=v.pts,CH=3500,KM=180,edges=[],cuts=[0];
  for(let i=1,acc=0;i<pts.length;i++){acc+=hav(pts[i-1],pts[i])/1000;if(acc>=KM||i-cuts[cuts.length-1]>=CH){cuts.push(i);acc=0}}
  if(cuts[cuts.length-1]!==pts.length-1)cuts.push(pts.length-1);
  try{
@@ -2173,7 +2176,8 @@ function cali(v){
 function scoreAll(){
  if(!variants.length)return;
  const cv=v=>v.cali??v.curv/2,maxC=Math.max(...variants.map(cv))||1,minT=Math.min(...variants.map(v=>v.dur))||1;
- const all=variants.every(v=>v.an),pains=variants.map(v=>v.an?(v.an.sig*3+v.an.inter)/Math.max(v.dist,1):null).filter(x=>x!=null),maxP=Math.max(...pains,0)||1;
+ // très long trajet : seules les variantes choisies sont analysées. Aucune n'est pénalisée pour ce qu'on ne sait que d'elle
+ const fair=!variants.some(v=>v.far&&!v.an),all=variants.every(v=>v.an),pains=variants.map(v=>v.an?(v.an.sig*3+v.an.inter)/Math.max(v.dist,1):null).filter(x=>x!=null),maxP=Math.max(...pains,0)||1;
  variants.forEach(v=>{
   const c=cv(v)/maxC,t=minT/v.dur,h=1-v.hwy,u=all?1-((v.an.sig*3+v.an.inter)/Math.max(v.dist,1))/maxP:.5;
   const wu=S.avoid?.2:.1;
@@ -2192,12 +2196,12 @@ function scoreAll(){
   if(S.opts.ferry&&km('ferry')>0)v.viol.push(tx('bac'));
   if(S.opts.hwy&&v.hwy>.01)v.viol.push(tx('autoroute {p} %',{p:Math.round(v.hwy*100)}));
   for(const[k,t]of[['main','grands axes {km} km'],['narrow','très petites routes {km} km']])if(S.opts[k]){const x=avKm(v,k);if(x>Math.max(1,v.dist*.02))v.viol.push(tx(t,{km:Math.round(x)}))}
-  if(v.viol.length)v.score=Math.round(v.score*.75)});
+  if(v.viol.length&&fair)v.score=Math.round(v.score*.75)});
  // rk : l'indice qui classe. En « virages », une variante très lente, qui repasse sur ses pas ou ne respecte pas une consigne recule, comme pour la note
  const cl=byCali()&&variants.every(v=>v.cali!=null);
- variants.forEach(v=>{v.byC=cl;v.rk=cl?v.cali*Math.max(.4,1-3*(v.twiceKm||0)/Math.max(v.dist,1))*(v.slow?1.5*minT/v.dur:1)*(v.viol.length?.75:1)+v.score/1000:v.score});
+ variants.forEach(v=>{v.byC=cl;v.rk=cl?v.cali*Math.max(.4,1-3*(v.twiceKm||0)/Math.max(v.dist,1))*(v.slow?1.5*minT/v.dur:1)*(v.viol.length&&fair?.75:1)+v.score/1000:v.score});
  // la route du niveau choisi passe devant, les autres suivent selon l'indice prioritaire. Si elle ne respecte pas une consigne, le niveau voisin prend sa place
- const own=v=>v.imported||!v.preset?'':v.preset.id,lead=ORDER[S.crit].find(id=>variants.some(v=>own(v)===id&&!v.viol.length))||ORDER[S.crit].find(id=>variants.some(v=>own(v)===id));
+ const own=v=>v.imported||!v.preset?'':v.preset.id,lead=ORDER[S.crit].find(id=>variants.some(v=>own(v)===id&&!(fair&&v.viol.length)))||ORDER[S.crit].find(id=>variants.some(v=>own(v)===id));
  variants.forEach(v=>{if(own(v)===lead)v.rk+=1000});
  const best=variants.reduce((b,v,i)=>v.rk>variants[b].rk?i:b,0);
  variants.forEach((v,i)=>v.best=i===best);
@@ -2214,7 +2218,7 @@ function renderVars(){
  box.innerHTML=stl+order.map(i=>{const v=variants[i],a=v.an,bad=a?a.towns.filter(t=>t.bad).length:0;return`<div class="var" role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}">
   <div class="top"><b><span class="chip" style="background:${v.col}"></span>${esc(v.name)}${v.best?'<span class="badge">'+tx('Conseillée')+'</span>':''}${v.avoided?.length?'<span class="badge av">'+tx(v.avoided.length>1?'{n} traversées évitées':'{n} traversée évitée',{n:v.avoided.length})+'</span>':''}${v.slow?'<span class="badge slow">'+tx('très lente')+'</span>':''}</b><span class="nums">${ci(v)+nt(v)}</span></div>
   <div class="m"><span><b>${v.dist.toFixed(0)} km</b>${tx('distance')}</span><span><b>${fmtT(v.dur)}</b>${tx('durée')}</span><span><b>${Math.round(v.hwy*100)} %</b>${tx('autoroute')}${v.toll?tx(', péage'):''}</span></div>${nDays(v)>1?`<div class="u"><b>${tx('{n} jours',{n:nDays(v)})}</b>${v.wps?' · '+tx('pauses et nuits propres à cette variante'):''}</div>`:''}
-  <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):'')+(v.viol&&v.viol.length?`<br><i>⚠ ${tx('Consigne non respectée :')} ${esc(v.viol.join(', '))}</i>`:''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':v.far?tx('Très long trajet : villes non analysées.'):tx('Analyse des villes en attente…')}</div>
+  <div class="u">${a?tx('En ville {km} · {sig} feux · {inter} carrefours en agglomération',{km:`<i>${a.urbanKm.toFixed(1)} km</i>`,sig:`<i>${a.sig}</i>`,inter:`<i>${a.inter}</i>`})+(bad?' · '+tx(bad>1?'{n} traversées pénibles':'{n} traversée pénible',{n:bad}):'')+(v.spurs?' · '+tx(v.spurs>1?'{n} allers-retours supprimés':'{n} aller-retour supprimé',{n:v.spurs}):'')+(v.twiceKm?' · '+tx('{km} parcourus deux fois',{km:`<i style="color:#F29A2E">${v.twiceKm.toFixed(1)} km</i>`}):'')+(v.viol&&v.viol.length?`<br><i>⚠ ${tx('Consigne non respectée :')} ${esc(v.viol.join(', '))}</i>`:''):v.anErr?tx('Analyse des villes indisponible')+' ('+esc(v.anErr)+')':v.far&&v!==variants[sel]?tx('Très long trajet : analysé quand vous le choisissez.'):tx('Analyse des villes en attente…')}</div>
   <div class="bar"><i style="width:${v.byC?v.cali/2:v.score}%"></i></div></div>`}).join('');
  peek();renderDet();updDays();
 }
@@ -2500,7 +2504,8 @@ function uncut(v,L){const ko=[],same=(p,q)=>p[0]===q[0]&&p[1]===q[1];let done=0;
   v.dist-=o.dd;v.dur-=o.dt;v.cuts=v.cuts.filter(x=>x!==o);done++}
  if(done){CUM.delete(v);v.rawDist=v.dist;v.rawDur=v.dur;v.curv=curviness(v.pts);cali(v);v.an=v.anErr=v.el=v.osm=v.elErr=v.osmErr=v.fuel=v.fuelErr=null}
  if(ko.length&&!v.imported)v.redo=(v.redo||[]).concat(ko.map(j=>v.legsEnd[j]))}
-function reAn(v){if(!v.far&&!v.an)analyze(v).then(()=>{if(variants.includes(v)){scoreAll();renderVars();drawTowns()}}).catch(()=>{})}
+// far : variante d'un très long trajet, pas analysée d'avance ; elle l'est dès qu'elle est choisie
+function reAn(v){if(!v.an){v.far=false;analyze(v).then(()=>{if(variants.includes(v)){scoreAll();renderVars();drawTowns();saveLast()}}).catch(()=>{})}}
 function fuelFind(v,lim){
  const el=bike()&&bike().en==='el',k=el?'charge':'fuel',c=cum(v),tot=c[c.length-1]||1,W=v.wps||S.wps,
   fix=v.legsEnd&&v.legsEnd.length===W.length-1?W.map((w,i)=>w.kind==='fuel'&&w.soft!==1&&i&&i<W.length-1?c[v.legsEnd[i-1]]:-1).filter(x=>x>=0):[],
@@ -2639,7 +2644,10 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const months=s=>s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>new Date(2000,MON.indexOf(m),1).toLocaleString(LOC,{month:'short'}).replace(/\.$/,''));
 // lance les compléments manquants de la variante choisie (un à la fois, après le calcul)
 async function detLoad(){
- const v=variants[sel];if(!v||busy||!v.an||DETRUN.has(v))return;
+ const v=variants[sel];if(!v||busy)return;
+ // très long trajet : l'itinéraire choisi est toujours analysé, sinon ni dénivelé, ni cols, ni tunnels
+ if(!v.an&&v.far&&!bg&&!hold&&!stale&&!aiBusy)reAn(v);
+ if(!v.an||DETRUN.has(v))return;
  if(v.el&&v.osm&&(v.fuel||!fuelR()))return;
  DETRUN.add(v);
  try{
@@ -2657,7 +2665,7 @@ function renderDet(){
  const box=$('det'),h=$('det-h'),v=variants[sel];
  if(!v){box.innerHTML='';h.hidden=true;$('fuelbox').innerHTML=fuelHtml(null);$('elev').hidden=true;return}
  h.hidden=false;
- const tot=cum(v)[v.pts.length-1]||1,raw=detItems(v).filter(x=>FEAT[x.k]),it=Depart.group(raw),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
+ const tot=cum(v)[v.pts.length-1]||1,raw=detItems(v).filter(x=>FEAT[x.k]),it=Depart.group(raw),wait=v.an?'':v.anErr?`<p class="note">${tx('Analyse indisponible ({e}).',{e:esc(v.anErr)})}</p><button type="button" id="an-again">${tx('Réessayer')}</button>`:`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
  const pc=m=>(100*m/tot).toFixed(2)+'%';
  let o=(acct&&acct.ai&&!viewOnly?`<button type="button" id="ask-ai">${ico('sparkles')} ${tx('Demander l’avis de l’assistant')}</button>`:'')+tankHtml(v)+`<div class="dbar">${raw.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
@@ -2686,7 +2694,7 @@ function renderDet(){
  else if(v.elErr)o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):''}</p>`;
  $('elev-b').innerHTML=e;
  o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
- const y0={};box.querySelectorAll('.dlist,.dkm').forEach(u=>y0[u.firstElementChild.querySelector('button')?.dataset.k||u.firstElementChild.dataset.k]=u.scrollTop);box.innerHTML=o;box.querySelectorAll('.dlist,.dkm').forEach(u=>{if(u.className==='dlist')fit3(u);u.scrollTop=y0[u.querySelector('button').dataset.k]||0});{const b=$('tank-go');if(b)b.onclick=tankPlace;const a=$('ask-ai');if(a)a.onclick=()=>aiAsk(AIACT[0][1])}
+ const y0={};box.querySelectorAll('.dlist,.dkm').forEach(u=>y0[u.firstElementChild.querySelector('button')?.dataset.k||u.firstElementChild.dataset.k]=u.scrollTop);box.innerHTML=o;box.querySelectorAll('.dlist,.dkm').forEach(u=>{if(u.className==='dlist')fit3(u);u.scrollTop=y0[u.querySelector('button').dataset.k]||0});{const b=$('tank-go');if(b)b.onclick=tankPlace;const g=$('an-again');if(g)g.onclick=()=>{v.anErr=null;reAn(v);renderVars()};const a=$('ask-ai');if(a)a.onclick=()=>aiAsk(AIACT[0][1])}
  fb.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
  const show=(k,n)=>{const xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;detCur[k]=n=n??((detCur[k]??-1)+1)%xs.length;const x=xs[n];
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
