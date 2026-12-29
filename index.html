@@ -188,11 +188,15 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(-
 .drow .dic .ic{width:20px;height:20px}
 .drow .dl{flex:1}
 .drow[data-k=tunnel]{--c:light-dark(#14181C,#E6EBF0)!important}.drow[data-k=toll]{--c:light-dark(#6A6C5B,#C9CBB8)!important}.drow[data-k=border]{--c:light-dark(#3C4F62,#9FC2E6)!important}.drow[data-k=ford],.drow[data-k=ferry]{--c:light-dark(#2D6CB0,#7EB0E2)!important}
-.dgr{margin:0 0 6px;border-radius:12px;background:var(--soft)}.dgr .drow{margin:0;background:none}
+.dgr{margin:0 0 6px;border-radius:12px;background:var(--soft)}.dgr .drow{margin:0;background:none;min-height:0;padding-bottom:2px}
 /* liste longue : trois lignes visibles, le reste défile (hauteur réglée par fit3) */
 .dlist{list-style:none;margin:0;padding:0 6px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .dlist button{display:block;width:100%;min-height:0;padding:5px 8px 5px 38px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:12px;font-weight:400;line-height:1.35;text-align:left}
-.dlist button:hover{background:var(--tint)}
+.dlist button:hover,.dkm button:hover{background:var(--tint)}
+.dlist b,.dlist span{display:block}.dlist b{color:var(--ink);font-weight:600}
+/* endroits d'un même avertissement : ils se suivent, trois lignes au plus, le reste défile */
+.dkm{display:flex;flex-wrap:wrap;max-height:94px;margin:0;padding:0 6px 8px 38px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dkm button{min-height:0;padding:5px 8px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:12px;font-weight:400;line-height:1.35;white-space:nowrap}
 .drow b{color:var(--c);white-space:nowrap}
 .drow b small{font-weight:500;color:var(--mute)}
 #prof-rng{display:block;width:100%;margin:6px 0 0;accent-color:#E33024;min-height:28px}
@@ -736,7 +740,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.19.1';
+const APP_VERSION='1.20.0';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2294,14 +2298,16 @@ function ckRows(v,K){
  const t0=K.at(0),km=m=>'km '+Math.round(m/1000),when=m=>km(m)+' · '+ckWhen(K.at(m),t0),R=[];
  // cols et routes
  {const L=[],o=v.osm;if(o){
-   for(const x of o.closed){const h=x.raw==null?null:Depart.holds(x.raw,K.at(x.m0));if(h!==false)L.push({lv:h?'bad':'warn',t:(x.label||tx('Route sans nom'))+' : '+(h?tx('fermée à cette date'):tx('peut être fermée')+(x.cond?' ('+x.cond+')':'')),m0:x.m0,m1:x.m1})}
+   for(const x of detGroups(v).filter(x=>x.k==='closed')){// chaque morceau est vérifié à son heure de passage ; seuls ceux qui posent question comptent
+    const P=x.parts.map(y=>({y,h:y.raw==null?null:Depart.holds(y.raw,K.at(y.m0))})),h=P.some(p=>p.h),q=P.filter(p=>h?p.h:p.h===null).map(p=>p.y);if(!q.length)continue;
+    const m0=q[0].m0,m1=Math.max(...q.map(y=>y.m1));L.push({lv:h?'bad':'warn',t:(x.label||tx('Route sans nom'))+' : '+(h?tx('fermée à cette date'):tx('peut être fermée')+'. '+condSay(x).join(' ')),m0,m1,s:kmSpan({m0,m1})+' · '+ckWhen(K.at(m0),t0)})}
    for(const p of o.pass)if(Depart.winterPass(p.ele,K.at(p.m))&&!L.some(x=>p.m>x.m0-3000&&p.m<x.m1+3000))L.push({lv:'warn',t:p.name+' ('+p.ele+' m) : '+tx('souvent fermé en cette saison'),m0:p.m,m1:p.m})}
   R.push({ic:'mountain',t:'Cols et routes',L:L.sort((a,b)=>a.m0-b.m0),wait:!o&&!v.osmErr,err:!o&&v.osmErr,ok:tx('Aucune fermeture connue à cette date.')})}
  // météo
  {const w=ckW,L=(w&&w.list||[]).map(x=>({lv:Depart.BAD.has(x.k)?'bad':'warn',t:tx(WX[x.k],{n:Math.round(x.v)}),m0:x.m0,m1:x.m1,s:x.m1>x.m0?km(x.m0)+' – '+Math.round(x.m1/1000)+' · '+ckWhen(x.t0,t0):null}));
   R.push({ic:'cloud-rain',t:'Météo sur le trajet',L,wait:!w||w.wait,err:w&&w.err,ask:w&&w.far?tx('Prévisions disponibles {n} jours avant le départ.',{n:Depart.DAYS}):w&&w.miss?tx('Prévisions absentes pour la fin du voyage.'):'',ok:w&&w.min!=null?tx('Rien de gênant, {a} à {b} °C.',{a:w.min,b:w.max}):''})}
  // revêtement
- {const L=v.an?detItems(v).filter(x=>x.k==='unpaved'||x.k==='ford').map(x=>({lv:'warn',t:tx(FEAT[x.k].t)+(x.k==='unpaved'?' · '+fmtLen(x.m1-x.m0):''),m0:x.m0,m1:x.m1})):[];
+ {const L=v.an?detGroups(v).filter(x=>x.k==='unpaved'||x.k==='ford').map(x=>({lv:'warn',t:tx(FEAT[x.k].t)+(x.k==='unpaved'?' · '+fmtLen(x.len):''),m0:x.m0,m1:x.m1,s:kmSpan(x)+' · '+ckWhen(K.at(x.m0),t0)})):[];
   R.push({ic:'road',t:'Revêtement',L,wait:!v.an&&!v.anErr&&!v.far,err:!v.an&&v.anErr,ask:!v.an&&v.far?tx('Non vérifié sur un trajet aussi long.'):'',ok:tx('Aucun tronçon non goudronné connu.')})}
  // autonomie : l'app cherche elle-même les stations où s'arrêter, avec la réserve de 20 %
  {const b=bike(),r=refuels(v),el=b&&b.en==='el',N=r?r.need.length:0,F=N&&!stale?ckFuel(v,r):null,P=F&&F.res,k0=x=>Math.round(x/1000);
@@ -2335,7 +2341,7 @@ function ckPaint(){
 }
 function ckOpen(){ckOn=true;const t=ymd(new Date());$('ck').innerHTML='';$('ck-day').min=t;$('ck-day').value=ckDay()||t;$('ck-dep').value=S.dep||'09:00';const v=variants[sel];if(v&&v.imported&&v.gd!==1&&!GUIDE.has(v))analyze(v).then(()=>{if(ckOn)ckPaint()});ckPaint();detLoad()}
 function ckClose(){ckOn=false}
-$('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';if(!x)$('ck-day').value=ymd(new Date());save();ckPaint()};
+$('ck-day').onchange=()=>{const x=$('ck-day').value;S.day=x&&x>ymd(new Date())?x:'';if(!x)$('ck-day').value=ymd(new Date());save();ckPaint();renderDet();drawDet()};
 $('ck-dep').onchange=()=>{if(!$('ck-dep').value){$('ck-dep').value=S.dep||'09:00';return}$('dep').value=$('ck-dep').value;$('dep').onchange();ckPaint()};
 $('ck').onclick=e=>{const b=e.target.closest('button'),v=variants[sel];if(!b||!v)return;
  if(b.dataset.more){b.closest('.ckr').classList.add('all');return ckPaint()}
@@ -2546,11 +2552,15 @@ const fmtLen=m=>m>=1000?(m/1000).toLocaleString(LOC,{maximumFractionDigits:m>=10
 function detItems(v){
  const c=cum(v),out=[];
  (v.an?.feat||[]).forEach(f=>out.push({k:f.k,m0:c[f.b]||0,m1:c[f.e]||0}));
- (v.osm?.closed||[]).forEach(f=>out.push({k:'closed',...f}));
+ {const d=ckDay()?new Date(ckDay()+'T00:00'):new Date();(v.osm?.closed||[]).forEach(f=>{if(f.raw==null||!Depart.expired(f.raw,d))out.push({k:'closed',...f})})}
  (v.osm?.ford||[]).forEach(f=>out.push({k:'ford',...f}));
  (fuelPlan(v)?.risk||[]).forEach(f=>out.push(f));
  return out.sort((a,b)=>a.m0-b.m0);
 }
+// les mêmes, regroupés pour l'affichage (règle dans depart.js) : une seule ligne quand un avertissement se répète ou continue
+const detGroups=v=>Depart.group(detItems(v));
+const kmSpan=x=>{const a=Math.round(x.m0/1000),b=Math.round(x.m1/1000);return a===b?'km '+a:tx('km {a} à {b}',{a,b})};
+const condSay=x=>x.raw==null?[x.cond]:Depart.say(x.raw,tx,LOC);
 // altitudes : le tracé rééchantillonné (3000 points au plus) est envoyé au service d'altitude de Valhalla
 async function elev(v){
  const step=Math.max(100,v.dist*1000/3000),r=resample(v.pts,step);
@@ -2632,13 +2642,15 @@ function renderDet(){
  const box=$('det'),h=$('det-h'),v=variants[sel];
  if(!v){box.innerHTML='';h.hidden=true;$('fuelbox').innerHTML=fuelHtml(null);$('elev').hidden=true;return}
  h.hidden=false;
- const tot=cum(v)[v.pts.length-1]||1,it=detItems(v).filter(x=>FEAT[x.k]),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
+ const tot=cum(v)[v.pts.length-1]||1,raw=detItems(v).filter(x=>FEAT[x.k]),it=Depart.group(raw),wait=v.an?'':`<p class="note">${tx('Détails après l’analyse de la variante…')}</p>`;
  const pc=m=>(100*m/tot).toFixed(2)+'%';
- let o=(acct&&acct.ai&&!viewOnly?`<button type="button" id="ask-ai">${ico('sparkles')} ${tx('Demander l’avis de l’assistant')}</button>`:'')+tankHtml(v)+`<div class="dbar">${it.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
+ let o=(acct&&acct.ai&&!viewOnly?`<button type="button" id="ask-ai">${ico('sparkles')} ${tx('Demander l’avis de l’assistant')}</button>`:'')+tankHtml(v)+`<div class="dbar">${raw.map(x=>`<i style="left:${pc(x.m0)};width:max(4px,${pc(x.m1-x.m0)});background:${FEAT[x.k].c}"></i>`).join('')}</div>`;
  const rows=Object.keys(FEAT).map(k=>{const xs=it.filter(x=>x.k===k);if(!xs.length)return'';
-  const len=xs.reduce((a,x)=>a+x.m1-x.m0,0),val=k==='border'||(k==='ford'&&len<1)?(xs.length>1?xs.length+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
-  const sub=k==='closed'?`<ul class="dlist">${xs.map((x,i)=>`<li><button type="button" data-n="${i}">${x.label?esc(x.label)+' : ':''}${esc(x.cond)} <small>(km ${Math.round(x.m0/1000)})</small></button></li>`).join('')}</ul>`:'';
-  const row=`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${tx(FEAT[k].t)}</span><b>${val}</b></button>`;return sub?`<div class="dgr">${row}${sub}</div>`:row}).join('');
+  const len=xs.reduce((a,x)=>a+x.len,0),cnt=xs.reduce((a,x)=>a+x.n,0),roads=new Set(xs.map((x,i)=>x.label||i)).size;
+  const val=k==='closed'?tx(roads>1?'{n} routes':'{n} route',{n:roads}):k==='tunnel'&&cnt>1?`<small>${tx('{n} tunnels',{n:cnt})}${xs.length<cnt?', '+tx(xs.length>1?'{n} endroits':'{n} endroit',{n:xs.length}):''}</small>`:k==='border'||(k==='ford'&&len<1)?(cnt>1?cnt+' ×':''):fmtLen(len)+(xs.length>1?` <small>(${xs.length})</small>`:'');
+  const sub=k==='closed'?`<ul class="dlist">${xs.map((x,i)=>`<li><button type="button" data-k="${k}" data-n="${i}"><b>${x.label?esc(x.label)+' · ':''}${kmSpan(x)}</b>${condSay(x).map(t=>`<span>${esc(t)}</span>`).join('')}</button></li>`).join('')}</ul>`
+   :`<div class="dkm">${xs.map((x,i)=>`<button type="button" data-k="${k}" data-n="${i}">${kmSpan(x)}${k==='tunnel'&&x.n>1?` <small>(${x.n})</small>`:''}</button>`).join('')}</div>`;
+  const row=`<button class="drow" data-k="${k}" style="--c:${FEAT[k].c}"><span class="dic">${ico(FEAT[k].ic)}</span><span class="dl">${tx(FEAT[k].t)}</span><b>${val}</b></button>`;return`<div class="dgr">${row}${sub}</div>`}).join('');
  o+=rows||(v.an?`<p class="note">${tx('Ni tunnel, ni péage, ni route non goudronnée sur ce tracé.')}</p>`:'');
  o+=wait;
  if(v.an&&!v.osm)o+=`<p class="note">${v.osmErr?tx('Fermetures possibles non vérifiées ({e}).',{e:esc(v.osmErr)}):tx('Recherche des fermetures possibles dans OpenStreetMap…')}</p>`;
@@ -2659,12 +2671,12 @@ function renderDet(){
  else if(v.elErr)o+=`<p class="note">${v.elErr?tx('Altitudes indisponibles ({e}).',{e:esc(v.elErr)}):''}</p>`;
  $('elev-b').innerHTML=e;
  o+=`<p class="note">${ico('traffic-cone')} ${tx('Fermetures et travaux en temps réel : prévus pour la mise en ligne. Les fermetures signalées ici viennent d’OpenStreetMap (fermetures saisonnières ou à certaines heures) : vérifiez avant de partir.')}</p>`;
- const y0=box.querySelector('.dlist')?.scrollTop||0;box.innerHTML=o;box.querySelectorAll('.dlist').forEach(u=>{fit3(u);u.scrollTop=y0});{const b=$('tank-go');if(b)b.onclick=tankPlace;const a=$('ask-ai');if(a)a.onclick=()=>aiAsk(AIACT[0][1])}
+ const y0={};box.querySelectorAll('.dlist,.dkm').forEach(u=>y0[u.firstElementChild.querySelector('button')?.dataset.k||u.firstElementChild.dataset.k]=u.scrollTop);box.innerHTML=o;box.querySelectorAll('.dlist,.dkm').forEach(u=>{if(u.className==='dlist')fit3(u);u.scrollTop=y0[u.querySelector('button').dataset.k]||0});{const b=$('tank-go');if(b)b.onclick=tankPlace;const a=$('ask-ai');if(a)a.onclick=()=>aiAsk(AIACT[0][1])}
  fb.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const[lo,la]=b.dataset.fs.split(',').map(Number);fuelAdd(lo,la,b.dataset.fn,+b.dataset.fm)});
  const show=(k,n)=>{const xs=it.filter(x=>x.k===k);if(!xs.length||!mapOK)return;detCur[k]=n=n??((detCur[k]??-1)+1)%xs.length;const x=xs[n];
   const a=ptAt(v,x.m0),c=ptAt(v,x.m1);if(x.m1-x.m0<300)map.flyTo({center:a,zoom:15});else{const bb=new maplibregl.LngLatBounds(a,a);for(let m=x.m0;m<=x.m1;m+=Math.max(50,(x.m1-x.m0)/50))bb.extend(ptAt(v,m));bb.extend(c);map.fitBounds(bb,{padding:60,maxZoom:15})}
   if(mob())setSheet('peek')};
- box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>show(b.dataset.k));box.querySelectorAll('.dlist button').forEach(b=>b.onclick=()=>show('closed',+b.dataset.n));
+ box.querySelectorAll('.drow').forEach(b=>b.onclick=()=>show(b.dataset.k));box.querySelectorAll('.dlist button,.dkm button').forEach(b=>b.onclick=()=>show(b.dataset.k,+b.dataset.n));
  const svg=$('prof-svg');
  if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),H=v.el.h,i=Math.round(f*(H.length-1)),m=f*tot;if(!e.fromRange){const g=$('prof-rng');if(g)g.value=Math.round(f*1000)}
    $('prof-cur').setAttribute('x1',f*320);$('prof-cur').setAttribute('x2',f*320);
@@ -2682,7 +2694,7 @@ function drawDet(){
  if(detMk&&!variants[sel]){detMk.remove();detMk=null}
  const s=mapOK&&map.getSource('det');if(!s)return;if(variants.length)legend();const v=variants[sel];
  detMks.forEach(m=>m.remove());detMks=[];
- if(v)detItems(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=tx(f.t);el.innerHTML=ico(f.ic);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
+ if(v)detGroups(v).slice(0,120).forEach(x=>{const f=FEAT[x.k];if(!f)return;const el=document.createElement('div');el.className='detmk';el.style.background=f.c;el.title=tx(f.t)+' · '+kmSpan(x);el.innerHTML=ico(f.ic);x=x.parts.reduce((a,y)=>y.m1-y.m0>a.m1-a.m0?y:a);detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,(x.m0+x.m1)/2)).addTo(map))});
  if(v)passOn(v).slice(0,40).forEach(p=>{const el=document.createElement('div');el.className='detmk pass';el.title=p.name+(p.ele?' '+p.ele+' m':'');el.innerHTML=ico('mountain');detMks.push(new maplibregl.Marker({element:el}).setLngLat(ptAt(v,p.m)).addTo(map))});
  s.setData(fc(v?detItems(v).filter(x=>FEAT[x.k]&&x.k!=='border'&&x.k!=='toll').map(x=>{const pts=[];for(let m=x.m0;m<x.m1;m+=Math.max(20,(x.m1-x.m0)/80))pts.push(ptAt(v,m));pts.push(ptAt(v,x.m1));if(pts.length<2)pts.push(ptAt(v,x.m1+15));return{type:'Feature',properties:{c:FEAT[x.k].c,k:x.k},geometry:{type:'LineString',coordinates:pts}}}):[]));
 }
@@ -3059,7 +3071,7 @@ function rbRows(v){
   rows.push({k:'man',m:c[m.i],type:m.type,rel:nrm(b-a),x:m.x,s:m.s,d:m.d,cap:cp==null?null:Math.round((cp+360)%360),jx:(v.an?.jx||{})[m.i]?.map(h=>nrm(h-a)),i:m.i});
  });
  if(ok)W.forEach((w,k)=>rows.push({k:'wp',m:pos(k),w,wi:k,last:k===n-1,first:k===0}));
- detItems(v).forEach(x=>{if(x.k==='fuel')return;rows.push({k:'info',m:x.m0,f:x.k,len:x.m1-x.m0,label:x.label,cond:x.cond})});
+ detGroups(v).forEach(x=>{if(x.k==='fuel')return;rows.push({k:'info',m:x.m0,f:x.k,len:x.len,label:x.label,n:x.n,span:x.n>1?kmSpan(x):'',cond:x.k==='closed'?condSay(x).join(' '):''})});
  (v.osm?.pass||[]).forEach(p=>rows.push({k:'info',m:p.m,f:'pass',label:p.name,ele:p.ele}));
  const ord={wp:0,man:1,info:2};
  rows.sort((a,b)=>a.m-b.m||(a.first?-1:b.first?1:0)||(b.last?-1:a.last?1:0)||ord[a.k]-ord[b.k]);
@@ -3074,7 +3086,7 @@ function rbText(r){
  if(r.k==='wp'){const kd=kdOf(r.w);const lab=r.first?tx('Départ'):r.last?tx('Arrivée'):kd?kd.t:tx('Étape');
   return`<b>${esc(r.w.name)}</b><span>${lab}</span>`+(r.man?`<span>${rbMan(r.man)}</span>`:'')}
  if(r.k==='info'){if(r.f==='pass')return`<b>${esc(r.label)}</b><span>${tx('Col')}${r.ele?' · '+r.ele+' m':''}</span>`;const f=FEAT[r.f];
-  return`<b>${tx(f.t)}</b><span>${r.len>50?fmtLen(r.len):''}${r.label?' · '+esc(r.label):''}${r.cond?' · '+esc(r.cond):''}</span>`}
+  return`<b>${tx(f.t)}</b><span>${[r.span||(r.len>50?fmtLen(r.len):''),r.f==='tunnel'&&r.n>1?tx('{n} tunnels',{n:r.n}):'',esc(r.label||''),esc(r.cond||'')].filter(Boolean).join(' · ')}</span>`}
  return rbMan(r);
 }
 function rbMan(r){
@@ -3702,13 +3714,13 @@ async function aiReview(a){
  // points hauts : au plus 5, séparés d'au moins 10 km
  const hi=[];if(v.el){const H=v.el.h.map((h,i)=>({h,m:i*v.el.s})).sort((x,y)=>y.h-x.h);for(const x of H){if(x.h<900||hi.length>=5)break;if(!hi.some(y=>Math.abs(y.m-x.m)<10000))hi.push(x)}}
  const ps=(v.osm&&v.osm.pass)||[],peaks=[];for(const x of hi.sort((a,b)=>a.m-b.m)){const p=ps.find(p=>Math.abs(p.m-x.m)<1500);peaks.push({km:km(x.m),altitude_m:x.h,name:p?p.name:null,near:p?undefined:await near(x.m)})}
- const f={};detItems(v).forEach(x=>{if(['closed','border','fuel'].includes(x.k))return;const o=f[x.k]=f[x.k]||{km:0,count:0};o.km+=(x.m1-x.m0)/1000;o.count++});for(const k in f)f[k].km=+f[k].km.toFixed(1);
+ const f={};detGroups(v).forEach(x=>{if(['closed','border','fuel'].includes(x.k))return;const o=f[x.k]=f[x.k]||{km:0,count:0};o.km+=x.len/1000;o.count+=x.k==='tunnel'?x.n:1});for(const k in f)f[k].km=+f[k].km.toFixed(1);
  const cs=[];for(const x of[0,...detItems(v).filter(x=>x.k==='border').map(x=>Math.min(tot,x.m0+3000)),tot]){const t=(await townsNear(ptAt(v,x)))[0];if(t&&t.country&&!cs.includes(t.country))cs.push(t.country)}
  const b=bike(),r=refuels(v);
  return{route:S.name,date_known:!!m,...(m?{}:{date_note:'date non donnée : calculé pour aujourd’hui. Dis-le au motard et demande la date du départ'}),variant:varSum(v,sel),days,
   bike:b?{name:b.name,energy:b.en==='el'?'électrique':'essence',range_km:bRange(b)||null,...(r?{fuel_or_charge_needed_before_km:r.need.map(km),already_planned_stops:r.placed,safe_distance_km:km(r.lim)}:{})}:'non précisée (onglet Favoris, « Mon garage »)',
   climb_m:v.el?v.el.up:null,highest_m:v.el?Math.max(...v.el.h):null,high_points:v.el?peaks:'altitudes indisponibles',passes:ps.slice(0,15).map(p=>({name:p.name,altitude_m:p.ele,km:km(p.m)})),
-  possible_closures:v.osm?v.osm.closed.slice(0,10).map(x=>({road:x.label||null,km:km(x.m0),condition:x.cond})):'non vérifiées : service indisponible, dis-le au motard',
+  possible_closures:v.osm?detGroups(v).filter(x=>x.k==='closed').slice(0,10).map(x=>({road:x.label||null,from_km:km(x.m0),to_km:km(x.m1),condition:condSay(x).join(' ')})):'non vérifiées : service indisponible, dis-le au motard',
   sections:f,main_roads_km:v.an&&v.an.av?Math.round(v.an.av.main.reduce((t,[x,y])=>t+c[y]-c[x],0)/1000):null,very_small_roads_km:v.an&&v.an.av?Math.round(v.an.av.narrow.reduce((t,[x,y])=>t+c[y]-c[x],0)/1000):null,countries:cs,ridden_twice_km:+(v.twiceKm||0).toFixed(1),stops:stopSum(),
   not_known:'météo, travaux et fermetures en temps réel, prix, disponibilités, présence d’une station aux endroits indiqués'};
 }

@@ -9,16 +9,57 @@ const NPTS=40;        // points météo au plus sur tout le parcours
 // une condition OpenStreetMap (« Nov 15-Apr 30 », « 22:00-06:00 », « Nov-May ») est-elle vraie à cette date ?
 // true, false, ou null quand on ne sait pas la lire : dans ce cas l'app dit « à vérifier », jamais « ouvert »
 function holds(cond,d){
- const one=s=>{
-  let r=true,found=false;const md=d.getMonth()*100+d.getDate(),mn=d.getHours()*60+d.getMinutes();
-  s=s.replace(/\b([A-Z][a-z]{2})(?:\s+(\d{1,2})(?![\d:]))?(?:\s*-\s*(?:([A-Z][a-z]{2})(?:\s+(\d{1,2})(?![\d:]))?|(\d{1,2})(?![\d:])))?(?!\w)/g,(x,a,ad,b,bd,sd)=>{
-   const i=MON.indexOf(a.toLowerCase()),j=b?MON.indexOf(b.toLowerCase()):i;if(i<0||j<0||sd&&!ad)return x;
-   const from=i*100+(+ad||1),to=j*100+(+(bd||sd)||(b||!ad?31:+ad));found=true;
-   if(!(from<=to?md>=from&&md<=to:md>=from||md<=to))r=false;return''});
-  s=s.replace(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g,(x,a,b,c,e)=>{const f=+a*60+ +b,t=+c*60+ +e;found=true;if(!(f<=t?mn>=f&&mn<t:mn>=f||mn<t))r=false;return''});
-  return!found||s.replace(/[\s:]/g,'')?null:r};
- const R=String(cond).split(';').map(s=>s.trim()).filter(Boolean).map(one);
+ const md=d.getMonth()*100+d.getDate(),mn=d.getHours()*60+d.getMinutes(),min=t=>+t.slice(0,-3)*60+ +t.slice(-2);
+ const R=split(cond).map(rule).map(r=>r&&r.Y.every(([a,b])=>d>=a&&d<=b)
+  &&r.M.every(({a,b})=>{const f=a[0]*100+(a[1]||1),t=b[0]*100+(b[1]||31);return f<=t?md>=f&&md<=t:md>=f||md<=t})
+  &&r.H.every(([a,b])=>{const f=min(a),t=min(b);return f<=t?mn>=f&&mn<t:mn>=f||mn<t}));
  return R.includes(true)?true:!R.length||R.includes(null)?null:false;
+}
+const split=c=>String(c).split(';').map(s=>s.trim()).filter(Boolean);
+// une règle lue : Y = périodes datées [début, fin], M = périodes de l'année {a:[mois,jour],b:[mois,jour]}, H = heures ; null si une partie n'est pas comprise
+function rule(s){
+ const Y=[],M=[],H=[];
+ s=s.replace(/\b(\d{4})\s+([A-Z][a-z]{2})(?:\s+(\d{1,2}))?\s*-\s*(?:(\d{4})\s+)?([A-Z][a-z]{2})(?:\s+(\d{1,2})(?![\d:]))?/g,(x,y,a,ad,z,b,bd)=>{const i=MON.indexOf(a.toLowerCase()),j=MON.indexOf(b.toLowerCase());if(i<0||j<0)return x;
+  Y.push([new Date(+y,i,+ad||1),new Date(+(z||y),bd?j:j+1,+bd||0,23,59,59)]);return''});
+ s=s.replace(/\b([A-Z][a-z]{2})(?:\s+(\d{1,2})(?![\d:]))?(?:\s*-\s*(?:([A-Z][a-z]{2})(?:\s+(\d{1,2})(?![\d:]))?|(\d{1,2})(?![\d:])))?(?!\w)/g,(x,a,ad,b,bd,sd)=>{
+  const i=MON.indexOf(a.toLowerCase()),j=b?MON.indexOf(b.toLowerCase()):i;if(i<0||j<0||sd&&!ad)return x;
+  M.push({a:[i,+ad||0],b:[j,+(bd||sd)||(b?0:+ad||0)]});return''});
+ s=s.replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,(x,a,b)=>{H.push([a,b]);return''});
+ return Y.length+M.length+H.length&&!s.replace(/[\s:]/g,'')?{Y,M,H}:null;
+}
+// fermeture datée (travaux) déjà terminée le jour du départ : elle ne concerne plus personne
+const expired=(cond,d)=>{const R=split(cond).map(rule);return R.length>0&&R.every(r=>r&&r.Y.some(y=>y[1]<d))};
+// une condition OpenStreetMap en phrases : [« Fermée de novembre à avril. », « Fermée la nuit : 19:30-06:00 en mai. »]
+function say(cond,tx,loc){
+ const and=L=>new Intl.ListFormat(loc,{type:'conjunction'}).format(L),fr=s=>/^fr/.test(loc)?s.replace(/\bde (?=[aeiouéh])/g,'d’'):s;
+ const mo=i=>new Date(2001,i,1).toLocaleString(loc,{month:'long'}),dy=(i,d)=>new Date(2001,d?i:i+1,d||0).toLocaleDateString(loc,{day:'numeric',month:'long'}),full=d=>d.toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'});
+ const span=({a,b})=>a[1]||b[1]?a[0]===b[0]&&a[1]===b[1]?tx('le {a}',{a:dy(...a)}):tx('du {a} au {b}',{a:dy(a[0],a[1]||1),b:dy(...b)}):a[0]===b[0]?tx('en {a}',{a:mo(a[0])}):fr(tx('de {a} à {b}',{a:mo(a[0]),b:mo(b[0])}));
+ const all=[],hrs=new Map(),odd=[];let sea=false;
+ for(const s of new Set(split(cond))){
+  if(s==='?'){sea=true;continue}
+  const r=rule(s);if(!r){odd.push(s.replace(/\b[A-Z][a-z]{2}\b/g,m=>{const i=MON.indexOf(m.toLowerCase());return i<0?m:new Date(2001,i,1).toLocaleString(loc,{month:'short'}).replace(/\.$/,'')}));continue}
+  const w=[...r.Y.map(([a,b])=>tx('du {a} au {b}',{a:full(a),b:full(b)})),...r.M.map(span)];
+  if(!r.H.length)all.push(...w);else for(const h of r.H){const k=h.join('-');(hrs.get(k)||hrs.set(k,[]).get(k)).push(...w)}}
+ const o=[],sep=/^fr/.test(loc)?' ; ':'; ';if(all.length)o.push(tx('Fermée {x}.',{x:and(all)}));
+ const min=t=>+t.replace(':',''),H=[...hrs],put=(t,L)=>L.length&&o.push(tx(t,{x:L.map(([k,w])=>k+(w.length?' '+and(w):'')).join(sep)}));
+ const night=([k])=>{const[a,b]=k.split('-').map(min);return a>b};
+ put('Fermée la nuit : {x}.',H.filter(night));put('Fermée à certaines heures : {x}.',H.filter(x=>!night(x)));
+ if(sea)o.push(tx('Fermeture saisonnière, dates inconnues.'));
+ if(odd.length)o.push(tx('Fermeture sous condition : {x}.',{x:odd.join(sep)}));
+ return o;
+}
+// avertissements regroupés : le même (même genre, même condition) qui reprend un peu plus loin ne fait qu'un.
+// Fermetures : 10 km au plus entre deux morceaux ; le reste : 2 km. Frontières et autonomie restent telles quelles.
+// Entrée triée ou non : {k,m0,m1,label,raw,cond} ; sortie : m0, m1, n morceaux, len = longueur réellement signalée, parts, names
+const NEAR={closed:10000,border:-1,fuel:-1};
+function group(items){
+ const out=[],open=new Map();
+ for(const x of[...items].sort((a,b)=>a.m0-b.m0)){
+  const id=x.k+'|'+(x.k==='closed'?x.raw??x.cond:''),max=NEAR[x.k]??2000;let g=open.get(id);
+  if(g&&max>=0&&x.m0-g.m1<=max){g.len+=Math.max(0,x.m1-Math.max(x.m0,g.m1));g.m1=Math.max(g.m1,x.m1);g.n++;g.parts.push(x)}
+  else{g={...x,n:1,len:x.m1-x.m0,parts:[x],names:[]};open.set(id,g);out.push(g)}
+  if(x.label&&!g.names.includes(x.label)){g.names.push(x.label);g.label=g.names.length>3?g.names.slice(0,3).join(', ')+'…':g.names.join(', ')}}
+ return out;
 }
 // col élevé en saison froide (novembre à mai) : à vérifier, même si la carte ne signale rien
 const winterPass=(ele,d)=>ele>=HIGH&&(d.getMonth()>=10||d.getMonth()<=4);
@@ -103,5 +144,5 @@ async function refuel({tot,lim,fix=[],find,check=async()=>null}){
   at=end}
  return{list,miss};
 }
-root.Depart={refuel,holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
+root.Depart={say,expired,group,refuel,holds,winterPass,spots,url,risk,read,sun,dusk,BAD,DAYS};
 })(typeof window!=='undefined'?window:globalThis);
