@@ -303,8 +303,8 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #rb{display:none}
 @media print{body.rb-on>*:not(#rb){display:none!important}body.rb-on{overflow:visible;height:auto;background:#fff;color:#111}body.rb-on #rb{display:block}
  @page{size:A4;margin:10mm}}
-/* roadbook : styles hors de @media print, car les lignes sont mesurées à l'écran (#rb.mes) pour remplir chaque page */
-#rb{font:10.5pt/1.3 system-ui,sans-serif;color:#111}#rb.mes{display:block;position:absolute;left:-9999px;top:0;width:190mm;visibility:hidden}
+/* roadbook : styles hors de @media print, car les lignes sont mesurées à l'écran (#rb.mes) pour remplir chaque page ; 180 mm = 190 mm de papier dans Safari, qui agrandit de 5 % */
+#rb{font:10.5pt/1.3 system-ui,sans-serif;color:#111}#rb.mes{display:block;position:absolute;left:-9999px;top:0;width:180mm;visibility:hidden}
 #rb header{display:flex;gap:10px;align-items:center}#rb h1{font-size:18pt;margin:0}#rb header p{margin:0;color:#444}
 #rb .rbbox{display:flex;flex-wrap:wrap;gap:6px;margin:10pt 0}#rb .rbbox div{border:1.5px solid #111;padding:4pt 8pt;text-align:center;min-width:24mm;font-size:9pt}#rb .rbbox b{display:block;font-size:15pt}
 #rb .rbmap{width:100%;max-height:105mm;object-fit:contain;border:1px solid #999}#rb .rbprof svg{width:100%;height:24mm;display:block;margin-top:4pt}#rb .rbprof #prof-cur{display:none}
@@ -313,9 +313,9 @@ label.chk{min-height:36px}#t-rt label.chk+label.chk{margin-top:-2px}
 #rb .rbpg{break-before:page;break-inside:avoid}
 #rb h2.rbday{font-size:13pt;line-height:1.2;margin:0;padding-bottom:3pt;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rb h2.rbday span{font-size:10pt;font-weight:400;color:#444}
 #rb .rbt{table-layout:fixed;line-height:1.2}#rb .rbt th{padding:1pt 4pt}#rb .rbt th:nth-child(1){width:9mm}#rb .rbt th:nth-child(2){width:31mm}#rb .rbt th:nth-child(3){width:20mm}
-#rb .rbt tr{break-inside:avoid}#rb .rbt tr:not(:first-child){height:13mm}#rb .rbt td{padding:1.5pt 4pt}#rb .rbt td.n{font-size:9pt;font-weight:700;vertical-align:middle;padding:0 2pt;text-align:center}
+#rb .rbt tr{break-inside:avoid}#rb .rbt tr:not(:first-child){height:12.2mm}#rb .rbt td{padding:1pt 4pt}#rb .rbt td.n{font-size:9pt;font-weight:700;vertical-align:middle;padding:0 2pt;text-align:center}
 #rb .rbt td.km b{display:block;font-size:16pt;line-height:1.05}#rb .rbt td.km span{display:inline-block;border:1.5px solid #111;padding:0 4pt;font-size:10.5pt;line-height:1.15;font-weight:700;margin-top:1pt}
-#rb .rbt td.tul{text-align:center;vertical-align:middle;padding:0}#rb .rbt td.tul svg{width:12.8mm;height:12.8mm;display:block;margin:auto}#rb .rbt td.tul .tbig svg{width:10mm;height:10mm}
+#rb .rbt td.tul{text-align:center;vertical-align:middle;padding:0}#rb .rbt td.tul svg{width:12mm;height:12mm;display:block;margin:auto}#rb .rbt td.tul .tbig svg{width:10mm;height:10mm}
 #rb .rbt td.txt b{display:block;font-size:11.5pt}#rb .rbt td.txt span{display:block;font-size:9.5pt}
 #rb .rbt td.txt div{float:right;text-align:right;margin-left:8pt}#rb .rbt td.txt small{display:block;font-size:9pt;color:#444}#rb .rbt td.txt em{display:inline-block;margin-bottom:1.5pt;font-style:normal;font-weight:800;line-height:1.15;border:1.5px solid #111;padding:0 4pt}
 #rb .k-wp td{background:#f3f6ea}#rb .k-info td{background:#f6f6f6}
@@ -736,7 +736,7 @@ const BASES={
 };
 const $=id=>document.getElementById(id);
 // icônes Tabler (MIT) — contour ; « #f » : version pleine pour l'état actif
-const APP_VERSION='1.19.0';
+const APP_VERSION='1.19.1';
 // ---------- langues : français (source), anglais, allemand, espagnol, italien ; les textes sont traduits par leur version française (i18n.js)
 const LANGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano'};
 const LANG=(()=>{let l='auto';try{l=JSON.parse(localStorage.getItem('motogpx.v1')||'{}').lang||'auto'}catch(e){}if(LANGS[l])return l;const n=(navigator.languages||[navigator.language||'fr']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return n||'en'})();
@@ -2993,8 +2993,9 @@ async function mapShot(v){
   return await new Promise(r=>{map.once('render',()=>{try{r(map.getCanvas().toDataURL('image/jpeg',.85))}catch(e){r('')}});map.triggerRepaint()});
  }catch(e){return''}finally{map.jumpTo(cam)}
 }
-// hauteur remplie par page, en mm : A4 moins les marges, avec une réserve pour les marges propres à chaque navigateur
-const RB_PAGE=262;
+// hauteur remplie par page, en mm. A4 moins les marges = 277, mais Safari agrandit l'impression d'environ 5 % : il n'y tient que 262 mm mesurés à l'écran.
+// Le reste est une réserve pour les arrondis ; à 262, une seule ligne plus haute que les autres débordait sur une page de plus.
+const RB_PAGE=252;
 // répartit des lignes (hauteurs h) en pages de hauteur max, sans couper une ligne ; end : place à garder sous la dernière
 function rbPages(h,max,end){
  const out=[];let a=0,y=0;

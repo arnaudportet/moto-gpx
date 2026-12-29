@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.19.1] — 2026-12-29
+
+### Corrigé
+- Roadbook (PDF) : avec Safari, la dernière ligne d'une page pouvait encore déborder sur une page presque vide. Safari agrandit l'impression d'environ 5 % : chaque page garde maintenant une réserve en bas. Les lignes sont un peu plus serrées, toujours 19 par page au plus.
+
 ## [1.19.0] — 2026-12-29
 
 ### Modifié
