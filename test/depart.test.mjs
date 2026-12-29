@@ -60,3 +60,25 @@ test('plein : très petite autonomie, jamais deux fois la même station',async()
  const r=await run(48,39,world([[3.7,307],[7.4,1199],[47.8,416]],{3.7:1075,7.4:8305,47.8:1220}));assert.deepEqual(r.list.map(x=>x.id),[47.8]);assert.equal(r.list[0].late,1);
  const l=await run(120,39,world([[7.4,1199],[30,50],[62,50],[95,50]],{7.4:8305}));assert.deepEqual(l.list.map(x=>x.id),[30,62,95]);
 });
+const{say,expired,group}=globalThis.Depart,T=(s,v={})=>s.replace(/\{(\w+)\}/g,(x,k)=>v[k]);
+const GG='Nov-Apr; May 19:30-06:00; Jun-Aug 20:30-05:30; Sep-Oct 19:30-06:00';
+test('condition en phrases',()=>{
+ assert.deepEqual(say(GG,T,'fr-FR'),['Fermée de novembre à avril.','Fermée la nuit : 19:30-06:00 en mai et de septembre à octobre ; 20:30-05:30 de juin à août.']);
+ assert.deepEqual(say('Nov 15-Apr 30',T,'fr-FR'),['Fermée du 15 novembre au 30 avril.']);assert.deepEqual(say('Oct-Apr',T,'fr-FR'),['Fermée d’octobre à avril.']);
+ assert.deepEqual(say('Nov-Apr ; Nov-Apr',T,'fr-FR'),['Fermée de novembre à avril.']);assert.deepEqual(say('08:00-18:00',T,'fr-FR'),['Fermée à certaines heures : 08:00-18:00.']);
+ assert.deepEqual(say('snow; ?',T,'fr-FR'),['Fermeture saisonnière, dates inconnues.','Fermeture sous condition : snow.']);
+ assert.deepEqual(say('2026 Jul 08-2026 Aug 14',T,'fr-FR'),['Fermée du 8 juillet 2026 au 14 août 2026.']);
+});
+test('fermeture datée : lue, puis oubliée une fois terminée',()=>{
+ const c='2027 Jul 08-2027 Aug 14';assert.equal(holds(c,D(7,8)),true);assert.equal(holds(c,D(8,14,20)),true);assert.equal(holds(c,D(8,15)),false);assert.equal(holds(c,D(6,1)),false);
+ assert.equal(expired(c,D(8,14)),false);assert.equal(expired(c,D(8,15)),true);assert.equal(expired('Nov-Apr',D(8,15)),false);assert.equal(expired(c+' ; Nov-Apr',D(8,15)),false);assert.equal(expired('?',D(8,15)),false);assert.equal(expired('',D(8,15)),false);
+});
+test('avertissements regroupés : même chose et proche, une seule ligne',()=>{
+ const f=(k,a,b,o)=>({k,m0:a*1000,m1:b*1000,...o}),S=g=>g.map(x=>[x.k,x.m0/1000,x.m1/1000,x.n,Math.round(x.len/100)/10]);
+ const c=(a,b,raw=GG,label='Großglockner')=>f('closed',a,b,{raw,label});
+ assert.deepEqual(S(group([c(273,274),c(275,284),c(310,311),c(319,323),c(291,302)])),[['closed',273,323,5,26]]);
+ assert.equal(group([c(10,11),c(12,13,'Dec')]).length,2);assert.equal(group([c(10,11),c(12,13,'Dec'),c(14,15)]).length,2);assert.equal(group([c(10,11),c(22,23)]).length,2);
+ assert.equal(group([c(10,11),c(12,13,GG,'Edelweiß')])[0].label,'Großglockner, Edelweiß');
+ assert.deepEqual(S(group([f('toll',1,2),f('tunnel',2.5,2.6),f('toll',3.9,5),f('toll',7.1,8),f('border',9,9),f('border',9.5,9.5)])).map(x=>x[0]+x[3]),['toll2','tunnel1','toll1','border1','border1']);
+ assert.equal(group([f('toll',1,5),f('toll',2,3),f('toll',4,6)])[0].len,5000);
+});

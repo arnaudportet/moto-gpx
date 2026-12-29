@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.20.0] — 2026-12-29
+
+### Modifié
+- Avertissements regroupés partout (Itinéraire, carte, « Avant de partir », roadbook PDF, assistant) : le même avertissement qui se répète ou continue ne donne plus qu'une ligne, « km 273 à 323 ». Fermetures : même condition, 10 km au plus entre deux morceaux. Tunnels, péages, routes non goudronnées, gués, bacs : 2 km au plus.
+- Fermetures écrites en phrases (« Fermée de novembre à avril. ») au lieu du code d'OpenStreetMap, dans les cinq langues.
+- Itinéraire : chaque avertissement donne ses kilomètres ; toucher un endroit le montre sur la carte.
+
+### Corrigé
+- Une fermeture datée déjà terminée le jour du départ n'est plus signalée.
+
 ## [1.19.1] — 2026-12-29
 
 ### Corrigé
