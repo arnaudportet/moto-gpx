@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la nu
 
 ## [Non publié]
 
+## [1.23.1] — 2026-12-29
+
+### Corrigé
+- Très longs trajets (plus de 700 km à vol d'oiseau entre les étapes) : l'itinéraire choisi est de nouveau analysé après un recalcul, une étape ajoutée ou la réouverture de l'app. Dénivelé, cols, tunnels, péages et fermetures restaient absents sans fin. Les trajets et favoris déjà touchés se réparent à l'ouverture.
+- Les autres itinéraires d'un très long trajet sont analysés quand on les choisit, et l'app le dit.
+- Une analyse qui échoue affiche la raison et un bouton « Réessayer ». Un service de calcul muet est abandonné après 60 secondes, au lieu de bloquer l'analyse et les exports.
+
 ## [1.23.0] — 2026-12-29
 
 ### Modifié
